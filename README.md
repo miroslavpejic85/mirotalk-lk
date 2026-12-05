@@ -1,5 +1,5 @@
 <div align="center">
-    <a href="https://lk.mirotalk.com" target="_blank">
+    <a href="https://lk.miro.talk" target="_blank">
         <img src="public/images/brand/icon-192.png" alt="MiroTalk LK" width="96" />
     </a>
 </div>
@@ -35,13 +35,13 @@ A modern alternative to Zoom, Google Meet, Jitsi Meet, and Microsoft Teams, buil
 <p align="center"><strong>MiroTalk LK</strong> is a <strong>self-hosted, open-source video meeting</strong> app built on <a href="https://livekit.io" target="_blank">LiveKit</a>, the open-source WebRTC media server. It brings host controls, a waiting room, webinar mode, recording, live streaming and live captions to your own server, so you keep full control over your data, privacy, and infrastructure, with no per-minute fees and no vendor lock-in.</p>
 
 <p align="center">
-    <a href="https://lk.mirotalk.com">Try Live Demo</a> · <a href="https://docs.mirotalk.com/mirotalk-lk/">Documentation</a> · <a href="https://docs.mirotalk.com/sites/lk/">Product page</a> · <a href="https://discord.gg/rgGYfeYW3N">Discord</a> · <a href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
+    <a href="https://lk.miro.talk">Try Live Demo</a> · <a href="https://docs.mirotalk.com/mirotalk-lk/">Documentation</a> · <a href="https://docs.mirotalk.com/sites/lk/">Product page</a> · <a href="https://discord.gg/rgGYfeYW3N">Discord</a> · <a href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 </p>
 
 <br />
 
 <p align="center">
-    <a href="https://lk.mirotalk.com">
+    <a href="https://lk.miro.talk">
         <img src="docs/assets/hero.jpg" alt="MiroTalk LK: a video meeting with six participants in grid view" width="100%" />
     </a>
 </p>

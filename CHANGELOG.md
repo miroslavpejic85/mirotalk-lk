@@ -4,7 +4,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
-## [1.0.0] - 2026-12-05
+## [1.0.4] - 2026-12-05
 
 First public release. The full list is in [Features](https://docs.mirotalk.com/mirotalk-lk/features/); the highlights:
 
@@ -38,5 +38,5 @@ First public release. The full list is in [Features](https://docs.mirotalk.com/m
 - Strict TypeScript everywhere with no build step: Node runs the server's `.ts` files directly, and the browser's modules are served type-stripped. See [Development](docs/development.md).
 - A layered client (`common` → `infrastructure` → `core` → `features` → `app`) whose rules are checked by tests, with unit, API and Playwright end-to-end tests in CI.
 
-[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.0.0...HEAD
-[1.0.0]: https://github.com/miroslavpejic85/mirotalk-lk/releases/tag/v1.0.0
+[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.0.4...HEAD
+[1.0.4]: https://github.com/miroslavpejic85/mirotalk-lk/releases/tag/v1.0.4

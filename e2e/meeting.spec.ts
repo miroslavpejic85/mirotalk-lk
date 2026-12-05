@@ -19,6 +19,42 @@ test('lobby shows the camera preview and a live feed in Settings', async ({ brow
     await expect.poll(() => page.locator('#settings-video').evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
 });
 
+test('a site embedding the lobby in a hidden iframe gets no camera or microphone prompt until it shows it', async ({
+    browser,
+}) => {
+    const page = await openLobby(browser, OPEN_URL, {
+        initScript: () => {
+            window.__mediaRequests = 0;
+            const md = navigator.mediaDevices;
+            // Init scripts also run in documents without media devices (e.g. about:blank).
+            if (!md) return;
+            const getUserMedia = md.getUserMedia.bind(md);
+            md.getUserMedia = (constraints) => {
+                window.__mediaRequests++;
+                return getUserMedia(constraints);
+            };
+        },
+    });
+    await page.evaluate(() => {
+        const iframe = document.createElement('iframe');
+        iframe.id = 'embedded';
+        iframe.allow = 'camera; microphone';
+        iframe.style.cssText = 'display: none; position: fixed; inset: 0; width: 100%; height: 100%';
+        iframe.src = '/';
+        document.body.append(iframe);
+    });
+    const frame = page.frameLocator('#embedded');
+    const mediaRequests = () => frame.locator('html').evaluate(() => window.__mediaRequests);
+    await expect(frame.locator('#join-btn')).toHaveText('Join meeting');
+    // Nothing visible to wait for: give a preview started on load the time to ask.
+    await page.waitForTimeout(1000);
+    expect(await mediaRequests()).toBe(0);
+
+    await page.locator('#embedded').evaluate((iframe: HTMLIFrameElement) => (iframe.style.display = 'block'));
+    await expect.poll(() => isPlaying(frame.locator('#preview-video'))).toBe(true);
+    expect(await mediaRequests()).toBeGreaterThan(0);
+});
+
 test('a screen picked in the lobby is shared as soon as you join, and can be dropped before', async ({ browser }) => {
     const room = uniqueRoom('lobby-screen');
     const host = await openLobby(browser, OPEN_URL);

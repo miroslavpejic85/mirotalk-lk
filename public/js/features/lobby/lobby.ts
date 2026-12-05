@@ -220,6 +220,17 @@ function scheduleForLater() {
     openInvite({ room, locked: () => Boolean(els.passwordInput.value) });
 }
 
+// A site embedding the app may load it in an iframe it keeps hidden (e.g. a tab not opened yet): wait until the
+// page is on screen, so the browser asks for the camera and microphone when people see the lobby, not before.
+function whenOnScreen(fn: () => void) {
+    const observer = new IntersectionObserver((entries) => {
+        if (!entries.some((entry) => entry.isIntersecting)) return;
+        observer.disconnect();
+        fn();
+    });
+    observer.observe(document.documentElement);
+}
+
 function toggleMediaPref(pref: 'micOn' | 'camOn') {
     setState({ [pref]: !state[pref] });
     storage.setMediaPrefs(state);
@@ -262,6 +273,8 @@ export function initLobby(): void {
     });
 
     (els.nameInput.value ? els.joinBtn : els.nameInput).focus();
-    void startPreview();
-    void startPreviewMic();
+    whenOnScreen(() => {
+        void startPreview();
+        void startPreviewMic();
+    });
 }

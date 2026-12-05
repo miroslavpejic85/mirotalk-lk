@@ -9,4 +9,6 @@ interface Window {
     __tracks: MediaStreamTrack[];
     // The mailto: links the page opened (meeting.spec).
     __opened: string[];
+    // How many times the page asked for the camera or microphone (meeting.spec).
+    __mediaRequests: number;
 }

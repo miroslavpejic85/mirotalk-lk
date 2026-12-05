@@ -1,0 +1,310 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { createHash } from 'node:crypto';
+import http from 'node:http';
+import { after, before, test } from 'node:test';
+import assert from 'node:assert/strict';
+import { config, fakeRoomService, sourcePath, startServer } from './helpers.ts';
+import type { FakeRoomService, TestServer } from './helpers.ts';
+
+// The URL a module of public/js/ or shared/ is served at (`public/js/main.js` -> /js/main.js, or /js/main.ts).
+const moduleUrl = (file: string) => `/${sourcePath(file).replace(/^public\//, '')}`;
+
+let svc: FakeRoomService;
+let server: TestServer;
+let base: string;
+
+before(async () => {
+    svc = fakeRoomService();
+    server = await startServer(config, { roomService: svc });
+    base = server.base;
+});
+
+after(() => server.close());
+
+test('GET /healthz', async () => {
+    const res = await fetch(`${base}/healthz`);
+    assert.equal(res.status, 200);
+    assert.equal((await res.json()).status, 'ok');
+});
+
+test('serves index with security headers', async () => {
+    const res = await fetch(`${base}/`);
+    assert.equal(res.status, 200);
+    const csp = res.headers.get('content-security-policy') ?? '';
+    assert.match(
+        csp,
+        /connect-src 'self' ws:\/\/localhost:7880 http:\/\/localhost:7880 https:\/\/cdn\.longpipe\.dev blob:/,
+    );
+    assert.match(csp, /script-src 'self' blob: 'wasm-unsafe-eval'/);
+    assert.ok((res.headers.get('permissions-policy') ?? '').includes('camera=(self)'));
+    assert.match(csp, /frame-ancestors 'self'(;|$)/);
+    assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
+    assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+test('EMBED_ALLOWED_ORIGINS lets those sites show the app in an iframe', async () => {
+    const embed = { allowedOrigins: ['https://app.example.com/', 'http://localhost:8080'] };
+    const embedServer = await startServer({ ...config, embed }, { roomService: fakeRoomService() });
+    try {
+        const res = await fetch(`${embedServer.base}/`);
+        await res.arrayBuffer();
+        assert.match(
+            res.headers.get('content-security-policy') ?? '',
+            /frame-ancestors 'self' https:\/\/app\.example\.com http:\/\/localhost:8080(;|$)/,
+        );
+        assert.equal(res.headers.get('x-frame-options'), null);
+    } finally {
+        await embedServer.close();
+    }
+});
+
+test('serves emoji-mart with its data and translations, and allows only its stylesheet in the CSP', async () => {
+    const res = await fetch(`${base}/vendor/emoji-mart.js`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /javascript/);
+    // Inline styles are allowed only by hash: the hash of the stylesheet the picker injects.
+    const css = JSON.parse((await res.text()).match(/^\$[\w$]+\$exports = (":host \{.*");$/m)?.[1] ?? '');
+    const hash = createHash('sha256').update(css).digest('base64');
+    const csp = (await fetch(`${base}/`)).headers.get('content-security-policy') ?? '';
+    assert.match(csp, new RegExp(`style-src 'self' 'sha256-${hash.replace(/[+/]/g, '\\$&')}';`));
+
+    const data = await (await fetch(`${base}/vendor/emoji-mart/data.json`)).json();
+    assert.ok(data.categories.length && Object.keys(data.emojis).length > 1000);
+    for (const lng of [
+        'ar',
+        'de',
+        'es',
+        'fr',
+        'hi',
+        'it',
+        'ja',
+        'ko',
+        'nl',
+        'pl',
+        'pt',
+        'ru',
+        'tr',
+        'uk',
+        'vi',
+        'zh',
+    ]) {
+        const i18n = await fetch(`${base}/vendor/emoji-mart/i18n/${lng}.json`);
+        assert.equal(i18n.status, 200, lng);
+        assert.ok((await i18n.json()).search, lng);
+    }
+});
+
+test('serves livekit-client bundle', async () => {
+    const res = await fetch(`${base}/vendor/livekit-client.umd.js`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /javascript/);
+});
+
+test('serves the QR encoder as a self-contained ES module', async () => {
+    const res = await fetch(`${base}/vendor/uqr.js`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /javascript/);
+    const source = await res.text();
+    assert.match(source, /export\s*{[^}]*\brenderSVG\b/);
+    assert.doesNotMatch(source, /^\s*import\s/m);
+});
+
+test('serves the longpipe effects SDK with every import resolvable by the browser', async () => {
+    const seen = new Set<string>();
+    const visit = async (url: string): Promise<void> => {
+        if (seen.has(url)) return;
+        seen.add(url);
+        const res = await fetch(`${base}${url}`);
+        assert.equal(res.status, 200, url);
+        assert.match(res.headers.get('content-type') ?? '', /javascript/, url);
+        const code = await res.text();
+        for (const [, spec] of code.matchAll(/(?:from|import)\s*\(?\s*["']([^"']+)["']/g)) {
+            assert.ok(/^[./]/.test(spec), `bare import "${spec}" in ${url}`);
+            await visit(new URL(spec, `http://x${url}`).pathname);
+        }
+    };
+    await visit('/vendor/longpipe-livekit.js');
+    assert.ok(seen.has('/vendor/longpipe/index.js'));
+    assert.ok(seen.has('/vendor/longpipe/audio.js'));
+});
+
+test('serves every virtual background image and thumbnail', async () => {
+    const source = await (await fetch(`${base}${moduleUrl('public/js/features/media/effects.js')}`)).text();
+    const ids = [...source.matchAll(/\{ id: ['"]([^'"]+)['"] \}/g)].map((m) => m[1]);
+    assert.ok(ids.length >= 6);
+    for (const id of ids) {
+        for (const url of [`/images/backgrounds/${id}.jpg`, `/images/backgrounds/thumbs/${id}.jpg`]) {
+            const res = await fetch(`${base}${url}`);
+            assert.equal(res.status, 200, url);
+            assert.match(res.headers.get('content-type') ?? '', /image\/jpeg/, url);
+        }
+    }
+});
+
+test('serves client ES modules and shared modules', async () => {
+    for (const file of ['public/js/main.js', 'shared/constants.js', 'shared/room-meta.js'].map(moduleUrl)) {
+        const res = await fetch(`${base}${file}`);
+        assert.equal(res.status, 200, file);
+        assert.match(res.headers.get('content-type') ?? '', /javascript/, file);
+    }
+});
+
+test('unknown API route returns JSON 404', async () => {
+    for (const url of ['/api/nope', '/api/host/nope']) {
+        const res = await fetch(`${base}${url}`, { method: 'POST' });
+        assert.equal(res.status, 404, url);
+        assert.equal((await res.json()).error, 'Not found');
+    }
+});
+
+test('serves every stylesheet and script referenced by index.html', async () => {
+    const html = await (await fetch(`${base}/`)).text();
+    const assets = [...html.matchAll(/(?:href|src)="(\/[^"]+\.(?:css|js|ts))"/g)].map((m) => m[1]);
+    assert.ok(assets.filter((a) => a.endsWith('.css')).length > 1);
+    for (const asset of assets) {
+        const res = await fetch(`${base}${asset}`);
+        assert.equal(res.status, 200, asset);
+    }
+});
+
+test('the app is installable: linked manifest with its icons, the service worker and its offline page', async () => {
+    const html = await (await fetch(`${base}/`)).text();
+    assert.ok(html.includes('<link rel="manifest" href="/manifest.webmanifest" />'));
+    const appleIcon = html.match(/<link rel="apple-touch-icon" href="([^"]+)"/)?.[1] ?? '';
+
+    const res = await fetch(`${base}/manifest.webmanifest`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /^application\/manifest\+json/);
+    const manifest = await res.json();
+    assert.equal(manifest.start_url, '/');
+    assert.equal(manifest.display, 'standalone');
+    // Installing needs a 192px and a 512px icon; Android crops "maskable" ones to its own shape.
+    const sizes = new Set();
+    for (const { src, sizes: size, type, purpose } of [
+        ...manifest.icons,
+        { src: appleIcon, sizes: '180x180', type: 'image/png' },
+    ]) {
+        const icon = await fetch(`${base}${src}`);
+        assert.equal(icon.status, 200, src);
+        assert.equal((icon.headers.get('content-type') ?? '').split(';')[0], type, src);
+        if (type !== 'image/png') continue;
+        // A PNG's width and height are in its IHDR chunk.
+        const png = Buffer.from(await icon.arrayBuffer());
+        assert.equal(`${png.readUInt32BE(16)}x${png.readUInt32BE(20)}`, size, src);
+        sizes.add(`${size} ${purpose || 'any'}`);
+    }
+    for (const want of ['192x192 any', '512x512 any', '512x512 maskable']) assert.ok(sizes.has(want), want);
+
+    const sw = await fetch(`${base}/sw.js`);
+    assert.equal(sw.status, 200);
+    assert.match(sw.headers.get('content-type') ?? '', /javascript/);
+    assert.equal(sw.headers.get('cache-control'), 'no-cache');
+    // Everything the offline page needs is cached when the service worker installs, so it must exist.
+    const source = await sw.text();
+    // Served as the TypeScript compiler prints it: strings may be in either quotes.
+    const offlinePage = source.match(/OFFLINE_PAGE = ['"]([^'"]+)['"]/)?.[1] ?? '';
+    const list = source.match(/OFFLINE_ASSETS = \[([^\]]+)\]/)?.[1] ?? '';
+    const assets = [offlinePage, ...[...list.matchAll(/['"](\/[^'"]+)['"]/g)].map((m) => m[1])];
+    const offline = await (await fetch(`${base}${offlinePage}`)).text();
+    for (const [, url] of offline.matchAll(/(?:href|src)="(\/[^"]+)"/g)) assert.ok(assets.includes(url), url);
+    for (const url of assets) assert.equal((await fetch(`${base}${url}`)).status, 200, url);
+});
+
+test('in production, app modules are checked on every load (no mixed releases) and other files are cached', async () => {
+    const prod = await startServer({ ...config, isProd: true }, { roomService: fakeRoomService() });
+    try {
+        for (const url of ['public/js/main.js', 'shared/constants.js'].map(moduleUrl)) {
+            const res = await fetch(`${prod.base}${url}`);
+            assert.equal(res.status, 200, url);
+            assert.equal(res.headers.get('cache-control'), 'no-cache', url);
+            const etag = res.headers.get('etag');
+            assert.ok(etag, url);
+            // Not fetch(): with If-None-Match it also sends "Cache-Control: no-cache", which a browser revalidating
+            // its own cached copy doesn't.
+            const status = await new Promise((resolve, reject) =>
+                http
+                    .get(`${prod.base}${url}`, { headers: { 'If-None-Match': etag } }, (r) => {
+                        r.resume();
+                        resolve(r.statusCode);
+                    })
+                    .on('error', reject),
+            );
+            assert.equal(status, 304, url);
+        }
+        const css = await fetch(`${prod.base}/css/base.css`);
+        assert.equal(css.headers.get('cache-control'), 'public, max-age=3600');
+        assert.equal((await fetch(`${prod.base}/js/missing.js`)).status, 404);
+    } finally {
+        await prod.close();
+    }
+});
+
+test('injects the analytics script and allows its origin in the CSP when stats are enabled', async () => {
+    const stats = { enabled: true, src: 'https://stats.example.com/script.js', id: 'site-"id' };
+    const statsServer = await startServer({ ...config, stats }, { roomService: fakeRoomService() });
+    try {
+        const pages: [string, number][] = [
+            ['/', 200],
+            ['/index.html', 200],
+            ['/some/unknown/page', 404],
+        ];
+        for (const [url, status] of pages) {
+            const res = await fetch(`${statsServer.base}${url}`);
+            assert.equal(res.status, status, url);
+            const html = await res.text();
+            assert.ok(
+                html.includes(
+                    '<script defer src="https://stats.example.com/script.js" data-website-id="site-&quot;id" ' +
+                        'data-exclude-search="true" data-exclude-hash="true"></script>',
+                ),
+                url,
+            );
+            const csp = res.headers.get('content-security-policy') ?? '';
+            assert.match(csp, /script-src [^;]*https:\/\/stats\.example\.com/);
+            assert.match(csp, /connect-src [^;]*https:\/\/stats\.example\.com/);
+        }
+    } finally {
+        await statsServer.close();
+    }
+    const html = await (await fetch(`${base}/`)).text();
+    assert.ok(!html.includes('data-website-id'));
+});
+
+test('adds Open Graph tags with absolute URLs, from OG_URL or the request, and serves the default image', async () => {
+    const openGraph = {
+        enabled: true,
+        url: '',
+        siteName: 'Acme Meet',
+        title: 'Acme "Meet"',
+        description: 'Meetings <for> everyone',
+        image: '/images/og-image.jpg',
+        imageAlt: 'Acme',
+        twitterSite: '@acme',
+    };
+    const ogServer = await startServer({ ...config, openGraph }, { roomService: fakeRoomService() });
+    const brandedServer = await startServer(
+        { ...config, openGraph: { ...openGraph, url: 'https://meet.acme.com/', image: 'https://cdn.acme.com/og.png' } },
+        { roomService: fakeRoomService() },
+    );
+    try {
+        const html = await (await fetch(`${ogServer.base}/?room=secret-room`)).text();
+        assert.ok(html.includes(`<meta property="og:url" content="${ogServer.base}/" />`));
+        assert.ok(html.includes(`<meta property="og:image" content="${ogServer.base}/images/og-image.jpg" />`));
+        assert.ok(html.includes('<meta property="og:title" content="Acme &quot;Meet&quot;" />'));
+        assert.ok(html.includes('<meta name="twitter:description" content="Meetings &lt;for&gt; everyone" />'));
+        assert.ok(html.includes('<meta name="twitter:card" content="summary_large_image" />'));
+        assert.ok(html.includes('<meta name="twitter:site" content="@acme" />'));
+        assert.ok(!html.includes('secret-room'));
+        const image = await fetch(`${ogServer.base}/images/og-image.jpg`);
+        assert.equal(image.status, 200);
+        assert.equal(image.headers.get('content-type'), 'image/jpeg');
+
+        const branded = await (await fetch(`${brandedServer.base}/`)).text();
+        assert.ok(branded.includes('<meta property="og:url" content="https://meet.acme.com/" />'));
+        assert.ok(branded.includes('<meta property="og:image" content="https://cdn.acme.com/og.png" />'));
+    } finally {
+        await ogServer.close();
+        await brandedServer.close();
+    }
+    assert.ok(!(await (await fetch(`${base}/`)).text()).includes('og:title'));
+});

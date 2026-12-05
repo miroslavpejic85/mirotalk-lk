@@ -1,0 +1,134 @@
+services:
+    app:
+        build: .
+        image: mirotalk-lk:latest
+        container_name: mirotalk-lk
+        restart: unless-stopped
+        env_file: .env
+        environment:
+            NODE_ENV: production
+            LIVEKIT_API_URL: ${LIVEKIT_API_URL:-http://livekit:7880}
+        # Only reachable from this machine (the reverse proxy in front of it): Docker's published ports bypass
+        # host firewalls such as ufw. Set APP_BIND_ADDRESS=0.0.0.0 to reach the app directly from other machines.
+        ports:
+            - '${APP_BIND_ADDRESS:-127.0.0.1}:${PORT:-3030}:${PORT:-3030}'
+        # In-browser recordings uploaded by hosts (CLIENT_RECORDING_UPLOADS); must be writable by the app user.
+        volumes:
+            - ./recordings:/app/recordings
+        depends_on:
+            - livekit
+
+    redis:
+        image: redis:7.4-alpine
+        container_name: mirotalk-lk-redis
+        restart: unless-stopped
+        command: redis-server --save '' --appendonly no
+
+    livekit:
+        image: livekit/livekit-server:v1.13.11
+        container_name: mirotalk-lk-livekit
+        restart: unless-stopped
+        command: --config /etc/livekit.yaml --node-ip ${LIVEKIT_NODE_IP:-127.0.0.1}
+        environment:
+            LIVEKIT_KEYS: '${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}'
+            # Key that signs the webhooks LiveKit sends to the app (livekit.yaml `webhook:`).
+            LIVEKIT_WEBHOOK_API_KEY: ${LIVEKIT_API_KEY}
+        volumes:
+            - ./livekit.yaml:/etc/livekit.yaml:ro
+        depends_on:
+            - redis
+        ports:
+            - '7880:7880'
+            - '7881:7881'
+            - '7882:7882/udp'
+
+    # Recording and live streaming. Started only with `docker compose --profile recording up -d`; also set
+    # RECORDING_ENABLED=true and / or STREAMING_ENABLED=true (a live stream costs about as much as a recording).
+    # Local recordings land in ./recordings, which must be writable by the egress user (e.g. chmod 777 recordings).
+    # Each concurrent recording needs ~2-4 vCPUs (less with RECORDING_QUALITY=720p or audio). The CPU cap keeps a
+    # recording from starving live calls on the same server; raise EGRESS_CPUS on bigger machines.
+    egress:
+        image: livekit/egress:v1.15.0
+        container_name: mirotalk-lk-egress
+        restart: unless-stopped
+        profiles: [recording]
+        cpus: ${EGRESS_CPUS:-2}
+        environment:
+            EGRESS_CONFIG_BODY: |
+                api_key: ${LIVEKIT_API_KEY}
+                api_secret: ${LIVEKIT_API_SECRET}
+                ws_url: ws://livekit:7880
+                insecure: true
+                redis:
+                    address: redis:6379
+        volumes:
+            - ./recordings:/out
+        depends_on:
+            - livekit
+            - redis
+
+    # Live captions. Started only with `docker compose --profile captions up -d`; also set CAPTIONS_ENABLED=true.
+    # STT_PROVIDER picks the speech-to-text service: `whisper` (default) is the self-hosted Whisper server below
+    # (add `--profile whisper`) or any OpenAI-compatible endpoint in STT_BASE_URL; `openai` and `deepgram` are
+    # cloud services (set STT_API_KEY). It joins meetings over the Docker network like egress.
+    agent:
+        build: ./agent
+        image: mirotalk-lk-agent:latest
+        container_name: mirotalk-lk-agent
+        restart: unless-stopped
+        profiles: [captions]
+        # Only what the agent needs (taken from .env), not the app's other secrets (S3 keys, HOST_USERS...).
+        environment:
+            LIVEKIT_URL: ws://livekit:7880
+            LIVEKIT_API_KEY: ${LIVEKIT_API_KEY}
+            LIVEKIT_API_SECRET: ${LIVEKIT_API_SECRET}
+            CAPTIONS_AGENT_NAME: ${CAPTIONS_AGENT_NAME:-mirotalk-lk-captions}
+            CAPTIONS_IDLE_PROCESSES: ${CAPTIONS_IDLE_PROCESSES:-1}
+            STT_PROVIDER: ${STT_PROVIDER:-whisper}
+            STT_MODEL: ${STT_MODEL:-}
+            STT_LANGUAGE: ${STT_LANGUAGE:-en}
+            STT_API_KEY: ${STT_API_KEY:-}
+            STT_BASE_URL: ${STT_BASE_URL:-}
+            WHISPER_URL: ${WHISPER_URL:-}
+            WHISPER_INTERIM_S: ${WHISPER_INTERIM_S:-2}
+        depends_on:
+            - livekit
+
+    # Self-hosted Whisper (Speaches, OpenAI-compatible API), for STT_PROVIDER=whisper. Started with
+    # `--profile whisper`. On a CPU, keep to small models (the default Systran/faster-whisper-small) and expect
+    # ~1-2 s per caption line; for a GPU use WHISPER_IMAGE=ghcr.io/speaches-ai/speaches:0.8.3-cuda and give the
+    # container the GPU. The CPU cap keeps transcription from starving live calls on the same server.
+    whisper:
+        image: ${WHISPER_IMAGE:-ghcr.io/speaches-ai/speaches:0.8.3-cpu}
+        container_name: mirotalk-lk-whisper
+        restart: unless-stopped
+        profiles: [whisper]
+        cpus: ${WHISPER_CPUS:-2}
+        environment:
+            # Keep the model loaded, so the first caption after a quiet spell isn't slow.
+            STT_MODEL_TTL: -1
+            ENABLE_UI: 'false'
+            LOG_LEVEL: info
+        volumes:
+            - whisper-models:/home/ubuntu/.cache/huggingface/hub
+        healthcheck:
+            test: ['CMD', 'curl', '--fail', 'http://127.0.0.1:8000/health']
+            interval: 30s
+            timeout: 10s
+            start_period: 30s
+            retries: 3
+
+    # Downloads STT_MODEL into the whisper service (once; it's kept in the whisper-models volume) and exits.
+    whisper-model:
+        image: ${WHISPER_IMAGE:-ghcr.io/speaches-ai/speaches:0.8.3-cpu}
+        container_name: mirotalk-lk-whisper-model
+        profiles: [whisper]
+        restart: 'no'
+        entrypoint:
+            ['curl', '-fsS', '-X', 'POST', 'http://whisper:8000/v1/models/${STT_MODEL:-Systran/faster-whisper-small}']
+        depends_on:
+            whisper:
+                condition: service_healthy
+
+volumes:
+    whisper-models:

@@ -1,0 +1,12 @@
+node_modules/
+.env
+*.log
+.DS_Store
+coverage/
+recordings/
+playwright-report/
+test-results/
+agent/.venv/
+__pycache__/
+.ruff_cache/
+docker-compose.override.yml

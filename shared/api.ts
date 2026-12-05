@@ -1,0 +1,171 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+// The HTTP API's requests and responses (see https://docs.mirotalk.com/mirotalk-lk/api/), shared by the server (src/routes/) and the browser
+// (public/js/infrastructure/api.ts) so the two can't drift apart. Types only: nothing here exists at run time.
+import type { ClientRecordingMode, ErrorCode } from './constants.ts';
+import type { WaitingGuest } from './protocol.ts';
+import type { Moderation, ModerationKey, Spotlight, SpotlightType } from './room-meta.ts';
+
+// Any error: a message in the request's language and, for some, a code the app reacts to.
+export interface ApiErrorBody {
+    error: string;
+    code?: ErrorCode;
+}
+
+// POST /api/token.
+export interface TokenRequest {
+    name: string;
+    room: string;
+    password?: string;
+    hostKey?: string;
+    // Rejoining as the same participant (LiveKit replaces the old session).
+    identity?: string;
+    // When this starts the meeting: the waiting room, webinar mode and moderation settings it starts with, and
+    // whether it's end-to-end encrypted (the key itself stays in the browser).
+    waitingRoom?: boolean;
+    webinar?: boolean;
+    moderation?: Partial<Moderation>;
+    e2ee?: boolean;
+}
+
+// What lets a browser join a meeting: POST /api/token, or a guest let in from the waiting room (POST /api/knock).
+export interface JoinInfo {
+    token: string;
+    url: string;
+    identity: string;
+    name: string;
+    room: string;
+    isHost: boolean;
+    locked: boolean;
+    attendee: boolean;
+    // The meeting is end-to-end encrypted: joining it needs the key from its link.
+    e2ee: boolean;
+    // What the server can do, so the app shows only the features it has (in an end-to-end encrypted meeting,
+    // never recording, streaming or captions: the server can't see or hear it).
+    recording: boolean;
+    streaming: boolean;
+    clientRecording: boolean;
+    recordingUploads: boolean;
+    captions: boolean;
+    whiteboard: boolean;
+    // A meeting's host key (starting a meeting with a new one).
+    hostKey?: string;
+}
+
+// POST /api/token with the waiting room on: the guest polls POST /api/knock with `knock`.
+export interface WaitingInfo {
+    waiting: true;
+    knock: string;
+    name: string;
+    room: string;
+    e2ee: boolean;
+}
+
+export type TokenResponse = JoinInfo | WaitingInfo;
+
+// GET /api/rooms/:room.
+export interface RoomStatus {
+    started: boolean;
+}
+
+// POST /api/knock: still waiting, or let in (403 KNOCK_DENIED when turned away).
+export type KnockStatus = { status: 'waiting' } | (JoinInfo & { status: 'admitted' });
+
+// POST /api/connection-check, the lobby's network check: a token for a throwaway room of its own.
+export interface ConnectionCheckInfo {
+    url: string;
+    token: string;
+}
+
+// GET /api/auth: whether hosts sign in, who is signed in (their username), and how they can.
+export interface AuthStatus {
+    enabled: boolean;
+    user: string | null;
+    password: boolean;
+    // The single sign-on provider's name (OIDC_PROVIDER_NAME), or null without single sign-on.
+    sso: string | null;
+}
+
+// POST /api/auth/login and /api/auth/logout.
+export interface AuthUser {
+    user: string | null;
+}
+
+// POST /api/hand.
+export interface HandResult {
+    ok: true;
+    raised: boolean;
+}
+
+// GET /api/host/waiting: who is in the waiting room, oldest first.
+export interface WaitingList {
+    waiting: WaitingGuest[];
+}
+
+// An upload of an in-browser recording (POST /api/recordings/<id>/..., with `token` as the bearer token).
+export interface RecordingUpload {
+    id: string;
+    token: string;
+    chunkBytes: number;
+    maxBytes: number;
+}
+
+// Where an uploaded recording was saved (POST /api/recordings/<id>/finish answers with it).
+export interface SavedRecordingFile {
+    file: string;
+    location: string;
+    storage: 'local' | 's3';
+    size: number;
+}
+
+// A body naming the participant the action is about.
+interface Target {
+    identity: string;
+}
+
+type Ok<T = object> = { ok: true } & T;
+
+// POST /api/host/<action> (hosts and co-hosts; see src/routes/host/): each action's body and response.
+export interface HostActions {
+    end: { body: object; response: Ok };
+    lock: { body: { password?: string }; response: Ok<{ locked: boolean }> };
+    moderation: { body: Partial<Record<ModerationKey, boolean>>; response: Ok<{ moderation: Moderation }> };
+    spotlight: {
+        body: { identity: string; type: SpotlightType } | { identity: null };
+        response: Ok<{ spotlight: Spotlight | null }>;
+    };
+    whiteboard: { body: { enabled: boolean }; response: Ok<{ open: boolean }> };
+    'captions/start': { body: object; response: Ok<{ active: boolean }> };
+    'captions/stop': { body: object; response: Ok<{ active: boolean }> };
+    webinar: { body: { enabled: boolean }; response: Ok<{ enabled: boolean; onStage: number }> };
+    stage: { body: Target & { onStage: boolean }; response: Ok<{ onStage: boolean; changed: boolean }> };
+    mute: { body: Target; response: Ok<{ muted: number }> };
+    'camera-off': { body: Target; response: Ok<{ stopped: number }> };
+    'mute-all': { body: object; response: Ok<{ muted: number }> };
+    'camera-off-all': { body: object; response: Ok<{ stopped: number }> };
+    kick: { body: Target; response: Ok };
+    'kick-all': { body: object; response: Ok<{ removed: number }> };
+    'lower-hand': { body: Target; response: Ok<{ lowered: boolean }> };
+    'recording/start': { body: object; response: Ok<{ egressId: string; active: boolean }> };
+    'recording/stop': {
+        body: object;
+        response: Ok<{ stopped: number; files: string[]; finalizing: boolean }>;
+    };
+    'recording/client/start': {
+        body: { mode: ClientRecordingMode; mimeType: string };
+        response: Ok<{ mode: ClientRecordingMode; id: string; upload?: RecordingUpload }>;
+    };
+    'recording/client/stop': { body: { id: string }; response: Ok<{ by: string }> };
+    'stream/start': { body: { url: string; key?: string }; response: Ok<{ egressId: string; active: boolean }> };
+    'stream/stop': { body: object; response: Ok<{ stopped: number }> };
+    cohost: { body: Target & { enabled: boolean }; response: Ok<{ cohost: boolean }> };
+    transfer: { body: Target; response: Ok };
+    'host-key': { body: object; response: Ok<{ hostKey: string }> };
+    'waiting-room': { body: { enabled: boolean }; response: Ok<{ enabled: boolean; admitted: number }> };
+    admit: { body: { id: string }; response: Ok };
+    'admit-all': { body: object; response: Ok<{ admitted: number }> };
+    deny: { body: { id: string }; response: Ok };
+}
+
+export type HostActionName = keyof HostActions;
+export type HostActionBody<A extends HostActionName> = HostActions[A]['body'];
+export type HostActionResult<A extends HostActionName> = HostActions[A]['response'];

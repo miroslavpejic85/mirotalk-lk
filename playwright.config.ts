@@ -1,0 +1,60 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { defineConfig, devices } from '@playwright/test';
+import { AUTH_URL, HOST_USER, OPEN_URL } from './e2e/helpers.ts';
+
+// End-to-end tests drive real browsers (fake camera/mic) against the app and a LiveKit dev server
+// on ws://localhost:7880 (`npm run livekit:dev`). Two app instances are started: one open, one
+// with host sign-in enabled.
+
+// The servers also read the developer's .env, whose values only apply to variables not set here: the features
+// the tests exercise are pinned, so a local .env (e.g. CLIENT_RECORDING_UPLOADS=false) can't fail them.
+const serverEnv = {
+    NODE_ENV: 'test',
+    LIVEKIT_URL: 'ws://localhost:7880',
+    LIVEKIT_API_KEY: 'devkey',
+    LIVEKIT_API_SECRET: 'secret',
+    RATE_LIMIT_MAX: '1000',
+    RECORDING_ENABLED: 'false',
+    STREAMING_ENABLED: 'false',
+    CAPTIONS_ENABLED: 'false',
+    WHITEBOARD_ENABLED: 'true',
+    CLIENT_RECORDING_ENABLED: 'true',
+    CLIENT_RECORDING_UPLOADS: 'true',
+    // Recordings uploaded by the in-browser recording tests.
+    CLIENT_RECORDING_DIR: 'test-results/e2e-recordings',
+    MAX_MEETING_MINUTES: '',
+    SCALING_MODE: 'standalone',
+    OIDC_ISSUER: '',
+    OIDC_CLIENT_ID: '',
+    LOG_LEVEL: 'error',
+};
+
+export default defineConfig({
+    testDir: './e2e',
+    timeout: 60_000,
+    expect: { timeout: 15_000 },
+    fullyParallel: false,
+    workers: 1,
+    retries: process.env.CI ? 1 : 0,
+    reporter: process.env.CI ? [['list'], ['html', { open: 'never' }]] : 'list',
+    use: {
+        ...devices['Desktop Chrome'],
+        permissions: ['camera', 'microphone'],
+        launchOptions: { args: ['--use-fake-ui-for-media-stream', '--use-fake-device-for-media-stream'] },
+        trace: 'retain-on-failure',
+    },
+    webServer: [
+        {
+            command: 'node src/server.ts',
+            url: `${OPEN_URL}/healthz`,
+            env: { ...serverEnv, PORT: '3100', HOST_USERS: '' },
+            reuseExistingServer: !process.env.CI,
+        },
+        {
+            command: 'node src/server.ts',
+            url: `${AUTH_URL}/healthz`,
+            env: { ...serverEnv, PORT: '3101', HOST_USERS: `${HOST_USER.username}:${HOST_USER.password}` },
+            reuseExistingServer: !process.env.CI,
+        },
+    ],
+});

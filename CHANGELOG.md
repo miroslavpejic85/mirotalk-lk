@@ -1,0 +1,42 @@
+# Changelog
+
+All notable changes to MiroTalk LK are listed here. The format follows [Keep a Changelog](https://keepachangelog.com/en/1.1.0/), and versions follow [Semantic Versioning](https://semver.org/).
+
+## [Unreleased]
+
+## [1.0.0] - 2026-12-05
+
+First public release. The full list is in [Features](https://docs.mirotalk.com/mirotalk-lk/features/); the highlights:
+
+### Meetings
+
+- Video, audio and screen sharing on [LiveKit](https://livekit.io), with a lobby (camera preview, microphone check, network check), grid and speaker layouts, pinning and picture-in-picture.
+- Chat with private messages and files, emoji reactions, raise hand, private notes, drawing on screen shares and a shared [Excalidraw](https://excalidraw.com) whiteboard.
+- Virtual backgrounds and noise suppression, invite links with a QR code, and Add to calendar.
+- Optional end-to-end encryption per meeting, with the key only in the invite link.
+- An installable app (PWA), 19 languages (including right-to-left Arabic), dark and light themes, and accessibility (screen readers, keyboard, WCAG AA contrast).
+
+### Hosts
+
+- Host and co-host roles: mute, remove, spotlight, room passwords, a waiting room, moderation settings and webinar mode. See [Host controls](https://docs.mirotalk.com/mirotalk-lk/host-controls/).
+- Optional host sign-in with passwords (`HOST_USERS`, plain or hashed) or single sign-on (OpenID Connect).
+- An optional time limit per meeting (`MAX_MEETING_MINUTES`).
+
+### Recording, streaming and captions
+
+- Recording on the server ([LiveKit Egress](https://docs.mirotalk.com/mirotalk-lk/recording/)) or in the host's browser, saved locally or to S3.
+- [Live streaming](https://docs.mirotalk.com/mirotalk-lk/streaming/) to YouTube, Twitch, Facebook or any RTMP / RTMPS server.
+- [Live captions](https://docs.mirotalk.com/mirotalk-lk/captions/) by a LiveKit Agents worker, with self-hosted Whisper, OpenAI or Deepgram.
+
+### Running it
+
+- Docker Compose setup and [install, update and uninstall scripts](https://docs.mirotalk.com/mirotalk-lk/self-hosting/) for Ubuntu, plus a [production checklist](https://docs.mirotalk.com/mirotalk-lk/deployment/).
+- Several app instances sharing Redis ([Scaling](https://docs.mirotalk.com/mirotalk-lk/scaling/)), signed [webhooks](https://docs.mirotalk.com/mirotalk-lk/webhooks/), Prometheus metrics, health checks, and optional analytics and error tracking.
+
+### Development
+
+- Strict TypeScript everywhere with no build step: Node runs the server's `.ts` files directly, and the browser's modules are served type-stripped. See [Development](docs/development.md).
+- A layered client (`common` → `infrastructure` → `core` → `features` → `app`) whose rules are checked by tests, with unit, API and Playwright end-to-end tests in CI.
+
+[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.0.0...HEAD
+[1.0.0]: https://github.com/miroslavpejic85/mirotalk-lk/releases/tag/v1.0.0

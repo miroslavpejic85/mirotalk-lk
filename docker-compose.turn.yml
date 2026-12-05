@@ -1,0 +1,187 @@
+# Optional add-on: TURN/TLS for people on networks that only allow HTTPS (port 443), e.g. strict
+# corporate firewalls. Most users never need it: WebRTC normally uses UDP 7882 and falls back to TCP 7881.
+#
+# It follows LiveKit's single-server layout: every service uses host networking and talks over 127.0.0.1,
+# and a Layer-4 Caddy (livekit/caddyl4) owns ports 80/443 and routes by domain (SNI):
+#   APP_DOMAIN     -> this app             (HTTPS, real client IP passed on via PROXY protocol)
+#   LIVEKIT_DOMAIN -> LiveKit signalling   (wss)
+#   TURN_DOMAIN    -> LiveKit TURN/TLS     (TLS terminated by Caddy)
+# Caddy obtains the certificates automatically, so it replaces Caddyfile.example: stop any other web
+# server on 80/443 first. Requires Docker Compose 2.24+ and a Linux host.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.turn.yml up -d
+#   (add --profile recording to also run the recorder (recording and live streaming), --profile captions [--profile whisper] for captions)
+#
+# Required in .env: APP_DOMAIN, LIVEKIT_DOMAIN, TURN_DOMAIN, LIVEKIT_NODE_IP (public IP),
+# LIVEKIT_URL=wss://<LIVEKIT_DOMAIN>, TRUST_PROXY=true. Firewall: open 80/tcp, 443/tcp, 7881/tcp,
+# 7882/udp and 3478/udp only (keep 3030, 5349, 6379, 7880, 8000 and 8081 closed).
+services:
+    app:
+        network_mode: host
+        ports: !reset []
+        environment:
+            HOST: 127.0.0.1
+            LIVEKIT_API_URL: http://127.0.0.1:7880
+
+    redis:
+        network_mode: host
+        command: redis-server --bind 127.0.0.1 --save '' --appendonly no
+
+    livekit:
+        network_mode: host
+        ports: !reset []
+        volumes: !reset []
+        command: --config /etc/livekit-turn.yaml --node-ip ${LIVEKIT_NODE_IP:?set LIVEKIT_NODE_IP in .env}
+        configs:
+            - source: livekit
+              target: /etc/livekit-turn.yaml
+
+    egress:
+        network_mode: host
+        environment:
+            EGRESS_CONFIG_BODY: |
+                api_key: ${LIVEKIT_API_KEY}
+                api_secret: ${LIVEKIT_API_SECRET}
+                ws_url: ws://127.0.0.1:7880
+                insecure: true
+                redis:
+                    address: 127.0.0.1:6379
+
+    agent:
+        network_mode: host
+        environment:
+            LIVEKIT_URL: ws://127.0.0.1:7880
+            WHISPER_URL: http://127.0.0.1:8000/v1
+
+    whisper:
+        network_mode: host
+        environment:
+            UVICORN_HOST: 127.0.0.1
+
+    whisper-model:
+        network_mode: host
+        entrypoint:
+            ['curl', '-fsS', '-X', 'POST', 'http://127.0.0.1:8000/v1/models/${STT_MODEL:-Systran/faster-whisper-small}']
+
+    caddy:
+        image: livekit/caddyl4:v2.11.3
+        container_name: mirotalk-lk-caddy
+        restart: unless-stopped
+        network_mode: host
+        command: run --config /etc/caddy.yaml --adapter yaml
+        configs:
+            - source: caddy
+              target: /etc/caddy.yaml
+        volumes:
+            - caddy-data:/data
+        depends_on:
+            - app
+            - livekit
+
+volumes:
+    caddy-data:
+
+configs:
+    # Same as livekit.yaml, plus TURN (keep the shared settings in sync).
+    livekit:
+        content: |
+            port: 7880
+            log_level: info
+            redis:
+                address: 127.0.0.1:6379
+            rtc:
+                tcp_port: 7881
+                udp_port: 7882
+                use_external_ip: false
+            room:
+                empty_timeout: 300
+                departure_timeout: 20
+                max_participants: 100
+            webhook:
+                urls:
+                    - http://127.0.0.1:${PORT:-3030}/api/webhooks/livekit
+                filter_params:
+                    include_events: [room_started, room_finished, egress_ended]
+            turn:
+                enabled: true
+                domain: ${TURN_DOMAIN:?set TURN_DOMAIN in .env}
+                # Caddy terminates TLS on 443 and forwards plain TURN here (LiveKit advertises turns:<domain>:443).
+                tls_port: 5349
+                external_tls: true
+                udp_port: 3478
+
+    caddy:
+        content: |
+            storage:
+                module: file_system
+                root: /data
+            apps:
+                tls:
+                    certificates:
+                        automate:
+                            - ${APP_DOMAIN:?set APP_DOMAIN in .env}
+                            - ${LIVEKIT_DOMAIN:?set LIVEKIT_DOMAIN in .env}
+                            - ${TURN_DOMAIN}
+                http:
+                    servers:
+                        # Port 80: ACME HTTP challenges and redirect to HTTPS.
+                        redirect:
+                            listen: [':80']
+                            routes:
+                                - handle:
+                                      - handler: static_response
+                                        status_code: 308
+                                        headers:
+                                            Location: ['https://{http.request.host}{http.request.uri}']
+                        # The app, behind the Layer-4 TLS terminator below. PROXY protocol carries the real
+                        # client IP, which reaches the app as X-Forwarded-For (needs TRUST_PROXY=true).
+                        app:
+                            listen: ['127.0.0.1:8080']
+                            automatic_https:
+                                disable: true
+                            listener_wrappers:
+                                - wrapper: proxy_protocol
+                                  allow: ['127.0.0.1/32']
+                            routes:
+                                - handle:
+                                      - handler: reverse_proxy
+                                        upstreams:
+                                            - dial: 127.0.0.1:${PORT:-3030}
+                                        headers:
+                                            request:
+                                                set:
+                                                    X-Forwarded-Proto: ['https']
+                layer4:
+                    servers:
+                        main:
+                            listen: [':443']
+                            routes:
+                                - match:
+                                      - tls:
+                                            sni: ['${TURN_DOMAIN}']
+                                  handle:
+                                      - handler: tls
+                                      - handler: proxy
+                                        upstreams:
+                                            - dial: ['127.0.0.1:5349']
+                                - match:
+                                      - tls:
+                                            sni: ['${LIVEKIT_DOMAIN}']
+                                  handle:
+                                      - handler: tls
+                                        connection_policies:
+                                            - alpn: ['http/1.1']
+                                      - handler: proxy
+                                        upstreams:
+                                            - dial: ['127.0.0.1:7880']
+                                - match:
+                                      - tls:
+                                            sni: ['${APP_DOMAIN}']
+                                  handle:
+                                      - handler: tls
+                                        connection_policies:
+                                            - alpn: ['http/1.1']
+                                      - handler: proxy
+                                        proxy_protocol: v2
+                                        upstreams:
+                                            - dial: ['127.0.0.1:8080']

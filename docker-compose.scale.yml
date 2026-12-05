@@ -1,0 +1,56 @@
+# Optional add-on: several app instances (SCALING_MODE=distributed) on this host, sharing their state in the Redis
+# already in the stack, behind a small load balancer that takes over the app's port (so the reverse proxy in front,
+# e.g. Caddyfile.example or Nginx, needs no change). See https://docs.mirotalk.com/mirotalk-lk/scaling/, which also covers app instances on
+# several machines, a LiveKit cluster and dedicated Egress / captions workers.
+#
+#   docker compose -f docker-compose.yml -f docker-compose.scale.yml up -d --build
+#   (add --profile recording / captions as usual; APP_REPLICAS=3 for three instances)
+#
+# The replicas share ./recordings, so uploads of in-browser recordings work as they are. Set TRUST_PROXY to the
+# proxies' addresses (e.g. TRUST_PROXY=loopback, uniquelocal) rather than true: requests now pass two proxies.
+# Requires Docker Compose 2.24+.
+services:
+    app:
+        container_name: !reset null
+        ports: !reset []
+        deploy:
+            replicas: ${APP_REPLICAS:-2}
+        environment:
+            SCALING_MODE: distributed
+            REDIS_URL: ${REDIS_URL:-redis://redis:6379}
+        depends_on:
+            - redis
+
+    # Spreads requests over the replicas (any of them can answer any request: no sticky sessions needed), retries
+    # another one while a replica restarts, and passes on the client's address in X-Forwarded-For.
+    lb:
+        image: caddy:2.10-alpine
+        container_name: mirotalk-lk-lb
+        restart: unless-stopped
+        ports:
+            - '${APP_BIND_ADDRESS:-127.0.0.1}:${PORT:-3030}:3030'
+        configs:
+            - source: lb
+              target: /etc/caddy/Caddyfile
+        depends_on:
+            - app
+
+configs:
+    lb:
+        content: |
+            {
+                admin off
+                servers {
+                    trusted_proxies static private_ranges
+                }
+            }
+            :3030 {
+                reverse_proxy {
+                    dynamic a app ${PORT:-3030} {
+                        refresh 5s
+                    }
+                    lb_policy round_robin
+                    lb_try_duration 10s
+                    fail_duration 10s
+                }
+            }

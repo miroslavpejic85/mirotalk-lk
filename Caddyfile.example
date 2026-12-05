@@ -1,0 +1,18 @@
+# Example Caddy reverse proxy with automatic HTTPS.
+# Replace the domains, point DNS A records at your server, then run Caddy.
+# Browsers require HTTPS for camera / microphone / screen sharing.
+#
+# In .env set:
+#   LIVEKIT_URL=wss://livekit.example.com
+#   TRUST_PROXY=true
+
+meet.example.com {
+    encode gzip zstd
+    # Prometheus metrics (METRICS_ENABLED) are for your monitoring network, not the internet.
+    respond /metrics 404
+    reverse_proxy 127.0.0.1:3030
+}
+
+livekit.example.com {
+    reverse_proxy 127.0.0.1:7880
+}

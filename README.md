@@ -1,10 +1,52 @@
+<div align="center">
+    <a href="https://lk.mirotalk.com" target="_blank">
+        <img src="public/images/brand/icon-192.png" alt="MiroTalk LK" width="96" />
+    </a>
+</div>
+
+<h1 align="center">MiroTalk LK - Open Source Self-Hosted WebRTC Video Meetings Powered by LiveKit</h1>
+
+<h3 align="center">
+Simple, production-ready video meetings you can self-host with Docker, or run on LiveKit Cloud.
+</h3>
+
+<h4 align="center">
+A modern alternative to Zoom, Google Meet, Jitsi Meet, and Microsoft Teams, built on the open-source LiveKit media server.
+</h4>
+
+<br />
+
+<div align="center">
+
+[![GitHub Stars](https://img.shields.io/github/stars/miroslavpejic85/mirotalk-lk?style=social)](https://github.com/miroslavpejic85/mirotalk-lk/stargazers)
+[![GitHub Forks](https://img.shields.io/github/forks/miroslavpejic85/mirotalk-lk?style=social)](https://github.com/miroslavpejic85/mirotalk-lk/network/members)
+
+<a href="https://choosealicense.com/licenses/agpl-3.0/">![License: AGPLv3](https://img.shields.io/badge/License-AGPLv3_Open_Source-blue.svg)</a>
+<a href="https://github.com/miroslavpejic85/mirotalk-lk/actions/workflows/ci.yml">![CI](https://github.com/miroslavpejic85/mirotalk-lk/actions/workflows/ci.yml/badge.svg)</a>
+<a href="https://livekit.io">![Powered by LiveKit](https://img.shields.io/badge/Powered_by-LiveKit-1f1f1f.svg)</a>
+<a href="https://github.com/miroslavpejic85/mirotalk-lk/commits/main">![Last Commit](https://img.shields.io/github/last-commit/miroslavpejic85/mirotalk-lk)</a>
+<a href="https://discord.gg/rgGYfeYW3N">![Discord](https://img.shields.io/badge/Discord-Community-5865F2?logo=discord&logoColor=white)</a>
+<a href="https://www.linkedin.com/in/miroslav-pejic-976a07101/">![Author](https://img.shields.io/badge/Author-Miroslav_Pejic-brightgreen.svg)</a>
+
+</div>
+
+<br />
+
+<p align="center"><strong>MiroTalk LK</strong> is a <strong>self-hosted, open-source video meeting</strong> app built on <a href="https://livekit.io" target="_blank">LiveKit</a>, the open-source WebRTC media server. It brings host controls, a waiting room, webinar mode, recording, live streaming and live captions to your own server, so you keep full control over your data, privacy, and infrastructure, with no per-minute fees and no vendor lock-in.</p>
+
 <p align="center">
-    <img src="docs/assets/hero.jpg" alt="MiroTalk LK: a video meeting with six participants in grid view" width="100%" />
+    <a href="https://lk.mirotalk.com">Try Live Demo</a> · <a href="https://docs.mirotalk.com/mirotalk-lk/">Documentation</a> · <a href="https://docs.mirotalk.com/sites/lk/">Product page</a> · <a href="https://discord.gg/rgGYfeYW3N">Discord</a> · <a href="https://github.com/sponsors/miroslavpejic85">Sponsor</a>
 </p>
 
-# MiroTalk LK
+<br />
 
-Simple, production-ready WebRTC video meetings powered by [LiveKit](https://livekit.io). Self-host it with Docker, or point it at LiveKit Cloud.
+<p align="center">
+    <a href="https://lk.mirotalk.com">
+        <img src="docs/assets/hero.jpg" alt="MiroTalk LK: a video meeting with six participants in grid view" width="100%" />
+    </a>
+</p>
+
+## Features
 
 - 🎥 HD video, audio and screen sharing, in grid or speaker view, and a shared whiteboard
 - 💬 Chat with private chats, an emoji picker and file sharing, emoji reactions and raised hands
@@ -32,6 +74,7 @@ npm run dev
 
 Open http://localhost:3030, then open the invite link in another tab or browser.
 
+> [!NOTE]
 > Using [LiveKit Cloud](https://cloud.livekit.io)? Skip the LiveKit server and set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` from your project settings.
 
 For a server, see [Self-hosting](https://docs.mirotalk.com/mirotalk-lk/self-hosting/) (one-script install on Ubuntu with Nginx and HTTPS) or [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/).

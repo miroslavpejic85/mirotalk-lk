@@ -22,6 +22,10 @@
   },
   "join": "Tham gia cuộc họp",
   "schedule": "Lên lịch sau",
+  "install": {
+    "button": "Cài đặt",
+    "ios": "Để cài đặt ứng dụng, chạm vào Chia sẻ, rồi Thêm vào MH chính."
+  },
   "joining": "Đang tham gia...",
   "poweredBy": "Được hỗ trợ bởi",
   "sourceCode": "Mã nguồn",

@@ -30,3 +30,42 @@ test('the installable app shows a translated offline page without a connection a
     await expect(page.locator('#join-btn')).toBeVisible();
     expect(new URL(page.url()).searchParams.get('room')).toBe('offline-test');
 });
+
+test('the lobby offers to install the app with the browser dialog, and hides the button once used', async ({
+    browser,
+}) => {
+    const page = await openLobby(browser, OPEN_URL);
+    const install = page.locator('#lobby-install');
+    await expect(page.locator('html')).not.toHaveClass(/i18n-loading/);
+    await expect(install).toBeHidden();
+
+    // What Chromium fires when the app can be installed; it never does by itself in tests (it waits for engagement).
+    await page.evaluate(() => {
+        const event = new Event('beforeinstallprompt', { cancelable: true });
+        Object.assign(event, {
+            prompt: async () => {
+                document.body.dataset.installPrompted = 'true';
+            },
+        });
+        window.dispatchEvent(event);
+    });
+    await expect(install).toHaveText('Install app');
+    await install.click();
+    await expect(page.locator('body')).toHaveAttribute('data-install-prompted', 'true');
+    await expect(install).toBeHidden();
+});
+
+test('on iPhone, the install button explains how to add the app to the home screen', async ({ browser }) => {
+    const page = await openLobby(browser, OPEN_URL, {
+        mobile: true,
+        viewport: { width: 390, height: 844 },
+        initScript: () =>
+            Object.defineProperty(navigator, 'userAgent', {
+                value: 'Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Version/18.0 Mobile/15E148 Safari/604.1',
+            }),
+    });
+    const install = page.locator('#lobby-install');
+    await expect(install).toBeVisible();
+    await install.click();
+    await expect(page.locator('.toast')).toHaveText('To install the app, tap Share, then Add to Home Screen.');
+});

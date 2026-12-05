@@ -167,7 +167,18 @@ test('serves every stylesheet and script referenced by index.html', async () => 
     }
 });
 
-test('the app is installable: linked manifest with its icons, the service worker and its offline page', async () => {
+// A JPEG's width and height are in its start-of-frame segment (markers C0-CF, except C4, C8 and CC).
+function jpegSize(jpg: Buffer): string {
+    for (let i = 2; i + 8 < jpg.length; i += 2 + jpg.readUInt16BE(i + 2)) {
+        const marker = jpg.readUInt8(i + 1);
+        if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) {
+            return `${jpg.readUInt16BE(i + 7)}x${jpg.readUInt16BE(i + 5)}`;
+        }
+    }
+    return '';
+}
+
+test('the app is installable: linked manifest with its icons and screenshots, the service worker and its offline page', async () => {
     const html = await (await fetch(`${base}/`)).text();
     assert.ok(html.includes('<link rel="manifest" href="/manifest.webmanifest" />'));
     const appleIcon = html.match(/<link rel="apple-touch-icon" href="([^"]+)"/)?.[1] ?? '';
@@ -194,6 +205,18 @@ test('the app is installable: linked manifest with its icons, the service worker
         sizes.add(`${size} ${purpose || 'any'}`);
     }
     for (const want of ['192x192 any', '512x512 any', '512x512 maskable']) assert.ok(sizes.has(want), want);
+    // Screenshots make the install dialog richer: wide ones (landscape) on desktop, narrow ones (portrait) on phones.
+    const formFactors = new Set();
+    for (const { src, sizes: size, type, form_factor: formFactor } of manifest.screenshots) {
+        const shot = await fetch(`${base}${src}`);
+        assert.equal(shot.status, 200, src);
+        assert.equal((shot.headers.get('content-type') ?? '').split(';')[0], type, src);
+        assert.equal(jpegSize(Buffer.from(await shot.arrayBuffer())), size, src);
+        const [width = 0, height = 0] = size.split('x').map(Number);
+        assert.equal(formFactor, width > height ? 'wide' : 'narrow', src);
+        formFactors.add(formFactor);
+    }
+    assert.deepEqual([...formFactors].sort(), ['narrow', 'wide']);
 
     const sw = await fetch(`${base}/sw.js`);
     assert.equal(sw.status, 200);

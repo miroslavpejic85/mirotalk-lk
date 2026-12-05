@@ -3,7 +3,9 @@
 // browser install the app in its own window, with a dock / home screen icon. Browsers allow service workers on
 // HTTPS (and localhost) only; elsewhere the app works as before, just without being installable.
 import { fireAndForget } from '../../common/utils.ts';
+import { initInstall } from './install.ts';
 export function initPwa() {
+    initInstall();
     if (!('serviceWorker' in navigator) || !window.isSecureContext) return;
     const register = () =>
         navigator.serviceWorker

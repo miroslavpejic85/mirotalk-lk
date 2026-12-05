@@ -22,6 +22,10 @@
   },
   "join": "Partecipa alla riunione",
   "schedule": "Pianifica per dopo",
+  "install": {
+    "button": "Installa",
+    "ios": "Per installare l'app, tocca Condividi, poi Aggiungi alla schermata Home."
+  },
   "joining": "Accesso in corso...",
   "poweredBy": "Basato su",
   "sourceCode": "Codice sorgente",

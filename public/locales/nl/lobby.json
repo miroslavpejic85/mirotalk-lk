@@ -22,6 +22,10 @@
   },
   "join": "Deelnemen",
   "schedule": "Inplannen voor later",
+  "install": {
+    "button": "Installeren",
+    "ios": "Tik op Deel en daarna op Zet op beginscherm om de app te installeren."
+  },
   "joining": "Deelnemen...",
   "poweredBy": "Mogelijk gemaakt door",
   "sourceCode": "Broncode",

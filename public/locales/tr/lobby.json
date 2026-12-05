@@ -22,6 +22,10 @@
   },
   "join": "Toplantıya katıl",
   "schedule": "Sonrası için planla",
+  "install": {
+    "button": "Yükle",
+    "ios": "Uygulamayı yüklemek için Paylaş’a, ardından Ana Ekrana Ekle’ye dokunun."
+  },
   "joining": "Katılınıyor...",
   "poweredBy": "Altyapı",
   "sourceCode": "Kaynak kodu",

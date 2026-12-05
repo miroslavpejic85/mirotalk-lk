@@ -22,6 +22,10 @@
   },
   "join": "Besprechung beitreten",
   "schedule": "Für später planen",
+  "install": {
+    "button": "Installieren",
+    "ios": "Um die App zu installieren, tippen Sie auf „Teilen“ und dann auf „Zum Home-Bildschirm“."
+  },
   "joining": "Beitritt läuft...",
   "poweredBy": "Bereitgestellt von",
   "sourceCode": "Quellcode",

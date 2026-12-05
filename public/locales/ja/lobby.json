@@ -22,6 +22,10 @@
   },
   "join": "会議に参加",
   "schedule": "後で予定する",
+  "install": {
+    "button": "インストール",
+    "ios": "アプリをインストールするには、共有をタップしてから「ホーム画面に追加」を選んでください。"
+  },
   "joining": "参加しています...",
   "poweredBy": "Powered by",
   "sourceCode": "ソースコード",

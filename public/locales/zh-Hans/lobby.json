@@ -22,6 +22,10 @@
   },
   "join": "加入会议",
   "schedule": "安排在稍后",
+  "install": {
+    "button": "安装",
+    "ios": "要安装应用，请轻点“分享”，然后选择“添加到主屏幕”。"
+  },
   "joining": "正在加入…",
   "poweredBy": "技术支持",
   "sourceCode": "源代码",

@@ -22,6 +22,10 @@
   },
   "join": "Participar da reunião",
   "schedule": "Agendar para depois",
+  "install": {
+    "button": "Instalar",
+    "ios": "Para instalar o app, toque em Compartilhar e depois em Adicionar à Tela de Início."
+  },
   "joining": "Entrando...",
   "poweredBy": "Com tecnologia",
   "sourceCode": "Código-fonte",

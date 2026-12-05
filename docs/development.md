@@ -217,6 +217,7 @@ public/                 browser client (TypeScript ES modules, served type-strip
   css/                  styles split by area, loaded in order: base (dark / light theme colours), lobby, room, panels,
                         controls, dialogs, toasts, responsive, accessibility (more contrast, forced colors)
   images/backgrounds/   virtual background images (+ thumbs/)
+  images/screenshots/   the installable app's screenshots, shown in the browser's install dialog
   locales/<lang>/       browser translations, one JSON file per namespace (common, lobby, room, chat,
                         people, settings, errors)
   js/                   see Client architecture below; every folder has the same rules
@@ -285,7 +286,7 @@ public/                 browser client (TypeScript ES modules, served type-strip
       network-check/    the lobby's network check (report.ts: pure, unit tested)
       sounds/           speaker test sound & notification chimes
       theme/            theme buttons: switch and remember the theme, follow the system setting until then
-      pwa/              registers the service worker (installable app)
+      pwa/              registers the service worker and the lobby's Install app button (installable app)
 test/                   unit & API tests (node --test), one file per feature
   helpers.ts            in-memory LiveKit fakes and a throwaway test server
   dom.test.ts           every element common/dom.ts looks up is in index.html, with the type of its tag

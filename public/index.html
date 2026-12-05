@@ -12,7 +12,7 @@
         <meta name="theme-color" content="#0f1115" />
         <title>MiroTalk LK</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
-        <!-- Installable app (see js/pwa.js); iOS takes the home screen icon and name from these. -->
+        <!-- Installable app (see js/features/pwa/); iOS takes the home screen icon and name from these. -->
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png" />
         <meta name="apple-mobile-web-app-title" content="MiroTalk LK" />
@@ -33,6 +33,19 @@
         <!-- Lobby -->
         <main id="lobby" class="lobby">
             <header class="lobby-header">
+                <button
+                    id="lobby-install"
+                    class="install-btn"
+                    type="button"
+                    title="Install app"
+                    data-i18n="[title]lobby:install.button"
+                    hidden
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path d="M11 3h2v9.17l3.59-3.58L18 10l-6 6-6-6 1.41-1.41L11 12.17V3ZM5 18h14v2H5v-2Z" />
+                    </svg>
+                    <span data-i18n="lobby:install.button">Install app</span>
+                </button>
                 <label class="language-picker">
                     <svg viewBox="0 0 24 24" aria-hidden="true">
                         <path

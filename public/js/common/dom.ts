@@ -14,6 +14,7 @@ export const els = {
     lobby: $('lobby'),
     lobbyLanguage: $<HTMLSelectElement>('lobby-language'),
     lobbyTheme: $<HTMLButtonElement>('lobby-theme'),
+    lobbyInstall: $<HTMLButtonElement>('lobby-install'),
     settingsLanguage: $<HTMLSelectElement>('settings-language'),
     lobbyPreview: $('lobby-preview'),
     previewVideo: $<HTMLVideoElement>('preview-video'),

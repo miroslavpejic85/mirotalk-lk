@@ -22,6 +22,10 @@
   },
   "join": "Join meeting",
   "schedule": "Schedule for later",
+  "install": {
+    "button": "Install app",
+    "ios": "To install the app, tap Share, then Add to Home Screen."
+  },
   "joining": "Joining...",
   "poweredBy": "Powered by",
   "sourceCode": "Source code",

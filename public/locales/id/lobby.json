@@ -22,6 +22,10 @@
   },
   "join": "Gabung rapat",
   "schedule": "Jadwalkan nanti",
+  "install": {
+    "button": "Pasang",
+    "ios": "Untuk memasang aplikasi, ketuk Bagikan, lalu Tambah ke Layar Utama."
+  },
   "joining": "Bergabung...",
   "poweredBy": "Didukung oleh",
   "sourceCode": "Kode sumber",

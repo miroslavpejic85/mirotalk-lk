@@ -22,6 +22,10 @@
   },
   "join": "회의 참가",
   "schedule": "나중으로 예약",
+  "install": {
+    "button": "설치",
+    "ios": "앱을 설치하려면 공유를 탭한 다음 홈 화면에 추가를 선택하세요."
+  },
   "joining": "참가하는 중...",
   "poweredBy": "제공:",
   "sourceCode": "소스 코드",

@@ -22,6 +22,10 @@
   },
   "join": "Dołącz do spotkania",
   "schedule": "Zaplanuj na później",
+  "install": {
+    "button": "Zainstaluj",
+    "ios": "Aby zainstalować aplikację, stuknij Udostępnij, a potem Do ekranu początkowego."
+  },
   "joining": "Dołączanie...",
   "poweredBy": "Działa dzięki",
   "sourceCode": "Kod źródłowy",

@@ -42,18 +42,26 @@ A modern alternative to Zoom, Google Meet, Jitsi Meet, and Microsoft Teams, buil
 
 <p align="center">
     <a href="https://lk.miro.talk">
-        <img src="docs/assets/hero.jpg" alt="MiroTalk LK: a video meeting with six participants in grid view" width="100%" />
+        <img src="docs/assets/hero.gif" alt="MiroTalk LK: joining a meeting from the lobby, five people joining, a raised hand, reactions and a chat message" width="100%" />
     </a>
 </p>
 
+## Why MiroTalk LK?
+
+- 🔒 **Your server, your data.** Self-host it with Docker, with no third party in the middle. Guests join with a link, no account needed.
+- 💸 **No per-minute fees.** Meet as long as you want, with as many people as your server holds.
+- 🚀 **Scales with LiveKit.** Grows from one small VPS to LiveKit clusters across regions, or runs on LiveKit Cloud.
+- 🧩 **Open source, simple to change.** AGPL-3.0, strict TypeScript, no build step.
+
 ## Features
 
-- 🎥 HD video, audio and screen sharing, in grid or speaker view, and a shared whiteboard
-- 💬 Chat with private chats, an emoji picker and file sharing, emoji reactions and raised hands
-- 👑 Host controls, co-hosts, moderation settings, room passwords, a waiting room, webinar mode and optional host sign-in (password or single sign-on)
-- ⏺️ Recording on the server (optional) or in the host's browser, live captions (self-hosted Whisper or cloud) and webhooks
-- 🌄 Virtual backgrounds and AI noise suppression, right in the browser
-- 📱 Responsive UI for desktop and mobile, installable as an app (PWA) without an app store
+|                                                                                                        |                                                                              |
+| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
+| 🎥 **HD video & screen sharing**<br />Grid or speaker view, picture-in-picture                         | 🖍️ **Shared whiteboard**<br />Draw and sketch together, live                 |
+| 💬 **Chat & file sharing**<br />Private chats, emoji picker, reactions, raised hands                   | 👑 **Host controls**<br />Co-hosts, moderation, room passwords, waiting room |
+| 🎙️ **Webinar mode**<br />Attendees watch and chat, then raise a hand to come on stage                  | 🔐 **Host sign-in**<br />Password or single sign-on (SSO)                    |
+| ⏺️ **Recording & live streaming**<br />On the server or in the browser, to YouTube, Twitch or any RTMP | 📝 **Live captions**<br />Self-hosted Whisper, OpenAI or Deepgram            |
+| 🌄 **Virtual backgrounds**<br />Plus AI noise suppression, right in the browser                        | 📱 **Works everywhere**<br />Desktop and mobile, installable as an app (PWA) |
 
 See [all features](https://docs.mirotalk.com/mirotalk-lk/features/).
 
@@ -74,17 +82,28 @@ npm run dev
 
 Open http://localhost:3030, then open the invite link in another tab or browser.
 
-> [!NOTE]
-> Using [LiveKit Cloud](https://cloud.livekit.io)? Skip the LiveKit server and set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` from your project settings.
+<details>
+<summary><strong>☁️ Run on a server or LiveKit Cloud</strong></summary>
+
+<br />
+
+Using [LiveKit Cloud](https://cloud.livekit.io)? Skip the LiveKit server and set `LIVEKIT_URL`, `LIVEKIT_API_KEY` and `LIVEKIT_API_SECRET` from your project settings.
 
 For a server, see [Self-hosting](https://docs.mirotalk.com/mirotalk-lk/self-hosting/) (one-script install on Ubuntu with Nginx and HTTPS) or [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/).
+
+</details>
 
 > [!TIP]
 > **Recommended for production: [Netcup Root Server](https://www.netcup.com/en/?ref=309627)**. Dedicated CPU cores, plenty of RAM, and fast storage at the best price-to-performance. It's our top pick for running MiroTalk in production.
 
 ## Documentation
 
-The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.com/mirotalk-lk/)**:
+The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.com/mirotalk-lk/)**.
+
+<details>
+<summary><strong>📚 All guides</strong></summary>
+
+<br />
 
 | Guide                                                                               | What's inside                                                                            |
 | ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
@@ -101,12 +120,19 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 | [HTTP API](https://docs.mirotalk.com/mirotalk-lk/api/)                              | Token, host, waiting room and webhook endpoints                                          |
 | [FAQ](https://docs.mirotalk.com/mirotalk-lk/faq/)                                   | Short answers to common questions and troubleshooting                                    |
 
-For contributors, in this repository:
+</details>
+
+<details>
+<summary><strong>🛠️ For contributors</strong></summary>
+
+<br />
 
 | Guide                              | What's inside                                      |
 | ---------------------------------- | -------------------------------------------------- |
 | [Development](docs/development.md) | Architecture, scripts, tests and project structure |
 | [Roadmap](docs/roadmap.md)         | What could come next                               |
+
+</details>
 
 ## Contributing
 

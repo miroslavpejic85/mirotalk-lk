@@ -42,7 +42,7 @@ A modern alternative to Zoom, Google Meet, Jitsi Meet, and Microsoft Teams, buil
 
 <p align="center">
     <a href="https://lk.miro.talk">
-        <img src="docs/assets/hero.gif" alt="MiroTalk LK: joining a meeting from the lobby, five people joining, a raised hand, reactions and a chat message" width="100%" />
+        <img src="docs/assets/hero.jpg" alt="MiroTalk LK: joining a meeting from the lobby, five people joining, a raised hand, reactions and a chat message" width="100%" />
     </a>
 </p>
 

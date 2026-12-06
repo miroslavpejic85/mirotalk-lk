@@ -6,13 +6,13 @@
 
 <h1 align="center">MiroTalk LK - Open Source Self-Hosted WebRTC Video Meetings Powered by LiveKit</h1>
 
-<h3 align="center">
-Simple, production-ready video meetings you can self-host with Docker, or run on LiveKit Cloud.
-</h3>
+<p align="center">
+<strong>Simple, production-ready video meetings you can self-host with Docker, or run on LiveKit Cloud.</strong>
+</p>
 
-<h4 align="center">
-A modern alternative to Zoom, Google Meet, Jitsi Meet, and Microsoft Teams, built on the open-source LiveKit media server.
-</h4>
+<p align="center">
+<em>A modern alternative to Zoom, Google Meet, Jitsi Meet, and Microsoft Teams, built on the open-source LiveKit media server.</em>
+</p>
 
 <br />
 

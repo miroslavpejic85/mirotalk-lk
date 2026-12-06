@@ -102,6 +102,24 @@ test('Settings keeps the camera off when it is turned off in the lobby', async (
     expect(await page.locator('#settings-video').evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
 });
 
+test('the lobby shows the microphone off when the browser blocks it', async ({ browser }) => {
+    const page = await openLobby(browser, OPEN_URL, {
+        initScript: () => {
+            const md = navigator.mediaDevices;
+            // Init scripts also run in documents without media devices (e.g. about:blank).
+            if (!md) return;
+            const getUserMedia = md.getUserMedia.bind(md);
+            md.getUserMedia = (constraints) =>
+                constraints?.audio
+                    ? Promise.reject(new DOMException('Permission denied', 'NotAllowedError'))
+                    : getUserMedia(constraints);
+        },
+    });
+    await expect(page.locator('#preview-mic')).toHaveAttribute('aria-pressed', 'false');
+    await expect.poll(() => isPlaying(page.locator('#preview-video'))).toBe(true);
+    await expect(page.locator('#preview-cam')).toHaveAttribute('aria-pressed', 'true');
+});
+
 test('a virtual background picked in Settings is applied to the camera and remembered', async ({ browser }) => {
     const page = await openLobby(browser, OPEN_URL);
     const previewTrackId = () =>

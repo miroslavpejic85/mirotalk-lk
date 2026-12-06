@@ -59,7 +59,7 @@ interface DerivedState {
 //   room, token, capabilities - room.ts (on joining, and cleared on leaving)
 //   role - host.ts;  locked - host/lock.ts;  moderation - moderation.ts;  waitingRoom - waiting-room.ts
 //   webinar, attendee - webinar.ts
-//   micOn, camOn - lobby.ts (lobby toggles), preview.ts (camera failed) and controls.ts (in the room)
+//   micOn, camOn - lobby.ts (lobby toggles), preview.ts / preview-mic.ts (camera / microphone failed) and controls.ts (in the room)
 export const state: AppState & DerivedState = {
     room: null,
     token: '',

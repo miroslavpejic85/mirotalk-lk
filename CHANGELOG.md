@@ -9,6 +9,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - An Install app button in the lobby: it opens the browser's install dialog (Chrome, Edge, Samsung Internet...), and on iPhone and iPad explains how to add the app from the Share menu.
 - Screenshots in the app's manifest, for a richer install dialog on phones and desktops.
 
+### Fixed
+
+- The lobby's microphone button now shows the microphone as off when the browser blocks it, like the camera button already did.
+
 ## [1.0.4] - 2026-12-05
 
 First public release. The full list is in [Features](https://docs.mirotalk.com/mirotalk-lk/features/); the highlights:

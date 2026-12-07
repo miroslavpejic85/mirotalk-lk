@@ -143,3 +143,7 @@ Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code 
 Copyright © 2026 Miroslav Pejic
 
 Licensed under the [GNU Affero General Public License v3.0](LICENSE) ([AGPL-3.0](https://www.gnu.org/licenses/agpl-3.0.html)). If you run a modified version as a network service, you must offer its source code to its users.
+
+---
+
+<p align="center">🌐 Explore the full MiroTalk suite (SFU, P2P, RND, BRO, C2C, WEB, CME, LK, ADM) → <a href="https://docs.mirotalk.com/sites/overview/"><strong>Overview</strong></a> · <a href="https://docs.mirotalk.com/sites/projects/"><strong>Which one should I choose?</strong></a></p>

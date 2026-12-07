@@ -127,10 +127,10 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 
 <br />
 
-| Guide                              | What's inside                                      |
-| ---------------------------------- | -------------------------------------------------- |
-| [Development](docs/development.md) | Architecture, scripts, tests and project structure |
-| [Roadmap](docs/roadmap.md)         | What could come next                               |
+| Guide                              | What's inside                                                 |
+| ---------------------------------- | ------------------------------------------------------------- |
+| [Development](docs/development.md) | Architecture, scripts, tests, releasing and project structure |
+| [Roadmap](docs/roadmap.md)         | What could come next                                          |
 
 </details>
 

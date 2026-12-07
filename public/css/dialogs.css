@@ -791,3 +791,96 @@
         grid-template-columns: minmax(0, 1fr);
     }
 }
+
+/* ---------- Meeting feedback (after leaving) ---------- */
+
+.feedback-stars {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    margin: 0;
+    padding: 0;
+    border: 0;
+}
+
+/* The radio button stays focusable and readable; the star is what's shown. */
+.feedback-star {
+    position: relative;
+    display: grid;
+    place-items: center;
+    width: 44px;
+    height: 44px;
+    border-radius: 10px;
+    color: var(--border-strong);
+    cursor: pointer;
+    transition: color 0.15s;
+}
+
+.feedback-star input {
+    position: absolute;
+    inset: 0;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+}
+
+.feedback-star svg {
+    width: 32px;
+    height: 32px;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 1.5;
+    stroke-linejoin: round;
+}
+
+/* The stars up to the one chosen, or up to the one under the pointer. */
+.feedback-star.on,
+.feedback-star:hover,
+.feedback-star:has(~ .feedback-star:hover) {
+    color: var(--hand-text);
+}
+
+/* Filled amber; the outline (--hand-text) keeps 3:1 against the surface in both themes. */
+.feedback-star.on svg {
+    fill: var(--hand);
+}
+
+.feedback-star:has(input:focus-visible) {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+}
+
+.feedback-rating-text {
+    margin-inline-start: 8px;
+    font-size: 14px;
+}
+
+#feedback-comment {
+    font: inherit;
+    color: var(--text);
+    background: var(--surface-2);
+    border: 1px solid var(--border-strong);
+    border-radius: 10px;
+    padding: 10px 14px;
+    width: 100%;
+    min-height: 80px;
+    resize: vertical;
+}
+
+#feedback-comment:focus {
+    border-color: var(--primary);
+    outline: none;
+}
+
+#feedback-survey {
+    display: inline-flex;
+    align-items: center;
+    color: var(--link);
+    text-decoration: none;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    .feedback-star {
+        transition: none;
+    }
+}

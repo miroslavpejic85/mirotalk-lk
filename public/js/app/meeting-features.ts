@@ -12,6 +12,7 @@ import {
 } from '../features/chat/index.ts';
 import { setMoreMenuOpen, updateControls } from '../features/controls/index.ts';
 import { resetE2ee, showE2ee, warnEncryptionError } from '../features/e2ee/index.ts';
+import { askFeedback, startFeedback } from '../features/feedback/index.ts';
 import { applyLocalEffects, stopFileShare } from '../features/media/index.ts';
 import { t } from '../common/i18n.ts';
 import { isCameraPublication } from '../infrastructure/livekit/index.ts';
@@ -135,6 +136,7 @@ register('participant count', { onConnected: () => updateCount() });
 register('people', { onConnected: () => refreshPeople() });
 register('chat recipients', { onConnected: () => updateChatRecipients() });
 register('pip', { onConnected: () => enablePip() });
+register('feedback', { onConnected: (_room, { room, feedback }) => startFeedback(room, feedback) });
 register('controls', { onMediaPublished: () => updateControls() });
 register('hand', { onMediaPublished: () => updateHandButton() });
 
@@ -264,3 +266,5 @@ register('more menu', { onLeft: () => setMoreMenuOpen(false) });
 register('share card', { onLeft: () => hideShareCard() });
 register('invite', { onLeft: () => closeInvite() });
 register('room view', { onLeft: hideRoom });
+// Last: the lobby is back behind the dialog.
+register('feedback', { onLeft: () => askFeedback() });

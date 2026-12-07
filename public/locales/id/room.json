@@ -388,5 +388,21 @@
     "empty": "Catatan Anda kosong",
     "clearTitle": "Hapus catatan Anda?",
     "clearText": "Semua isi catatan Anda untuk rapat ini akan dihapus."
+  },
+  "feedback": {
+    "title": "Bagaimana rapat Anda?",
+    "intro": "Jawaban Anda anonim dan membantu kami membuat rapat lebih baik.",
+    "rating": "Penilaian",
+    "ratings": {
+      "1": "Sangat buruk",
+      "2": "Buruk",
+      "3": "Biasa",
+      "4": "Bagus",
+      "5": "Sangat bagus"
+    },
+    "comment": "Ada yang bisa kami perbaiki? (opsional)",
+    "send": "Kirim",
+    "survey": "Ceritakan lebih lanjut",
+    "thanks": "Terima kasih atas masukan Anda!"
   }
 }

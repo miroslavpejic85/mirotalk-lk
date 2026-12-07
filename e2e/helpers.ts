@@ -5,6 +5,8 @@ import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 export const OPEN_URL = 'http://localhost:3100';
 export const AUTH_URL = 'http://localhost:3101';
 export const HOST_USER = { username: 'e2e-host', password: 'e2e-host-password' };
+// The sign-in server's FEEDBACK_URL.
+export const FEEDBACK_SURVEY_URL = 'https://survey.example.com/s/e2e?room={room}&rating={rating}';
 
 export const uniqueRoom = (prefix: string): string =>
     `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;

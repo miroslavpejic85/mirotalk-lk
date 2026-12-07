@@ -90,6 +90,10 @@ export const RECORDING_FORMATS: Readonly<Record<string, string>> = Object.freeze
     'video/mp4': 'mp4',
 });
 
+// Meeting feedback (POST /api/feedback): a rating from 1 to FEEDBACK_RATING_MAX stars, and an optional comment.
+export const FEEDBACK_RATING_MAX = 5;
+export const FEEDBACK_COMMENT_MAX = 500;
+
 // The file extension for a MediaRecorder MIME type ("video/webm;codecs=vp9,opus" -> "webm"), or '' if not accepted.
 export function recordingExtension(mimeType: string | null | undefined): string {
     const container = String(mimeType || '')

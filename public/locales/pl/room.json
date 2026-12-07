@@ -394,5 +394,21 @@
     "empty": "Twoje notatki są puste",
     "clearTitle": "Wyczyścić notatki?",
     "clearText": "Wszystko w Twoich notatkach z tego spotkania zostanie usunięte."
+  },
+  "feedback": {
+    "title": "Jak minęło spotkanie?",
+    "intro": "Twoja odpowiedź jest anonimowa i pomaga nam ulepszać spotkania.",
+    "rating": "Ocena",
+    "ratings": {
+      "1": "Bardzo źle",
+      "2": "Źle",
+      "3": "Przeciętnie",
+      "4": "Dobrze",
+      "5": "Doskonale"
+    },
+    "comment": "Co moglibyśmy poprawić? (opcjonalnie)",
+    "send": "Wyślij",
+    "survey": "Powiedz nam więcej",
+    "thanks": "Dziękujemy za opinię!"
   }
 }

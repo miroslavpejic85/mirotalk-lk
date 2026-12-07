@@ -154,13 +154,21 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
             enabled: toBool(env.WHITEBOARD_ENABLED, true),
         },
         // Outgoing webhooks: LiveKit notifies the app (POST /api/webhooks/livekit), which forwards
-        // room.started / room.ended / recording.finished to these URLs, signed with WEBHOOK_SECRET.
+        // room.started / room.ended / recording.finished / stream.finished to these URLs, signed with WEBHOOK_SECRET,
+        // as well as the app's own meeting.feedback.
         webhooks: {
             urls: csv(env.WEBHOOK_URLS),
             secret: env.WEBHOOK_SECRET || '',
             events: env.WEBHOOK_EVENTS ? csv(env.WEBHOOK_EVENTS) : WEBHOOK_EVENTS,
         },
         metrics: metricsConfig(env),
+        // Asking people to rate the meeting (1-5 stars and a comment) once they leave it: sent as the
+        // meeting.feedback webhook and counted in /metrics. FEEDBACK_URL adds a link to your own survey.
+        feedback: {
+            enabled: toBool(env.FEEDBACK_ENABLED, true),
+            url: env.FEEDBACK_URL || '',
+            minSeconds: toInt(env.FEEDBACK_MIN_SECONDS, 60),
+        },
         // Optional web analytics (Umami or a compatible tracker): the script is added to index.html.
         stats: {
             enabled: toBool(env.STATS_ENABLED, false),

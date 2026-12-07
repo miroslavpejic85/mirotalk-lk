@@ -390,5 +390,21 @@
     "empty": "Your notes are empty",
     "clearTitle": "Clear your notes?",
     "clearText": "Everything in your notes for this meeting will be deleted."
+  },
+  "feedback": {
+    "title": "How was your meeting?",
+    "intro": "Your answer is anonymous and helps us make meetings better.",
+    "rating": "Rating",
+    "ratings": {
+      "1": "Very bad",
+      "2": "Bad",
+      "3": "OK",
+      "4": "Good",
+      "5": "Excellent"
+    },
+    "comment": "Anything we could do better? (optional)",
+    "send": "Send",
+    "survey": "Tell us more",
+    "thanks": "Thanks for your feedback!"
   }
 }

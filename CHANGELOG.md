@@ -8,6 +8,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 - An Install app button in the lobby: it opens the browser's install dialog (Chrome, Edge, Samsung Internet...), and on iPhone and iPad explains how to add the app from the Share menu.
 - Screenshots in the app's manifest, for a richer install dialog on phones and desktops.
+- Meeting feedback: after leaving, people are asked "How was your meeting?" (1-5 stars and an optional comment, anonymous). Ratings are sent as the new `meeting.feedback` webhook and counted in `/metrics` (`mirotalk_meeting_rating`). `FEEDBACK_URL` adds a link to your own survey (QuestionPro, Google Forms...). On by default; set `FEEDBACK_ENABLED=false` to turn it off, or `FEEDBACK_MIN_SECONDS` to skip short visits (60 by default).
 
 ### Fixed
 

@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { defineConfig, devices } from '@playwright/test';
-import { AUTH_URL, HOST_USER, OPEN_URL } from './e2e/helpers.ts';
+import { AUTH_URL, FEEDBACK_SURVEY_URL, HOST_USER, OPEN_URL } from './e2e/helpers.ts';
 
 // End-to-end tests drive real browsers (fake camera/mic) against the app and a LiveKit dev server
 // on ws://localhost:7880 (`npm run livekit:dev`). Two app instances are started: one open, one
@@ -23,6 +23,8 @@ const serverEnv = {
     // Recordings uploaded by the in-browser recording tests.
     CLIENT_RECORDING_DIR: 'test-results/e2e-recordings',
     MAX_MEETING_MINUTES: '',
+    // Off, so the dialog after leaving doesn't get in the way; feedback.spec.ts uses the sign-in server's.
+    FEEDBACK_ENABLED: 'false',
     SCALING_MODE: 'standalone',
     OIDC_ISSUER: '',
     OIDC_CLIENT_ID: '',
@@ -53,7 +55,14 @@ export default defineConfig({
         {
             command: 'node src/server.ts',
             url: `${AUTH_URL}/healthz`,
-            env: { ...serverEnv, PORT: '3101', HOST_USERS: `${HOST_USER.username}:${HOST_USER.password}` },
+            env: {
+                ...serverEnv,
+                PORT: '3101',
+                HOST_USERS: `${HOST_USER.username}:${HOST_USER.password}`,
+                FEEDBACK_ENABLED: 'true',
+                FEEDBACK_MIN_SECONDS: '0',
+                FEEDBACK_URL: FEEDBACK_SURVEY_URL,
+            },
             reuseExistingServer: !process.env.CI,
         },
     ],

@@ -392,5 +392,21 @@
     "empty": "Vos notes sont vides",
     "clearTitle": "Effacer vos notes ?",
     "clearText": "Tout le contenu de vos notes pour cette réunion sera supprimé."
+  },
+  "feedback": {
+    "title": "Comment s’est passée votre réunion ?",
+    "intro": "Votre réponse est anonyme et nous aide à améliorer les réunions.",
+    "rating": "Note",
+    "ratings": {
+      "1": "Très mauvaise",
+      "2": "Mauvaise",
+      "3": "Correcte",
+      "4": "Bonne",
+      "5": "Excellente"
+    },
+    "comment": "Que pourrions-nous améliorer ? (facultatif)",
+    "send": "Envoyer",
+    "survey": "En dire plus",
+    "thanks": "Merci pour votre avis !"
   }
 }

@@ -392,5 +392,21 @@
     "empty": "Le tue note sono vuote",
     "clearTitle": "Cancellare le note?",
     "clearText": "Tutto ciò che hai scritto nelle note di questa riunione verrà eliminato."
+  },
+  "feedback": {
+    "title": "Com'è andata la riunione?",
+    "intro": "La tua risposta è anonima e ci aiuta a migliorare le riunioni.",
+    "rating": "Valutazione",
+    "ratings": {
+      "1": "Pessima",
+      "2": "Scarsa",
+      "3": "Discreta",
+      "4": "Buona",
+      "5": "Ottima"
+    },
+    "comment": "Cosa potremmo migliorare? (facoltativo)",
+    "send": "Invia",
+    "survey": "Dicci di più",
+    "thanks": "Grazie per il tuo feedback!"
   }
 }

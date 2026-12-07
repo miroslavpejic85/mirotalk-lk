@@ -390,5 +390,21 @@
     "empty": "Deine Notizen sind leer",
     "clearTitle": "Notizen löschen?",
     "clearText": "Alles in deinen Notizen zu diesem Meeting wird gelöscht."
+  },
+  "feedback": {
+    "title": "Wie war Ihr Meeting?",
+    "intro": "Ihre Antwort ist anonym und hilft uns, Meetings zu verbessern.",
+    "rating": "Bewertung",
+    "ratings": {
+      "1": "Sehr schlecht",
+      "2": "Schlecht",
+      "3": "Okay",
+      "4": "Gut",
+      "5": "Ausgezeichnet"
+    },
+    "comment": "Was könnten wir besser machen? (optional)",
+    "send": "Senden",
+    "survey": "Mehr erzählen",
+    "thanks": "Danke für Ihr Feedback!"
   }
 }

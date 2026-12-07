@@ -47,6 +47,8 @@ export interface JoinInfo {
     recordingUploads: boolean;
     captions: boolean;
     whiteboard: boolean;
+    // Whether people are asked to rate the meeting once they leave it (FEEDBACK_ENABLED), and how.
+    feedback: FeedbackSettings | null;
     // A meeting's host key (starting a meeting with a new one).
     hostKey?: string;
 }
@@ -94,6 +96,21 @@ export interface AuthUser {
 export interface HandResult {
     ok: true;
     raised: boolean;
+}
+
+// Asking for feedback after a meeting: only after at least `minSeconds` in it, with a link to the operator's own
+// survey (FEEDBACK_URL, where "{room}" and "{rating}" are filled in) if there is one.
+export interface FeedbackSettings {
+    minSeconds: number;
+    url: string | null;
+}
+
+// POST /api/feedback, with the token of the meeting just left: its rating (1-5 stars), an optional comment and
+// how long you were in it, in seconds. Anonymous: no name or identity goes with it.
+export interface FeedbackRequest {
+    rating: number;
+    comment?: string;
+    duration?: number;
 }
 
 // GET /api/host/waiting: who is in the waiting room, oldest first.

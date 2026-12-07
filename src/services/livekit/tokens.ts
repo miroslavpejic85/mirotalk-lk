@@ -3,7 +3,7 @@ import { randomBytes } from 'node:crypto';
 import { AccessToken } from 'livekit-server-sdk';
 import { ATTENDEE_ATTRIBUTE, ROLE_ATTRIBUTE, ROLES } from '../../../shared/constants.ts';
 import { publishSources } from './gateway.ts';
-import type { JoinInfo } from '../../../shared/api.ts';
+import type { FeedbackSettings, JoinInfo } from '../../../shared/api.ts';
 
 export interface TokenRequest {
     name: string;
@@ -95,20 +95,22 @@ const NO_SERVER_MEDIA: ServerMedia = Object.freeze({ recording: false, streaming
 // Builds the response that lets a browser join a meeting (POST /api/token, or a guest let in from the waiting room).
 // `serverMedia`: what the server can do with the meeting's media (see ServerMedia). `clientRecording`: hosts may
 // record in their browser, and with `recordingUploads` upload the file to the server. `whiteboard`: hosts may open
-// the shared whiteboard. `attendee`: joined a webinar as a view-only attendee. `e2ee`: the meeting is end-to-end
-// encrypted.
+// the shared whiteboard. `feedback`: everyone is asked to rate the meeting after leaving it. `attendee`: joined a
+// webinar as a view-only attendee. `e2ee`: the meeting is end-to-end encrypted.
 export function createJoinIssuer({
     livekitUrl,
     issueToken,
     serverMedia,
     clientRecording = { enabled: false, uploads: false },
     whiteboardEnabled = false,
+    feedback = null,
 }: {
     livekitUrl: string;
     issueToken: IssueToken;
     serverMedia: ServerMedia;
     clientRecording?: { enabled: boolean; uploads: boolean };
     whiteboardEnabled?: boolean;
+    feedback?: FeedbackSettings | null;
 }): IssueJoin {
     return async function issueJoin({
         name,
@@ -136,6 +138,7 @@ export function createJoinIssuer({
             clientRecording: clientRecording.enabled,
             recordingUploads: clientRecording.enabled && clientRecording.uploads,
             whiteboard: whiteboardEnabled,
+            feedback,
             ...(hostKey ? { hostKey } : {}),
         };
     };

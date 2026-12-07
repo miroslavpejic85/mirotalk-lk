@@ -105,20 +105,20 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 
 <br />
 
-| Guide                                                                               | What's inside                                                                            |
-| ----------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------- |
-| [Features](https://docs.mirotalk.com/mirotalk-lk/features/)                         | Full feature list, layouts, chat, picture-in-picture, backgrounds                        |
-| [Host controls & room access](https://docs.mirotalk.com/mirotalk-lk/host-controls/) | Host and co-host roles, moderation, passwords, waiting room, webinar mode, sign-in & SSO |
-| [Configuration](https://docs.mirotalk.com/mirotalk-lk/configuration/)               | All environment variables                                                                |
-| [Self-hosting](https://docs.mirotalk.com/mirotalk-lk/self-hosting/)                 | Install, update and uninstall scripts for Ubuntu, Nginx + Let's Encrypt                  |
-| [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/)          | Docker Compose, HTTPS, firewall, checklist, monitoring, TURN/TLS                         |
-| [Scaling](https://docs.mirotalk.com/mirotalk-lk/scaling/)                           | Several app instances with Redis, LiveKit clusters & regions, Egress / captions workers  |
-| [Recording](https://docs.mirotalk.com/mirotalk-lk/recording/)                       | Recording with LiveKit Egress or in the host's browser, locally or to S3                 |
-| [Live streaming](https://docs.mirotalk.com/mirotalk-lk/streaming/)                  | Stream meetings to YouTube, Twitch, Facebook or any RTMP server                          |
-| [Live captions](https://docs.mirotalk.com/mirotalk-lk/captions/)                    | Captions agent with self-hosted Whisper, OpenAI or Deepgram                              |
-| [Webhooks](https://docs.mirotalk.com/mirotalk-lk/webhooks/)                         | `room.started`, `room.ended`, `recording.finished` and `stream.finished` events          |
-| [HTTP API](https://docs.mirotalk.com/mirotalk-lk/api/)                              | Token, host, waiting room and webhook endpoints                                          |
-| [FAQ](https://docs.mirotalk.com/mirotalk-lk/faq/)                                   | Short answers to common questions and troubleshooting                                    |
+| Guide                                                                               | What's inside                                                                                       |
+| ----------------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------- |
+| [Features](https://docs.mirotalk.com/mirotalk-lk/features/)                         | Full feature list, layouts, chat, picture-in-picture, backgrounds                                   |
+| [Host controls & room access](https://docs.mirotalk.com/mirotalk-lk/host-controls/) | Host and co-host roles, moderation, passwords, waiting room, webinar mode, sign-in & SSO            |
+| [Configuration](https://docs.mirotalk.com/mirotalk-lk/configuration/)               | All environment variables                                                                           |
+| [Self-hosting](https://docs.mirotalk.com/mirotalk-lk/self-hosting/)                 | Install, update and uninstall scripts for Ubuntu, Nginx + Let's Encrypt                             |
+| [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/)          | Docker Compose, HTTPS, firewall, checklist, monitoring, TURN/TLS                                    |
+| [Scaling](https://docs.mirotalk.com/mirotalk-lk/scaling/)                           | Several app instances with Redis, LiveKit clusters & regions, Egress / captions workers             |
+| [Recording](https://docs.mirotalk.com/mirotalk-lk/recording/)                       | Recording with LiveKit Egress or in the host's browser, locally or to S3                            |
+| [Live streaming](https://docs.mirotalk.com/mirotalk-lk/streaming/)                  | Stream meetings to YouTube, Twitch, Facebook or any RTMP server                                     |
+| [Live captions](https://docs.mirotalk.com/mirotalk-lk/captions/)                    | Captions agent with self-hosted Whisper, OpenAI or Deepgram                                         |
+| [Webhooks](https://docs.mirotalk.com/mirotalk-lk/webhooks/)                         | `room.started`, `room.ended`, `recording.finished`, `stream.finished` and `meeting.feedback` events |
+| [HTTP API](https://docs.mirotalk.com/mirotalk-lk/api/)                              | Token, host, waiting room and webhook endpoints                                                     |
+| [FAQ](https://docs.mirotalk.com/mirotalk-lk/faq/)                                   | Short answers to common questions and troubleshooting                                               |
 
 </details>
 

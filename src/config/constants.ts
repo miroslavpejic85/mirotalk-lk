@@ -20,6 +20,7 @@ export const WEBHOOK_EVENTS: readonly string[] = [
     'room.ended',
     'recording.finished',
     'stream.finished',
+    'meeting.feedback',
 ];
 
 export const SCALING_MODES: readonly string[] = ['standalone', 'distributed'];

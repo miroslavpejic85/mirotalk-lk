@@ -2242,6 +2242,109 @@
                 </div>
             </form>
         </dialog>
+
+        <!-- "How was your meeting?": after leaving a meeting (feedback.ts). Each star is a radio button; the survey
+             link is shown only when the server has FEEDBACK_URL. -->
+        <dialog id="feedback-dialog" class="settings-dialog" aria-labelledby="feedback-title">
+            <form id="feedback-form" class="settings-form" autocomplete="off" novalidate>
+                <header class="settings-header">
+                    <strong id="feedback-title" data-i18n="room:feedback.title">How was your meeting?</strong>
+                    <button
+                        id="feedback-close"
+                        class="ghost-btn"
+                        type="button"
+                        title="Close"
+                        aria-label="Close"
+                        data-i18n="[title]common:close;[aria-label]common:close"
+                    >
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"
+                            />
+                        </svg>
+                    </button>
+                </header>
+                <p class="muted hint-top" data-i18n="room:feedback.intro">
+                    Your answer is anonymous and helps us make meetings better.
+                </p>
+                <fieldset id="feedback-stars" class="feedback-stars">
+                    <legend class="sr-only" data-i18n="room:feedback.rating">Rating</legend>
+                    <label class="feedback-star">
+                        <input type="radio" name="feedback-rating" value="1" />
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8L12 2.5Z"
+                            />
+                        </svg>
+                        <span class="sr-only" data-i18n="room:feedback.ratings.1">Very bad</span>
+                    </label>
+                    <label class="feedback-star">
+                        <input type="radio" name="feedback-rating" value="2" />
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8L12 2.5Z"
+                            />
+                        </svg>
+                        <span class="sr-only" data-i18n="room:feedback.ratings.2">Bad</span>
+                    </label>
+                    <label class="feedback-star">
+                        <input type="radio" name="feedback-rating" value="3" />
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8L12 2.5Z"
+                            />
+                        </svg>
+                        <span class="sr-only" data-i18n="room:feedback.ratings.3">OK</span>
+                    </label>
+                    <label class="feedback-star">
+                        <input type="radio" name="feedback-rating" value="4" />
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8L12 2.5Z"
+                            />
+                        </svg>
+                        <span class="sr-only" data-i18n="room:feedback.ratings.4">Good</span>
+                    </label>
+                    <label class="feedback-star">
+                        <input type="radio" name="feedback-rating" value="5" />
+                        <svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M12 2.5l2.9 6.1 6.6.8-4.9 4.6 1.3 6.6L12 17.3l-5.9 3.3 1.3-6.6-4.9-4.6 6.6-.8L12 2.5Z"
+                            />
+                        </svg>
+                        <span class="sr-only" data-i18n="room:feedback.ratings.5">Excellent</span>
+                    </label>
+                    <span id="feedback-rating-text" class="feedback-rating-text muted" aria-hidden="true"></span>
+                </fieldset>
+                <label>
+                    <span data-i18n="room:feedback.comment">Anything we could do better? (optional)</span>
+                    <textarea id="feedback-comment" rows="3" maxlength="500"></textarea>
+                </label>
+                <p id="feedback-error" class="error" role="alert" hidden></p>
+                <div class="dialog-actions">
+                    <span>
+                        <a
+                            id="feedback-survey"
+                            class="ghost-btn text-btn"
+                            target="_blank"
+                            rel="noopener noreferrer"
+                            data-i18n="room:feedback.survey"
+                            hidden
+                            >Tell us more</a
+                        >
+                    </span>
+                    <button
+                        id="feedback-send"
+                        class="primary-btn"
+                        type="submit"
+                        data-i18n="room:feedback.send"
+                        disabled
+                    >
+                        Send
+                    </button>
+                </div>
+            </form>
+        </dialog>
         <template id="recording-item-template">
             <li class="recording-item">
                 <div class="recording-item-info">

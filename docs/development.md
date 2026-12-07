@@ -172,6 +172,7 @@ src/                    Node/Express server
       recording.ts      server and in-browser recording, live streaming
       waiting-room.ts   waiting list, waiting-room switch, admit, admit-all, deny
     hand.ts             POST /api/hand (raise / lower your own hand)
+    feedback.ts         POST /api/feedback (rate the meeting you just left, with its token)
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
     webhooks.ts         POST /api/webhooks/livekit (events from LiveKit)
     knock.ts            POST /api/knock{,/cancel} (guests in the waiting room)
@@ -205,8 +206,9 @@ src/                    Node/Express server
     webm.ts             makes a saved WebM file seekable on disk (shared/webm.ts)
     captions.ts         live captions: dispatches the captions agent to a meeting and removes it
     whiteboard-bundle.ts bundles the whiteboard (Excalidraw + React) with esbuild on first use, kept in memory
-    webhooks.ts         outgoing webhooks: room / recording / live stream events, HMAC signing, retries
+    webhooks.ts         outgoing webhooks: room / recording / live stream / feedback events, HMAC signing, retries
     metrics.ts          cached LiveKit reachability probe & Prometheus metrics (prom-client)
+    feedback.ts         meeting ratings: once per token, counted in /metrics, sent as the meeting.feedback webhook
     open-graph.ts       link preview tags (Open Graph / Twitter Card, OG_*) injected into index.html
     stats.ts            optional analytics (Umami or compatible) injected into index.html
     error-reporting.ts  optional error tracking with the Sentry SDK (any Sentry-compatible backend)
@@ -283,6 +285,8 @@ public/                 browser client (TypeScript ES modules, served type-strip
       invite/           Invite people dialog: link (link.ts), QR code, Add to calendar & send invitation;
                         calendar helpers (calendar.ts, unit tested); "Your meeting's ready" card (share-card.ts)
       meeting-timer/    the meeting's duration and time limit
+      feedback/         "How was your meeting?" after leaving (stars, comment); survey-link.ts (FEEDBACK_URL, unit
+                        tested)
       network-check/    the lobby's network check (report.ts: pure, unit tested)
       sounds/           speaker test sound & notification chimes
       theme/            theme buttons: switch and remember the theme, follow the system setting until then

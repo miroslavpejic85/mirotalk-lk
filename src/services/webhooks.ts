@@ -46,11 +46,20 @@ export interface WebhookStream {
     duration: number | null;
 }
 
+// A rating someone gave after leaving a meeting (anonymous: no name or identity).
+export interface WebhookFeedback {
+    rating: number;
+    comment: string | null;
+    // How long they were in the meeting, in seconds.
+    duration: number | null;
+}
+
 export type AppEvent = { id: string; timestamp: string | null; room: WebhookRoom } & (
     | { event: 'room.started' }
     | { event: 'room.ended' }
     | { event: 'recording.finished'; recording: WebhookRecording }
     | { event: 'stream.finished'; stream: WebhookStream }
+    | { event: 'meeting.feedback'; feedback: WebhookFeedback }
 );
 
 // LiveKit's numbers (protobuf int64 are bigints).
@@ -170,11 +179,23 @@ export function clientRecordingEvent(saved: SavedRecording): AppEvent {
     };
 }
 
+// Someone rated the meeting they left (see services/feedback.ts).
+export function feedbackEvent(room: string, feedback: WebhookFeedback): AppEvent {
+    return {
+        id: randomUUID(),
+        event: 'meeting.feedback' as const,
+        timestamp: iso(new Date()),
+        room: { name: room, sid: null },
+        feedback,
+    };
+}
+
 // Network errors, timeouts, 408, 429 and 5xx are worth another try; other answers won't change.
 const retryable = (status: number): boolean => status === 408 || status === 429 || status >= 500;
 
-// Forwards room, recording and live stream events to WEBHOOK_URLS. Delivery is best effort: each URL gets a few attempts
-// with backoff, failures are only logged. Receivers should dedupe by `id` (LiveKit may resend an event).
+// Forwards room, recording, live stream and feedback events to WEBHOOK_URLS. Delivery is best effort: each URL gets
+// a few attempts with backoff, failures are only logged. Receivers should dedupe by `id` (LiveKit may resend an
+// event).
 export interface WebhooksOptions {
     urls?: string[];
     secret?: string;

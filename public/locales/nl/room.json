@@ -390,5 +390,21 @@
     "empty": "Je notities zijn leeg",
     "clearTitle": "Je notities wissen?",
     "clearText": "Alles in je notities voor deze vergadering wordt verwijderd."
+  },
+  "feedback": {
+    "title": "Hoe was je vergadering?",
+    "intro": "Je antwoord is anoniem en helpt ons vergaderingen te verbeteren.",
+    "rating": "Beoordeling",
+    "ratings": {
+      "1": "Heel slecht",
+      "2": "Slecht",
+      "3": "Redelijk",
+      "4": "Goed",
+      "5": "Uitstekend"
+    },
+    "comment": "Wat kunnen we beter doen? (optioneel)",
+    "send": "Versturen",
+    "survey": "Vertel ons meer",
+    "thanks": "Bedankt voor je feedback!"
   }
 }

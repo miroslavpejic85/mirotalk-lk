@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { EgressStatus } from './livekit/sdk.ts';
-import { Gauge, Registry, collectDefaultMetrics } from 'prom-client';
+import { Gauge, Histogram, Registry, collectDefaultMetrics } from 'prom-client';
 import { createLogger } from '../logger.ts';
 import { isCheckRoom } from './livekit/connection-check.ts';
 import { isStreamEgress } from './livekit/egress.ts';
@@ -102,7 +102,8 @@ export function createLivekitProbe({
     };
 }
 
-// Prometheus registry: Node.js process metrics plus LiveKit gauges read from `probe` on every scrape.
+// Prometheus registry: Node.js process metrics plus LiveKit gauges read from `probe` on every scrape, and the
+// meeting ratings this instance received (see services/feedback.ts).
 // Room and participant counts are left out while LiveKit is unreachable rather than reported as 0.
 export function createMetrics({ probe, egressEnabled = false }: { probe: LivekitProbe; egressEnabled?: boolean }) {
     const registry = new Registry();
@@ -161,9 +162,18 @@ export function createMetrics({ probe, egressEnabled = false }: { probe: Livekit
         });
     }
 
+    // One bucket per star: _sum / _count is the average rating, the buckets how many gave each.
+    const ratings = new Histogram({
+        name: 'mirotalk_meeting_rating',
+        help: 'Meeting ratings people gave after leaving (1-5 stars)',
+        buckets: [1, 2, 3, 4, 5],
+        registers,
+    });
+
     return {
         contentType: registry.contentType,
         render: () => registry.metrics(),
+        observeRating: (rating: number) => ratings.observe(rating),
     };
 }
 

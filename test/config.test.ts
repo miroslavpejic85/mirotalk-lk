@@ -214,6 +214,17 @@ test('validateConfig checks the analytics script URL and website ID when stats a
     assert.equal(validateConfig({ ...config, stats: { ...stats, id: '' } }).length, 1);
 });
 
+test('validateConfig checks the feedback survey URL and minimum time when feedback is on', () => {
+    const feedback = { enabled: true, url: 'https://survey.example.com/s/abc?room={room}', minSeconds: 0 };
+    assert.deepEqual(validateConfig({ ...config, feedback }), []);
+    assert.deepEqual(validateConfig({ ...config, feedback: { ...feedback, url: '' } }), []);
+    assert.equal(validateConfig({ ...config, feedback: { ...feedback, url: 'javascript:alert(1)' } }).length, 1);
+    for (const minSeconds of [-1, 1.5]) {
+        assert.equal(validateConfig({ ...config, feedback: { ...feedback, minSeconds } }).length, 1);
+    }
+    assert.deepEqual(validateConfig({ ...config, feedback: { enabled: false, url: 'x', minSeconds: -1 } }), []);
+});
+
 test('validateConfig checks the error reporting DSN and sample rate when a DSN is set', () => {
     const errorReporting = { ...config.errorReporting, dsn: 'https://key@errors.example.com/42', sampleRate: 1 };
     assert.deepEqual(validateConfig({ ...config, errorReporting }), []);

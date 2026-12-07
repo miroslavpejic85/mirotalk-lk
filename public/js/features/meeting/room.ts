@@ -81,6 +81,7 @@ export async function connect({
     streaming,
     captions,
     whiteboard,
+    feedback,
     e2eeKey = null,
 }: Pick<
     JoinInfo,
@@ -94,6 +95,7 @@ export async function connect({
     | 'streaming'
     | 'captions'
     | 'whiteboard'
+    | 'feedback'
 > & { e2eeKey?: string | null }): Promise<void> {
     const room = await createRoom(e2eeKey);
     setState({ room });
@@ -113,7 +115,7 @@ export async function connect({
             whiteboard: Boolean(whiteboard),
         },
     });
-    meetingHooks.run('onConnected', room, { room: roomName, isHost, e2ee: Boolean(e2eeKey) });
+    meetingHooks.run('onConnected', room, { room: roomName, isHost, e2ee: Boolean(e2eeKey), feedback });
 
     await publishInitialMedia(room);
     syncAudioPlayback(room);

@@ -388,5 +388,21 @@
     "empty": "Ghi chú của bạn đang trống",
     "clearTitle": "Xóa ghi chú?",
     "clearText": "Mọi nội dung trong ghi chú của bạn cho cuộc họp này sẽ bị xóa."
+  },
+  "feedback": {
+    "title": "Cuộc họp của bạn thế nào?",
+    "intro": "Câu trả lời của bạn được ẩn danh và giúp chúng tôi cải thiện các cuộc họp.",
+    "rating": "Đánh giá",
+    "ratings": {
+      "1": "Rất tệ",
+      "2": "Tệ",
+      "3": "Bình thường",
+      "4": "Tốt",
+      "5": "Tuyệt vời"
+    },
+    "comment": "Chúng tôi có thể cải thiện điều gì? (không bắt buộc)",
+    "send": "Gửi",
+    "survey": "Cho chúng tôi biết thêm",
+    "thanks": "Cảm ơn bạn đã góp ý!"
   }
 }

@@ -390,5 +390,21 @@
     "empty": "Notlarınız boş",
     "clearTitle": "Notlarınız temizlensin mi?",
     "clearText": "Bu toplantıya ait notlarınızdaki her şey silinecek."
+  },
+  "feedback": {
+    "title": "Toplantınız nasıldı?",
+    "intro": "Yanıtınız anonimdir ve toplantıları iyileştirmemize yardımcı olur.",
+    "rating": "Puan",
+    "ratings": {
+      "1": "Çok kötü",
+      "2": "Kötü",
+      "3": "İdare eder",
+      "4": "İyi",
+      "5": "Mükemmel"
+    },
+    "comment": "Neyi daha iyi yapabiliriz? (isteğe bağlı)",
+    "send": "Gönder",
+    "survey": "Daha fazlasını anlatın",
+    "thanks": "Geri bildiriminiz için teşekkürler!"
   }
 }

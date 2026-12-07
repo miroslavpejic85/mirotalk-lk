@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createLifecycle } from './lifecycle.ts';
+import type { FeedbackSettings } from '../../../shared/api.ts';
 import type { Room, RoomHooks } from '../infrastructure/livekit/index.ts';
 
 // What onConnected gets about the meeting you joined (from the join response).
@@ -8,6 +9,8 @@ export interface JoinedMeeting {
     isHost: boolean;
     // End-to-end encrypted.
     e2ee: boolean;
+    // Whether to ask you to rate the meeting once you leave it, and how.
+    feedback: FeedbackSettings | null;
 }
 
 // The meeting's hooks: what features do as the meeting goes on. room.ts runs them (LiveKit's events become hooks in

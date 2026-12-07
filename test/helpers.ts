@@ -115,6 +115,7 @@ export const config: Config = {
             RATE_LIMIT_MAX: '50',
             CLIENT_RECORDING_ENABLED: 'false',
             WHITEBOARD_ENABLED: 'false',
+            FEEDBACK_ENABLED: 'false',
             OG_ENABLED: 'false',
         },
         { rootDir, version: 'test' },

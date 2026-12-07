@@ -209,6 +209,17 @@ function statsErrors(cfg: Config): string[] {
     return errors;
 }
 
+function feedbackErrors(cfg: Config): string[] {
+    const feedback = cfg.feedback;
+    if (!feedback?.enabled) return [];
+    const errors: string[] = [];
+    if (feedback.url && !isHttpUrl(feedback.url)) errors.push('FEEDBACK_URL must be an http:// or https:// URL');
+    if (!(Number.isInteger(feedback.minSeconds) && feedback.minSeconds >= 0)) {
+        errors.push('FEEDBACK_MIN_SECONDS must be a whole number of seconds (0 = always ask)');
+    }
+    return errors;
+}
+
 // OG_URL must be an http(s) URL; OG_IMAGE an http(s) URL or a path on this server.
 function openGraphErrors(cfg: Config): string[] {
     const og = cfg.openGraph;
@@ -265,6 +276,7 @@ const VALIDATORS: ((cfg: Config) => string[])[] = [
     hostSessionErrors,
     meetingLimitErrors,
     statsErrors,
+    feedbackErrors,
     openGraphErrors,
     errorReportingErrors,
     webhookErrors,

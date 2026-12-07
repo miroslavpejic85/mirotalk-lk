@@ -9,6 +9,7 @@ import { createRequireParticipant } from '../middleware/require-participant.ts';
 import { createRequireUnencrypted } from '../middleware/require-unencrypted.ts';
 import { createAuthRouter } from './auth.ts';
 import { createConnectionCheckRouter } from './connection-check.ts';
+import { createFeedbackRouter } from './feedback.ts';
 import { createHandRouter } from './hand.ts';
 import { createHealthRouter } from './health.ts';
 import { createMeetingRouter } from './host/meeting.ts';
@@ -156,6 +157,16 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
             limiter: createLimiter('hand', { limit: config.rateLimit.max * 4 }),
         }),
     );
+    if (services.feedback) {
+        app.use(
+            '/api/feedback',
+            createFeedbackRouter({
+                feedback: services.feedback,
+                requireParticipant,
+                limiter: createLimiter('feedback'),
+            }),
+        );
+    }
     // LiveKit posts every room/recording event here; only signed requests are accepted.
     app.use(
         '/api/webhooks',

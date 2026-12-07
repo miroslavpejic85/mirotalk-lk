@@ -1,11 +1,11 @@
 {
   "name": "mirotalk-lk",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Simple, production-ready WebRTC video conferencing powered by LiveKit",
   "main": "src/server.ts",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='shared/**' --test-coverage-include='public/js/common/utils/**' --test-coverage-include='public/js/core/{lifecycle,messages}.ts' --test-coverage-include='public/js/features/chat/{model,transport}.ts' --test-coverage-include='public/js/features/host/policy.ts' --test-coverage-include='public/js/features/recording/{choice,recovery,media,uploader,browser-recording}.ts' --test-coverage-include='public/js/features/whiteboard/sync.ts' --test-coverage-include='public/js/features/network-check/report.ts' --test-coverage-include='public/js/features/invite/calendar.ts' --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=85",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='shared/**' --test-coverage-include='public/js/common/utils/**' --test-coverage-include='public/js/core/{lifecycle,messages}.ts' --test-coverage-include='public/js/features/chat/{model,transport}.ts' --test-coverage-include='public/js/features/host/policy.ts' --test-coverage-include='public/js/features/recording/{choice,recovery,media,uploader,browser-recording}.ts' --test-coverage-include='public/js/features/whiteboard/sync.ts' --test-coverage-include='public/js/features/network-check/report.ts' --test-coverage-include='public/js/features/invite/calendar.ts' --test-coverage-include='public/js/features/feedback/survey-link.ts' --test-coverage-lines=90 --test-coverage-branches=80 --test-coverage-functions=85",
     "test:e2e": "playwright test",
     "lint": "eslint . && oxlint && prettier --check .",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json && tsc -p tsconfig.sw.json && tsc -p tsconfig.test.json",
@@ -65,7 +65,7 @@
     "eslint-config-prettier": "^10.1.9",
     "espree": "^11.2.0",
     "globals": "^17.15.0",
-    "oxlint": "^1.96.0",
+    "oxlint": "^1.97.0",
     "oxlint-tsgolint": "^7.0.2009",
     "prettier": "^3.10.2",
     "typescript": "^7.0.2"

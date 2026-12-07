@@ -24,6 +24,7 @@ const TAG_TYPES: Record<string, string> = {
     progress: 'HTMLProgressElement',
     select: 'HTMLSelectElement',
     template: 'HTMLTemplateElement',
+    textarea: 'HTMLTextAreaElement',
     video: 'HTMLVideoElement',
 };
 

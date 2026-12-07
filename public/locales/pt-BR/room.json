@@ -392,5 +392,21 @@
     "empty": "Suas notas estão vazias",
     "clearTitle": "Limpar suas notas?",
     "clearText": "Tudo o que está nas suas notas desta reunião será excluído."
+  },
+  "feedback": {
+    "title": "Como foi sua reunião?",
+    "intro": "Sua resposta é anônima e nos ajuda a melhorar as reuniões.",
+    "rating": "Avaliação",
+    "ratings": {
+      "1": "Muito ruim",
+      "2": "Ruim",
+      "3": "Regular",
+      "4": "Boa",
+      "5": "Excelente"
+    },
+    "comment": "O que podemos melhorar? (opcional)",
+    "send": "Enviar",
+    "survey": "Conte mais",
+    "thanks": "Obrigado pelo seu feedback!"
   }
 }

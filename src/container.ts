@@ -16,6 +16,7 @@ import { createWebinarControls } from './services/host/webinar.ts';
 import { createHostAuth } from './services/host-auth.ts';
 import { createLivekitClients } from './services/livekit/clients.ts';
 import { createRoomGateway } from './services/livekit/gateway.ts';
+import { createFeedback } from './services/feedback.ts';
 import { createMeetingLimit } from './services/meeting-limit.ts';
 import { createLivekitProbe, createMetrics } from './services/metrics.ts';
 import { createOidc } from './services/oidc.ts';
@@ -240,6 +241,9 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         serverMedia: { recording: Boolean(recorder), streaming: Boolean(streamer), captions: Boolean(captions) },
         clientRecording: { enabled: clientRecording, uploads: Boolean(uploads) },
         whiteboardEnabled: Boolean(whiteboard),
+        feedback: config.feedback?.enabled
+            ? { minSeconds: config.feedback.minSeconds, url: config.feedback.url || null }
+            : null,
     });
     const host = createHostServices({
         state,
@@ -259,6 +263,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         cacheMs: config.metrics?.cacheMs,
     });
     const metrics = config.metrics?.enabled ? createMetrics({ probe, egressEnabled: Boolean(livekit.egress) }) : null;
+    const feedback = config.feedback?.enabled ? createFeedback({ webhooks, metrics, kv: state.kv }) : null;
 
     // LiveKit's own events (routes/webhooks.ts): a recording or live stream that ended is cleared from the room.
     const egressEnded = createEgressEndedHandler({ gateway, roomSettings });
@@ -288,6 +293,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         host,
         probe,
         metrics,
+        feedback,
         onLivekitEvent,
         verifier: livekit.verifier,
         // Whether a meeting is end-to-end encrypted, for the host routes that need to see or hear it.

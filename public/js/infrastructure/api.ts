@@ -4,6 +4,7 @@ import type {
     AuthStatus,
     AuthUser,
     ConnectionCheckInfo,
+    FeedbackRequest,
     HandResult,
     HostActionBody,
     HostActionName,
@@ -131,4 +132,9 @@ export async function hostGet(token: string, action: 'waiting'): Promise<Waiting
 
 export function setHand(token: string, raised: boolean): Promise<HandResult> {
     return postJson<HandResult>('/api/hand', { raised }, { Authorization: `Bearer ${token}` });
+}
+
+// With the token of the meeting just left (it stays valid after leaving).
+export function sendFeedback(token: string, feedback: FeedbackRequest): Promise<{ ok: true }> {
+    return postJson<{ ok: true }>('/api/feedback', feedback, { Authorization: `Bearer ${token}` });
 }

@@ -219,6 +219,7 @@ const MEETING_HOOK_ORDER = {
         'people',
         'chat recipients',
         'pip',
+        'feedback',
     ],
     onMediaPublished: ['controls', 'hand'],
     onParticipantJoined: ['share card', 'person', 'participant count', 'chat recipients', 'recording', 'presence'],
@@ -286,6 +287,7 @@ const MEETING_HOOK_ORDER = {
         'share card',
         'invite',
         'room view',
+        'feedback',
     ],
 };
 

@@ -64,7 +64,9 @@ test('error logs are reported to a Sentry-compatible DSN, whatever the log level
         await flushErrorReporting();
 
         assert.equal(ingest.events.length, 2);
-        const [exception, message] = ingest.events;
+        // Envelopes are sent concurrently, so their arrival order isn't guaranteed.
+        const exception = ingest.events.find((e) => at(e, 'tags', 'scope') === 'recording');
+        const message = ingest.events.find((e) => at(e, 'tags', 'scope') === 'captions');
         assert.equal(at(exception, 'exception', 'values', 0, 'value'), 'boom');
         assert.equal(at(exception, 'tags', 'scope'), 'recording');
         assert.equal(at(exception, 'extra', 'egressId'), 'EG_1');

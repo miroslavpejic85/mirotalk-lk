@@ -4,6 +4,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- Virtual backgrounds no longer restart themselves, or change their quality, when the camera pauses or is switched (longpipe 0.0.28).
+
 ## [1.2.0] - 2026-12-07
 
 ### Added

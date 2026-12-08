@@ -22,7 +22,7 @@ import type { LocalTrack, Room, RoomOptions } from '../../infrastructure/livekit
 import type { JoinInfo } from '../../../../shared/api.ts';
 import { hostAction } from '../../infrastructure/api.ts';
 import { ALL_KINDS, canSelectSpeaker, deviceOption } from '../media/index.ts';
-import { els } from '../../common/dom.ts';
+import { els, hasHomePage } from '../../common/dom.ts';
 import { isDenoiseOn } from '../media/index.ts';
 import { onLanguageChanged, t } from '../../common/i18n.ts';
 import { endedByTimeLimit } from '../meeting-timer/index.ts';
@@ -53,9 +53,6 @@ const DISCONNECT_MESSAGES: Partial<Record<DisconnectReason, string>> = {
 let endingMeeting = false;
 // Set once you click to leave, so the resulting disconnect takes you home rather than back to the lobby.
 let leaving = false;
-
-// LANDING_ENABLED (the server marks the page): there's a home page at / to go back to.
-const hasHomePage = (): boolean => document.body.hasAttribute('data-home');
 
 // After you leave on purpose, the home page, once you've answered the rating dialog if it asks. Back in the browser
 // returns to the meeting's lobby.

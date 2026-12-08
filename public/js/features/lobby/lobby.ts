@@ -3,7 +3,7 @@ import { ERROR_CODES, NAME_MAX, PASSWORD_MAX, ROOM_NAME_MAX, isValidRoomName } f
 import { cancelKnock, cancelKnockOnUnload, getRoomStatus, pollKnock, requestToken } from '../../infrastructure/api.ts';
 import { auth } from '../auth/index.ts';
 import { e2eeJoinProblem, e2eeKey } from '../e2ee/index.ts';
-import { els, setPressed, showError } from '../../common/dom.ts';
+import { els, hasHomePage, setPressed, showError } from '../../common/dom.ts';
 import { unlockEffectsAudio } from '../media/index.ts';
 import { bindLanguageSelect, setI18n, t } from '../../common/i18n.ts';
 import { openInvite } from '../invite/index.ts';
@@ -242,6 +242,10 @@ export function initLobby(): void {
     els.roomInput.maxLength = ROOM_NAME_MAX;
     els.passwordInput.maxLength = PASSWORD_MAX;
     bindLanguageSelect(els.lobbyLanguage);
+    if (hasHomePage()) {
+        els.lobbyHome.href = '/';
+        setI18n(els.lobbyHome, '[title]lobby:home');
+    }
 
     // The markup has the first year; later years show as a range up to this year (e.g. 2026–2028).
     const firstYear = Number(els.copyrightYears.textContent);

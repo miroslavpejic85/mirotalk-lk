@@ -76,11 +76,14 @@
             </header>
             <section class="lobby-card">
                 <header class="brand">
-                    <img src="/favicon.svg" alt="" width="40" height="40" />
-                    <div>
-                        <h1>MiroTalk <span class="brand-accent">LK</span></h1>
-                        <p class="muted" data-i18n="lobby:tagline">Simple, secure video meetings</p>
-                    </div>
+                    <!-- A link to the home page only with LANDING_ENABLED: the lobby gives it its href then. -->
+                    <a id="lobby-home" class="brand-home">
+                        <img src="/favicon.svg" alt="" width="40" height="40" />
+                        <div>
+                            <h1>MiroTalk <span class="brand-accent">LK</span></h1>
+                            <p class="muted" data-i18n="lobby:tagline">Simple, secure video meetings</p>
+                        </div>
+                    </a>
                 </header>
 
                 <div id="lobby-preview" class="preview">

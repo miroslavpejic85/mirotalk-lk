@@ -15,6 +15,7 @@ export const els = {
     lobbyLanguage: $<HTMLSelectElement>('lobby-language'),
     lobbyTheme: $<HTMLButtonElement>('lobby-theme'),
     lobbyInstall: $<HTMLButtonElement>('lobby-install'),
+    lobbyHome: $<HTMLAnchorElement>('lobby-home'),
     settingsLanguage: $<HTMLSelectElement>('settings-language'),
     lobbyPreview: $('lobby-preview'),
     previewVideo: $<HTMLVideoElement>('preview-video'),
@@ -304,6 +305,9 @@ export function cloneTemplate<T extends Element = HTMLElement>(template: HTMLTem
     const element = template.content.firstElementChild;
     return (element && template.ownerDocument.importNode(element, true)) as T;
 }
+
+// LANDING_ENABLED (the server marks the page): there's a home page at / to go back to.
+export const hasHomePage = (): boolean => document.body.hasAttribute('data-home');
 
 // The window `el` is in: this one, or the picture-in-picture window.
 export const windowOf = (el: Element): Window => el.ownerDocument.defaultView ?? window;

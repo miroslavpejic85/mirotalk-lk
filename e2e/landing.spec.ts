@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { expect, test } from '@playwright/test';
-import { LANDING_URL, closeContexts, joinRoom, openLobby, uniqueRoom } from './helpers.ts';
+import { LANDING_URL, OPEN_URL, closeContexts, joinRoom, openLobby, uniqueRoom } from './helpers.ts';
 
 test.afterEach(closeContexts);
 
@@ -77,6 +77,17 @@ test('leaving a meeting goes back to the home page, and Back returns to its lobb
     await page.goBack();
     await expect(page.locator('#lobby')).toBeVisible();
     await expect(page.locator('#room-input')).toHaveValue(room);
+});
+
+test('the lobby logo goes to the home page, and is no link without one', async ({ browser }) => {
+    const page = await openLobby(browser, LANDING_URL, { room: uniqueRoom('landing-logo') });
+    await page.click('#lobby-home');
+    await expect(page.locator('#landing-title')).toBeVisible();
+
+    const plain = await openLobby(browser, OPEN_URL, { room: uniqueRoom('landing-logo') });
+    await expect(plain.locator('#lobby')).toBeVisible();
+    await expect(plain.locator('#lobby-home')).not.toHaveAttribute('href');
+    await expect(plain.getByRole('link', { name: /MiroTalk/ })).toHaveCount(0);
 });
 
 test('the home page snows, and its logo wears a hat, in winter only', async ({ browser }) => {

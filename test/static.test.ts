@@ -296,7 +296,10 @@ test('injects the analytics script and allows its origin in the CSP when stats a
 
 test('LANDING_ENABLED makes / the home page, with link previews; invite links still open the lobby', async () => {
     const isLanding = (html: string) => html.includes('/js/landing.ts');
-    assert.ok(!isLanding(await (await fetch(`${base}/`)).text()));
+    const marksHome = (html: string) => html.includes('<body data-home>');
+    const lobby = await (await fetch(`${base}/`)).text();
+    assert.ok(!isLanding(lobby));
+    assert.ok(!marksHome(lobby));
     assert.equal((await fetch(`${base}/landing.html`)).status, 404);
 
     const openGraph = { ...config.openGraph, enabled: true, title: 'Acme Meet' };
@@ -311,7 +314,10 @@ test('LANDING_ENABLED makes / the home page, with link previews; invite links st
         for (const url of ['/?room=team-sync', '/?room=', '/index.html']) {
             const res = await fetch(`${landingServer.base}${url}`);
             assert.equal(res.status, 200, url);
-            assert.ok(!isLanding(await res.text()), url);
+            const html = await res.text();
+            assert.ok(!isLanding(html), url);
+            // So leaving a meeting goes back to the home page.
+            assert.ok(marksHome(html), url);
         }
         const direct = await fetch(`${landingServer.base}/landing.html`);
         assert.equal(direct.status, 404);

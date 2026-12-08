@@ -37,6 +37,7 @@ import { errorMessage, fireAndForget, guarded, mediaErrorMessage, remotePeople }
 import { screenShareFailed } from '../media/index.ts';
 import { routeDataMessage } from '../../core/messages.ts';
 import { meetingHooks } from '../../core/meeting-hooks.ts';
+import { feedbackClosed } from '../feedback/index.ts';
 
 // LiveKit disconnect reason -> message key (room:disconnect.*).
 const DISCONNECT_MESSAGES: Partial<Record<DisconnectReason, string>> = {
@@ -49,6 +50,18 @@ const DISCONNECT_MESSAGES: Partial<Record<DisconnectReason, string>> = {
 
 // Set while the host is ending the meeting, so the resulting disconnect gets its own message.
 let endingMeeting = false;
+// Set once you click to leave, so the resulting disconnect takes you home rather than back to the lobby.
+let leaving = false;
+
+// LANDING_ENABLED (the server marks the page): there's a home page at / to go back to.
+const hasHomePage = (): boolean => document.body.hasAttribute('data-home');
+
+// After you leave on purpose, the home page, once you've answered the rating dialog if it asks. Back in the browser
+// returns to the meeting's lobby.
+async function goHome(): Promise<void> {
+    await feedbackClosed();
+    location.assign('/');
+}
 
 // `e2eeKey` (end-to-end encrypted meetings) encrypts everything you send with it, and decrypts what others send.
 async function createRoom(e2eeKey: string | null): Promise<Room> {
@@ -184,8 +197,13 @@ function onDisconnected(reason?: DisconnectReason): void {
     const endedByMe =
         endingMeeting && (reason === DisconnectReason.CLIENT_INITIATED || reason === DisconnectReason.ROOM_DELETED);
     const timeUp = reason === DisconnectReason.ROOM_DELETED && endedByTimeLimit();
+    const byChoice = leaving || endedByMe;
     cleanupRoom();
     if (!wasInRoom) return;
+    if (byChoice && hasHomePage()) {
+        void goHome();
+        return;
+    }
     if (endedByMe) toast(t('room:disconnect.endedByYou'), 'info');
     else if (timeUp) toast(t('room:disconnect.timeLimit'), 'info');
     else {
@@ -217,6 +235,7 @@ async function leave(): Promise<void> {
     const room = state.room;
     if (!room) return;
     if (!state.isHost || !remotePeople(room).length) {
+        leaving = true;
         await disconnectRoom(room);
         return;
     }
@@ -228,8 +247,10 @@ async function leave(): Promise<void> {
         danger: true,
     });
     if (state.room !== room) return;
-    if (choice === 'alt') await disconnectRoom(room);
-    else if (choice) await endMeeting(room);
+    if (choice === 'alt') {
+        leaving = true;
+        await disconnectRoom(room);
+    } else if (choice) await endMeeting(room);
 }
 
 export function cleanupRoom(): void {
@@ -242,6 +263,7 @@ export function cleanupRoom(): void {
         releaseRoom(room).catch(() => {});
     }
     endingMeeting = false;
+    leaving = false;
     setState({ token: '', capabilities: NO_CAPABILITIES });
     meetingHooks.run('onLeft');
 }

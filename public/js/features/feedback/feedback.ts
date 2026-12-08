@@ -59,6 +59,12 @@ export function askFeedback(): void {
     openModal(els.feedbackDialog, { focus: stars()[0], returnFocus: els.joinBtn });
 }
 
+// Resolves once the dialog asking for a rating is closed (right away when it isn't open).
+export function feedbackClosed(): Promise<void> {
+    if (!els.feedbackDialog.open) return Promise.resolve();
+    return new Promise((resolve) => els.feedbackDialog.addEventListener('close', () => resolve(), { once: true }));
+}
+
 function submit(): Promise<void> {
     return guarded('feedback', async () => {
         const meeting = asking;

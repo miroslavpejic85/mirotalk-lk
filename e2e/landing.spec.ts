@@ -66,6 +66,19 @@ test('the home page follows the language and theme, and the lobby keeps them', a
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });
 
+test('leaving a meeting goes back to the home page, and Back returns to its lobby', async ({ browser }) => {
+    const room = uniqueRoom('landing-leave');
+    const page = await openLobby(browser, LANDING_URL, { room });
+    await joinRoom(page, { name: 'Ann' });
+    await page.click('#btn-leave');
+    await expect(page.locator('#landing-title')).toBeVisible();
+    expect(new URL(page.url()).search).toBe('');
+
+    await page.goBack();
+    await expect(page.locator('#lobby')).toBeVisible();
+    await expect(page.locator('#room-input')).toHaveValue(room);
+});
+
 test('the home page snows, and its logo wears a hat, in winter only', async ({ browser }) => {
     const page = await openLobby(browser, LANDING_URL);
     const snow = page.locator('canvas.snow');

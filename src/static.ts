@@ -79,6 +79,9 @@ function createPage(config: Config, file: string, edit?: (html: string) => strin
     };
 }
 
+// LANDING_ENABLED: the meeting page knows there's a home page to go back to once you leave a meeting.
+const withHome = (html: string): string => html.replace('<body>', '<body data-home>');
+
 // LANDING_SNOW=false: the home page's script (js/landing.ts) leaves out the winter snow.
 const withoutSnow = (html: string): string =>
     html.replace('<body class="landing"', '<body class="landing" data-snow="off"');
@@ -160,7 +163,11 @@ export function mountStatic(
 ): void {
     const publicDir = path.join(config.rootDir, 'public');
     const maxAge = (prod: string) => (config.isProd ? prod : 0);
-    const sendIndex = createPage(config, path.join(publicDir, 'index.html'));
+    const sendIndex = createPage(
+        config,
+        path.join(publicDir, 'index.html'),
+        config.landing.enabled ? withHome : undefined,
+    );
     const landingFile = path.join(publicDir, 'landing.html');
     const sendLanding = config.landing.enabled
         ? createPage(config, landingFile, config.landing.snow ? undefined : withoutSnow)

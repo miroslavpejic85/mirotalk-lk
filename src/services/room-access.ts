@@ -367,6 +367,12 @@ export function createRoomAccess({
             const room = await gateway.getRoom(roomName);
             return isOpen(roomName, room, parseRoomMeta(room?.metadata));
         },
+        // A host or co-host is in the meeting now (the support widget's "we are online").
+        isHostPresent: async (roomName: string): Promise<boolean> => {
+            const room = await gateway.getRoom(roomName);
+            if (!room) return false;
+            return hostPresent(roomName, parseRoomMeta(room.metadata));
+        },
         handOver,
         addHost,
         rotateHostKey,

@@ -21,6 +21,8 @@ import { createKnockRouter } from './knock.ts';
 import { createRecordingsRouter } from './recordings.ts';
 import { createTokenRouter } from './token.ts';
 import { createWebhooksRouter } from './webhooks.ts';
+import { createWidgetRouter } from './widget.ts';
+import { toOrigins } from '../config/parse.ts';
 import type { Express, Request, RequestHandler } from 'express';
 import type { Options as RateLimitOptions } from 'express-rate-limit';
 import type { Config } from '../config.ts';
@@ -136,6 +138,17 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
     app.use(
         '/api/knock',
         createKnockRouter({ waitingRoom, limiter: createLimiter('knock', { limit: config.rateLimit.max * 10 }) }),
+    );
+    // The support widget asks once when a site's page loads, then about every half minute while it shows whether
+    // someone is online; many visitors may share one network.
+    app.use(
+        '/api/widget',
+        createWidgetRouter({
+            roomAccess,
+            embedOrigins: toOrigins(config.embed.allowedOrigins),
+            onlineRooms: config.widget.onlineRooms,
+            limiter: createLimiter('widget', { limit: config.rateLimit.max * 4 }),
+        }),
     );
     const { requireParticipant } = mountHostApi(app, { services, limiter: createLimiter('host') });
     // A browser uploading its recording sends a piece every couple of seconds (or as fast as it can afterwards).

@@ -69,6 +69,18 @@ export interface RoomStatus {
     started: boolean;
 }
 
+// GET /api/widget?room=..., asked by the support widget (public/widget.ts) from the site it's on. `embed`: that
+// site may show meetings in an iframe (EMBED_ALLOWED_ORIGINS). `online`: a host or co-host is in the room, only
+// for rooms listed in WIDGET_ONLINE_ROOMS.
+export interface WidgetInfo {
+    embed: boolean;
+    online?: boolean;
+}
+
+// Sent with postMessage between a site and the meeting in its iframe: the site asks it to leave (e.g. the support
+// widget's End call) and it answers once it has, so the site can remove the iframe.
+export type EmbedMessage = { type: 'mirotalk:leave' } | { type: 'mirotalk:left' };
+
 // POST /api/knock: still waiting, or let in (403 KNOCK_DENIED when turned away).
 export type KnockStatus = { status: 'waiting' } | (JoinInfo & { status: 'admitted' });
 

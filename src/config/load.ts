@@ -136,6 +136,10 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
         embed: {
             allowedOrigins: csv(env.EMBED_ALLOWED_ORIGINS),
         },
+        // Rooms the support widget (/widget.js) may ask "is a host here?" about, from any site. Empty = none.
+        widget: {
+            onlineRooms: csv(env.WIDGET_ONLINE_ROOMS),
+        },
         rateLimit: {
             windowMs: toInt(env.RATE_LIMIT_WINDOW_MS, 60_000),
             max: toInt(env.RATE_LIMIT_MAX, 30),

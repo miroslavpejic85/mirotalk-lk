@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import compression from 'compression';
 import express from 'express';
-import { toOrigin } from './config.ts';
+import { toOrigins } from './config/parse.ts';
 import { createServices } from './container.ts';
 import { errorHandler } from './errors.ts';
 import { languageMiddleware } from './i18n.ts';
@@ -41,7 +41,7 @@ export function createApp(config: Config, overrides: ServiceOverrides = {}): Exp
             // statsFor() only returns settings whose origin is valid.
             extraOrigins: stats ? [statsOrigin(stats.src)].filter((origin): origin is string => origin !== null) : [],
             styleHashes: [readEmojiMartStyleHash()],
-            embedOrigins: (config.embed?.allowedOrigins || []).flatMap((origin: string) => toOrigin(origin) ?? []),
+            embedOrigins: toOrigins(config.embed.allowedOrigins),
         }),
     );
     app.use(compression());

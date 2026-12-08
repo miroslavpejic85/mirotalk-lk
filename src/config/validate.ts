@@ -18,6 +18,7 @@ import {
 } from './constants.ts';
 import { csv, toOrigin } from './parse.ts';
 import { uploadStaging } from './upload-staging.ts';
+import { isValidRoomName } from '../../shared/constants.ts';
 import type { Config } from './load.ts';
 
 const PROXY_NAMES = ['loopback', 'linklocal', 'uniquelocal'];
@@ -66,6 +67,12 @@ function embedErrors(cfg: Config): string[] {
         return ['EMBED_ALLOWED_ORIGINS must use https:// in production'];
     }
     return [];
+}
+
+function widgetErrors(cfg: Config): string[] {
+    return (cfg.widget?.onlineRooms || []).every(isValidRoomName)
+        ? []
+        : ['WIDGET_ONLINE_ROOMS must be room names separated by commas'];
 }
 
 function recordingErrors(cfg: Config): string[] {
@@ -266,6 +273,7 @@ const VALIDATORS: ((cfg: Config) => string[])[] = [
     livekitErrors,
     trustProxyErrors,
     embedErrors,
+    widgetErrors,
     recordingErrors,
     streamingErrors,
     clientRecordingErrors,

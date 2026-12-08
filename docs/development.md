@@ -106,6 +106,17 @@ npm run dev
 
 Then open `https://<app-tunnel>.ngrok-free.app`. If the meeting connects but nobody's video or audio arrives, the media ports aren't reachable: check `LIVEKIT_NODE_IP` and the firewall.
 
+## Support widget
+
+How sites use it (attributes, options, `WIDGET_ONLINE_ROOMS`) is in the user docs: [Integration](https://docs.mirotalk.com/mirotalk-lk/integration/#support-widget). Here is how it's built:
+
+- [`public/js/widget.ts`](../public/js/widget.ts) is served at `/widget.js` as a classic script (`format: 'iife'`, see `ts-modules.ts`), with `Cross-Origin-Resource-Policy: cross-origin` so other sites may load it. It can't import anything at run time (type imports only), so it's self-contained; its option parsing and links are exported for [`test/widget.test.ts`](../test/widget.test.ts). Its UI lives in a shadow root with a constructed stylesheet, out of reach of the page's CSS and CSP.
+- `GET /api/widget` ([`routes/widget.ts`](../src/routes/widget.ts)) tells it whether the asking site may embed the app (its `Origin` in `EMBED_ALLOWED_ORIGINS`) and, for rooms in `WIDGET_ONLINE_ROOMS` only, whether a host or co-host is in the room (`roomAccess.isHostPresent`). The call opens in an iframe when it may, in a new tab otherwise.
+- The lobby reads the link's `name`, `mic`, `cam` and `join` ([`launch.ts`](../public/js/features/lobby/launch.ts)). `join=1` only counts inside an iframe: only allowed sites can embed the app, while anyone can send a link.
+- End call posts `mirotalk:leave` to the iframe and waits for `mirotalk:left` before removing it ([`embed.ts`](../public/js/features/meeting/embed.ts), `EmbedMessage` in `shared/api.ts`): an iframe removed at once can't finish `room.disconnect()`, and the others would still see the visitor for a while.
+- To try it locally, open [`examples/widget.html`](../examples/widget.html) from another port (the steps are at its top): `python3 -m http.server 8080 -d examples`, with `EMBED_ALLOWED_ORIGINS=http://localhost:8080` and `WIDGET_ONLINE_ROOMS=support` in `.env`.
+- [`e2e/widget.spec.ts`](../e2e/widget.spec.ts) shows it on another site's page with `openLobby(..., { site: true })` (no service worker, local network access allowed).
+
 ## Translations (i18n)
 
 The browser and the server each initialize their own [i18next](https://www.i18next.com/) instance:
@@ -194,6 +205,7 @@ src/                    Node/Express server
   routes/
     index.ts            mounts every router below with its services and rate limits
     token.ts            POST /api/token, GET /api/rooms/:room
+    widget.ts           GET /api/widget (for the support widget: may this site embed the app, is someone online)
     connection-check.ts POST /api/connection-check (a throwaway LiveKit token for the lobby's network check)
     auth.ts             host sign-in: GET /api/auth, POST /api/auth/{login,logout}, GET /api/auth/oidc/{login,callback}
     host/               /api/host/*, one router per area:
@@ -260,6 +272,7 @@ public/                 browser client (TypeScript ES modules, served type-strip
     theme-init.ts       classic script in <head>: sets the dark / light theme before the page renders
     landing.ts          the home page (landing.html): translations, theme, Start / Join buttons, winter snow and hat
     offline.ts          the offline page (offline.html)
+    widget.ts           the support widget other sites add (served at /widget.js as a classic script)
     common/             helpers without app state: dom.ts (element references), i18n.ts (i18next: detection,
                         language selector, data-i18n, RTL), ui/ (toast, confirm, focus, menu, panels, stage-layout, snow),
                         utils.ts (pure helpers, unit tested, re-exported from utils/ by area; createEmitter)
@@ -277,8 +290,10 @@ public/                 browser client (TypeScript ES modules, served type-strip
       meeting-features.ts  what each feature does at each meeting hook, in order (the role before the controls...)
     features/           one folder per feature: index.ts is its public API, the other files are its own
       meeting/          the connection: join, publish your camera / microphone, leave (room.ts); the meeting page
-                        (room-view.ts); everyone else's sound (audio.ts)
-      lobby/            join form (waiting for the host, or to be let in), Schedule for later
+                        (room-view.ts); everyone else's sound (audio.ts); leaving when the site around it asks
+                        (embed.ts)
+      lobby/            join form (waiting for the host, or to be let in), Schedule for later, what a link may
+                        set (launch.ts: ?name=, mic, cam, join)
       auth/             host sign-in / sign-out in the lobby
       media/            devices (selection, persistence), lobby camera preview, screen picked in the lobby, screen
                         share options, virtual backgrounds & noise suppression (Longpipe), uploaded backgrounds

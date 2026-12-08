@@ -65,6 +65,12 @@ test('validateConfig checks EMBED_ALLOWED_ORIGINS', () => {
     ]);
 });
 
+test('validateConfig checks WIDGET_ONLINE_ROOMS', () => {
+    const widget = (...onlineRooms: string[]) => validateConfig({ ...config, widget: { onlineRooms } });
+    assert.deepEqual(widget('support', 'sales_team-2'), []);
+    assert.deepEqual(widget('support', 'help desk'), ['WIDGET_ONLINE_ROOMS must be room names separated by commas']);
+});
+
 test('validateConfig checks the recording layout only when recording is enabled', () => {
     const recording = { ...config.recording, enabled: true, layout: 'grid', localDir: '/out', s3: null };
     assert.deepEqual(validateConfig({ ...config, recording }), []);

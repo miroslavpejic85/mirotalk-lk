@@ -9,6 +9,8 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - An optional home page at `/`, in the app's dark and light themes and all 19 languages: Start a meeting, Join by a meeting name or invite link, the features, how it works, self-hosting and an FAQ. Off by default; set `LANDING_ENABLED=true` to turn it on. Invite links (`/?room=...`) still open the lobby directly, and so does the installed app.
 - Snow on the home page, and a Santa hat on its logo, from December 1 to January 6. It stays behind the content, pauses in background tabs and is off when the system asks for reduced motion; set `LANDING_SNOW=false` to turn both off.
 - With the home page on, leaving a meeting (or ending it for everyone) takes you back to it rather than to the lobby, after the rating dialog if it asks; Back in the browser returns to the meeting's lobby. Being removed, a dropped connection or a meeting ended by someone else still lands in the lobby, to rejoin.
+- A support widget for other websites, like MiroTalk SFU's: add `<script src="https://your-server/widget.js">` and a `<div data-mirotalk-auto data-room="support">`, and visitors get a "Need help?" card with Audio call, Video call and Join buttons. The call opens inside the widget when the site is in `EMBED_ALLOWED_ORIGINS` (or is the app's own), otherwise in a new tab. Position, theme, texts, expert photos and buttons can be set, and it can be dragged or minimized. With `data-check-online="true"` it shows whether someone from your team (a host or co-host) is in the room, for rooms listed in `WIDGET_ONLINE_ROOMS`.
+- Links can set the lobby's name, microphone and camera: `/?room=...&name=Alex&mic=0&cam=1` (for that visit only). Inside an iframe, `join=1` also joins right away.
 
 ### Fixed
 

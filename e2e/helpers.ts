@@ -9,6 +9,9 @@ export const LANDING_URL = 'http://localhost:3102';
 export const HOST_USER = { username: 'e2e-host', password: 'e2e-host-password' };
 // The sign-in server's FEEDBACK_URL.
 export const FEEDBACK_SURVEY_URL = 'https://survey.example.com/s/e2e?room={room}&rating={rating}';
+// The open server's WIDGET_ONLINE_ROOMS: the support widget may ask whether someone is in it. A room of each run's
+// own (the test workers get it from playwright.config.ts's process), so nobody from the last run is still in it.
+export const WIDGET_ROOM = (process.env.E2E_WIDGET_ROOM ??= `e2e-widget-${Date.now().toString(36)}`);
 
 export const uniqueRoom = (prefix: string): string =>
     `${prefix}-${Date.now().toString(36)}${Math.random().toString(36).slice(2, 6)}`;
@@ -32,6 +35,8 @@ function watchForFeatureFailures(page: Page) {
 // Opens the lobby in a fresh browser context (separate cookies/storage = separate person).
 // `locale` sets the browser's language (navigator.languages), `colorScheme` the system's dark / light setting.
 // `mobile` emulates a phone (touch screen), `initScript` runs in the page before the app.
+// `site` is for showing another site's page (e.g. with the support widget on it): its requests aren't answered by
+// the app's service worker, and it may load the app from this computer (Chrome's local network access).
 export interface LobbyOptions {
     room?: string;
     viewport?: { width: number; height: number };
@@ -39,15 +44,17 @@ export interface LobbyOptions {
     colorScheme?: 'light' | 'dark';
     mobile?: boolean;
     initScript?: () => void;
+    site?: boolean;
 }
 
 export async function openLobby(
     browser: Browser,
     baseUrl: string,
-    { room, viewport, locale, colorScheme, mobile, initScript }: LobbyOptions = {},
+    { room, viewport, locale, colorScheme, mobile, initScript, site }: LobbyOptions = {},
 ): Promise<Page> {
     const context = await browser.newContext({
-        permissions: ['camera', 'microphone'],
+        permissions: ['camera', 'microphone', ...(site ? ['local-network-access'] : [])],
+        ...(site ? { serviceWorkers: 'block' as const } : {}),
         ...(viewport ? { viewport } : {}),
         ...(locale ? { locale } : {}),
         ...(colorScheme ? { colorScheme } : {}),

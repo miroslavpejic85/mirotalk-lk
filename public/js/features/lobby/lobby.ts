@@ -8,6 +8,7 @@ import { unlockEffectsAudio } from '../media/index.ts';
 import { bindLanguageSelect, setI18n, t } from '../../common/i18n.ts';
 import { openInvite } from '../invite/index.ts';
 import { initLobbyScreen } from '../media/index.ts';
+import { launchOptions } from './launch.ts';
 import { startPreview, startPreviewMic, switchPreviewCamera } from '../media/index.ts';
 import { cleanupRoom, connect } from '../meeting/index.ts';
 import { setState, state } from '../../core/state.ts';
@@ -249,7 +250,10 @@ export function initLobby(): void {
 
     const urlRoom = new URLSearchParams(location.search).get('room');
     els.roomInput.value = isValidRoomName(urlRoom) ? urlRoom : randomRoom();
-    els.nameInput.value = storage.getName();
+    const launch = launchOptions(location.search, { framed: window.self !== window.top });
+    els.nameInput.value = launch.name ?? storage.getName();
+    if (launch.micOn !== undefined) setState({ micOn: launch.micOn });
+    if (launch.camOn !== undefined) setState({ camOn: launch.camOn });
 
     els.randomRoom.addEventListener('click', () => {
         els.roomInput.value = randomRoom();
@@ -273,8 +277,12 @@ export function initLobby(): void {
     });
 
     (els.nameInput.value ? els.joinBtn : els.nameInput).focus();
-    whenOnScreen(() => {
-        void startPreview();
-        void startPreviewMic();
-    });
+    whenOnScreen(
+        fireAndForget(async () => {
+            // Joining right away waits for the previews, so the browser asks for the camera and microphone first
+            // and the meeting takes over the camera already running.
+            await Promise.allSettled([startPreview(), startPreviewMic()]);
+            if (launch.join) els.joinForm.requestSubmit();
+        }),
+    );
 }

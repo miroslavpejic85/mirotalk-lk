@@ -200,6 +200,12 @@ export function mountStatic(
     // The service worker (installable app) is never cached, so browsers pick up a new version on the next visit.
     // Its URL stays /sw.js: a browser keeps the worker it installed from there.
     app.get('/sw.js', (req, res, next) => typescript.send(res, path.join(publicDir, 'sw.ts')).catch(next));
+    // The support widget, for other sites to add with <script src=".../widget.js">: a classic script that any site
+    // may load (by default the browser's Cross-Origin-Resource-Policy keeps the app's files to this site).
+    app.get('/widget.js', (req, res, next) => {
+        res.set('Cross-Origin-Resource-Policy', 'cross-origin');
+        typescript.send(res, path.join(publicDir, 'js', 'widget.ts'), { script: true }).catch(next);
+    });
     app.use(express.static(publicDir, { maxAge: maxAge('1h'), index: false }));
     app.use((req, res) => sendIndex(req, res.status(404)));
 }

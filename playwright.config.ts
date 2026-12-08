@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { defineConfig, devices } from '@playwright/test';
-import { AUTH_URL, FEEDBACK_SURVEY_URL, HOST_USER, LANDING_URL, OPEN_URL } from './e2e/helpers.ts';
+import { AUTH_URL, FEEDBACK_SURVEY_URL, HOST_USER, LANDING_URL, OPEN_URL, WIDGET_ROOM } from './e2e/helpers.ts';
 
 // End-to-end tests drive real browsers (fake camera/mic) against the app and a LiveKit dev server
 // on ws://localhost:7880 (`npm run livekit:dev`). Three app instances are started: one open, one
@@ -50,7 +50,7 @@ export default defineConfig({
         {
             command: 'node src/server.ts',
             url: `${OPEN_URL}/healthz`,
-            env: { ...serverEnv, PORT: '3100', HOST_USERS: '' },
+            env: { ...serverEnv, PORT: '3100', HOST_USERS: '', WIDGET_ONLINE_ROOMS: WIDGET_ROOM },
             reuseExistingServer: !process.env.CI,
         },
         {

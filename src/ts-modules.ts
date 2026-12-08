@@ -17,36 +17,39 @@ interface Compiled {
 export interface TypeScriptModules {
     // Serves `dir`'s .ts files (not .d.ts) as JavaScript; other requests go on to the next handler.
     serve(dir: string): RequestHandler;
-    // Sends `file` as JavaScript, e.g. the service worker, whose URL can't change.
-    send(res: Response, file: string): Promise<void>;
+    // Sends `file` as JavaScript, e.g. the service worker, whose URL can't change. `script`: as a classic script
+    // (its code wrapped in a function, its exports dropped), for pages that load it with a plain <script src>.
+    send(res: Response, file: string, options?: { script?: boolean }): Promise<void>;
 }
 
 // `sourceMaps` adds an inline source map to each module (for development: the browser shows the TypeScript).
 export function createTypeScriptModules({ sourceMaps = false } = {}): TypeScriptModules {
     const cache = new Map<string, Compiled>();
 
-    async function compile(file: string): Promise<string> {
+    async function compile(file: string, script: boolean): Promise<string> {
         const { mtimeMs, size } = await fs.stat(file);
-        const cached = cache.get(file);
+        const key = `${script ? 'script' : 'module'}:${file}`;
+        const cached = cache.get(key);
         if (cached?.mtimeMs === mtimeMs && cached.size === size) return cached.code;
         const code = fs.readFile(file, 'utf8').then(async (source) => {
             const result = await transform(source, {
                 loader: 'ts',
                 sourcefile: path.basename(file),
                 sourcemap: sourceMaps ? 'inline' : false,
+                ...(script && { format: 'iife' as const }),
                 // Like Node: imports are kept as written, even those of only types (which are `import type`).
                 tsconfigRaw: { compilerOptions: { verbatimModuleSyntax: true } },
             });
             return result.code;
         });
-        cache.set(file, { mtimeMs, size, code });
+        cache.set(key, { mtimeMs, size, code });
         // A file that failed to compile is compiled again next time.
-        code.catch(() => cache.get(file)?.code === code && cache.delete(file));
+        code.catch(() => cache.get(key)?.code === code && cache.delete(key));
         return code;
     }
 
-    async function send(res: Response, file: string): Promise<void> {
-        const code = await compile(file);
+    async function send(res: Response, file: string, { script = false } = {}): Promise<void> {
+        const code = await compile(file, script);
         // Checked on every load (an ETag makes an unchanged module a "304 Not Modified"), see static.ts.
         res.set('Cache-Control', 'no-cache');
         res.type('text/javascript').send(code);

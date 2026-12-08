@@ -34,6 +34,9 @@ export function toOrigin(value: string): string | null {
     return exact && !url.username && !url.password && !url.hostname.includes('*') ? url.origin : null;
 }
 
+// The valid origins in `values` (`https://app.example.com/` -> `https://app.example.com`).
+export const toOrigins = (values: readonly string[]): string[] => values.flatMap((value) => toOrigin(value) ?? []);
+
 // TRUST_PROXY: "true" trusts one proxy in front of the app, whatever its address; a number trusts that many.
 // Addresses ("loopback, uniquelocal", IPs or CIDRs, as Express's `trust proxy` takes them) trust only proxies
 // there, so a client that reaches the app directly can't pass for another IP with X-Forwarded-For.

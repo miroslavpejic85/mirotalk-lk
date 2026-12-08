@@ -62,6 +62,7 @@
 | 🎙️ **Webinar mode**<br />Attendees watch and chat, then raise a hand to come on stage                  | 🔐 **Host sign-in**<br />Password or single sign-on (SSO)                    |
 | ⏺️ **Recording & live streaming**<br />On the server or in the browser, to YouTube, Twitch or any RTMP | 📝 **Live captions**<br />Self-hosted Whisper, OpenAI or Deepgram            |
 | 🌄 **Virtual backgrounds**<br />Plus AI noise suppression, right in the browser                        | 📱 **Works everywhere**<br />Desktop and mobile, installable as an app (PWA) |
+| 🛟 **Support widget**<br />Visitors call your team from your website in one click                      | 🔔 **Webhooks & HTTP API**<br />Embed meetings and connect them to your apps |
 
 See [all features](https://docs.mirotalk.com/mirotalk-lk/features/).
 
@@ -116,6 +117,7 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 | [Recording](https://docs.mirotalk.com/mirotalk-lk/recording/)                       | Recording with LiveKit Egress or in the host's browser, locally or to S3                            |
 | [Live streaming](https://docs.mirotalk.com/mirotalk-lk/streaming/)                  | Stream meetings to YouTube, Twitch, Facebook or any RTMP server                                     |
 | [Live captions](https://docs.mirotalk.com/mirotalk-lk/captions/)                    | Captions agent with self-hosted Whisper, OpenAI or Deepgram                                         |
+| [Integration](https://docs.mirotalk.com/mirotalk-lk/integration/)                   | Embed meetings in your site, lobby links, support widget                                            |
 | [Webhooks](https://docs.mirotalk.com/mirotalk-lk/webhooks/)                         | `room.started`, `room.ended`, `recording.finished`, `stream.finished` and `meeting.feedback` events |
 | [HTTP API](https://docs.mirotalk.com/mirotalk-lk/api/)                              | Token, host, waiting room and webhook endpoints                                                     |
 | [FAQ](https://docs.mirotalk.com/mirotalk-lk/faq/)                                   | Short answers to common questions and troubleshooting                                               |

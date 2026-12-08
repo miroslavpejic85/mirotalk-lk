@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The home page (landing.html, on when LANDING_ENABLED is): translations, the language and theme switches, and
-// its buttons, which open the lobby (index.html) for a new meeting or the one typed in.
+// The home page (landing.html, on when LANDING_ENABLED is): translations, the language and theme switches, its
+// buttons, which open the lobby (index.html) for a new meeting or the one typed in, and snow in winter.
 import { bindLanguageSelect, initI18n, setI18n } from './common/i18n.ts';
-import { lobbyUrlFor, randomRoom } from './common/utils.ts';
+import { startSnow } from './common/ui/snow.ts';
+import { isSnowSeason, lobbyUrlFor, randomRoom } from './common/utils.ts';
 import * as storage from './infrastructure/storage.ts';
 
 const systemLight = window.matchMedia?.('(prefers-color-scheme: light)');
@@ -70,6 +71,8 @@ if (language) bindLanguageSelect(language);
 if (theme) initThemeButton(theme);
 if (form && code && codeError) initJoinForm(form, code, codeError);
 initStartLinks();
+// The server marks the page with data-snow="off" when LANDING_SNOW is.
+if (document.body.dataset.snow !== 'off' && isSnowSeason(new Date())) startSnow();
 
 // The markup has the first year; later years show as a range up to this year (e.g. 2026–2028).
 const thisYear = new Date().getFullYear();

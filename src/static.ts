@@ -56,24 +56,32 @@ function readLongpipeLivekit(): string {
         );
 }
 
-// A page (index.html, landing.html), with the analytics and link preview tags when they're on (the template is
-// cached in production; the Open Graph URLs are filled in per request unless OG_URL is set).
-function createPage(config: Config, file: string) {
+// A page (index.html, landing.html), with the analytics and link preview tags when they're on and any `edit` of
+// its own (the template is cached in production; the Open Graph URLs are filled in per request unless OG_URL is set).
+function createPage(config: Config, file: string, edit?: (html: string) => string) {
     const stats = statsFor(config);
     const openGraph = config.openGraph?.enabled ? config.openGraph : null;
     let template: string | null = null;
     return (req: Request, res: Response, cacheSeconds = 0): void => {
-        if (!stats && !openGraph) {
+        if (!stats && !openGraph && !edit) {
             res.sendFile(file, { maxAge: cacheSeconds * 1000 });
             return;
         }
-        const html = template ?? injectStats(fs.readFileSync(file, 'utf8'), stats);
+        const read = () => {
+            const source = fs.readFileSync(file, 'utf8');
+            return injectStats(edit ? edit(source) : source, stats);
+        };
+        const html = template ?? read();
         if (config.isProd) template = html;
         const page = openGraph ? injectOpenGraph(html, openGraph, requestOrigin(req, openGraph)) : html;
         res.set('Cache-Control', `public, max-age=${cacheSeconds}`);
         res.type('html').send(page);
     };
 }
+
+// LANDING_SNOW=false: the home page's script (js/landing.ts) leaves out the winter snow.
+const withoutSnow = (html: string): string =>
+    html.replace('<body class="landing"', '<body class="landing" data-snow="off"');
 
 // The browser builds of npm packages, cached for a week in production (an hour for files without a version or
 // content hash in their URL).
@@ -153,7 +161,10 @@ export function mountStatic(
     const publicDir = path.join(config.rootDir, 'public');
     const maxAge = (prod: string) => (config.isProd ? prod : 0);
     const sendIndex = createPage(config, path.join(publicDir, 'index.html'));
-    const sendLanding = config.landing.enabled ? createPage(config, path.join(publicDir, 'landing.html')) : null;
+    const landingFile = path.join(publicDir, 'landing.html');
+    const sendLanding = config.landing.enabled
+        ? createPage(config, landingFile, config.landing.snow ? undefined : withoutSnow)
+        : null;
     // The app's modules (public/js and shared/) import each other by path, with no content hash in their URLs. Kept
     // in the browser's cache, a page could mix files from two releases: after an update, an old cached module may
     // import a file that was moved or renamed, and the app wouldn't start. So browsers check every module on each

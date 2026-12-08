@@ -179,6 +179,8 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
         // (/?room=...) always open the lobby.
         landing: {
             enabled: toBool(env.LANDING_ENABLED, false),
+            // Snow on the home page from December 1 to January 6.
+            snow: toBool(env.LANDING_SNOW, true),
         },
         // Link previews (Open Graph / Twitter Card) added to the pages; every text and the image can be rebranded.
         openGraph: {

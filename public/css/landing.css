@@ -640,6 +640,21 @@ html {
     }
 }
 
+/* Winter snow (js/common/ui/snow.ts), behind the content like the grid; clicks go through it. */
+.snow {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
+    color: rgba(255, 255, 255, 0.75);
+}
+
+:root[data-theme='light'] .snow {
+    color: rgba(100, 116, 139, 0.45);
+}
+
 @media (prefers-reduced-motion: reduce) {
     html {
         scroll-behavior: auto;
@@ -654,5 +669,9 @@ html {
     .landing-gradient {
         background: none;
         color: CanvasText;
+    }
+
+    .snow {
+        display: none;
     }
 }

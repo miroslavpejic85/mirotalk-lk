@@ -22,6 +22,7 @@ import {
     guarded,
     initials,
     isEmojiOnly,
+    isSnowSeason,
     isPreviewableImage,
     joinErrorMessage,
     lobbyUrlFor,
@@ -52,6 +53,13 @@ const t = clientT('en');
 
 test('randomRoom produces valid room names', () => {
     for (let i = 0; i < 20; i++) assert.ok(isValidRoomName(randomRoom()));
+});
+
+test('isSnowSeason: from December 1 to January 6, in local time', () => {
+    const on = ['2026-12-01', '2026-12-31', '2027-01-01', '2027-01-06'];
+    const off = ['2026-11-30', '2027-01-07', '2027-07-15'];
+    for (const day of on) assert.ok(isSnowSeason(new Date(`${day}T12:00`)), day);
+    for (const day of off) assert.ok(!isSnowSeason(new Date(`${day}T12:00`)), day);
 });
 
 test('lobbyUrlFor opens a meeting name or an invite link to this site, keeping its encryption key', () => {

@@ -65,3 +65,20 @@ test('the home page follows the language and theme, and the lobby keeps them', a
     await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
 });
+
+test('the home page snows in winter only, behind the content', async ({ browser }) => {
+    const page = await openLobby(browser, LANDING_URL);
+    const snow = page.locator('canvas.snow');
+
+    await page.clock.setFixedTime(new Date('2026-07-15T12:00'));
+    await page.reload();
+    await expect(page.locator('#landing-title')).toBeVisible();
+    await expect(snow).toHaveCount(0);
+
+    await page.clock.setFixedTime(new Date('2026-12-24T12:00'));
+    await page.reload();
+    await expect(snow).toHaveCount(1);
+    await expect(snow).toHaveAttribute('aria-hidden', 'true');
+    await page.click('.landing-hero a[data-landing-start]');
+    await expect(page.locator('#lobby')).toBeVisible();
+});

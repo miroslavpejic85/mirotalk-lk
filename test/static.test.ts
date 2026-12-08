@@ -301,7 +301,7 @@ test('LANDING_ENABLED makes / the home page, with link previews; invite links st
 
     const openGraph = { ...config.openGraph, enabled: true, title: 'Acme Meet' };
     const landingServer = await startServer(
-        { ...config, landing: { enabled: true }, openGraph },
+        { ...config, landing: { enabled: true, snow: true }, openGraph },
         { roomService: fakeRoomService() },
     );
     try {
@@ -318,6 +318,23 @@ test('LANDING_ENABLED makes / the home page, with link previews; invite links st
         assert.ok(!isLanding(await direct.text()));
     } finally {
         await landingServer.close();
+    }
+});
+
+test('LANDING_SNOW=false marks the home page so it leaves out the winter snow', async () => {
+    const snowOff = 'data-snow="off"';
+    const landing = { enabled: true, snow: true };
+    const withSnow = await startServer({ ...config, landing }, { roomService: fakeRoomService() });
+    const withoutSnow = await startServer(
+        { ...config, landing: { ...landing, snow: false } },
+        { roomService: fakeRoomService() },
+    );
+    try {
+        assert.ok(!(await (await fetch(`${withSnow.base}/`)).text()).includes(snowOff));
+        assert.ok((await (await fetch(`${withoutSnow.base}/`)).text()).includes(snowOff));
+    } finally {
+        await withSnow.close();
+        await withoutSnow.close();
     }
 });
 

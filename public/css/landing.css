@@ -101,6 +101,26 @@ html {
     white-space: nowrap;
 }
 
+.landing-nav .landing-logo {
+    position: relative;
+}
+
+/* The winter hat, sitting slightly tilted on top of the logo. */
+.landing-hat {
+    display: none;
+    position: absolute;
+    top: -11px;
+    left: -4px;
+    width: 28px;
+    height: 21px;
+    transform: rotate(-12deg);
+    pointer-events: none;
+}
+
+[data-season='winter'] .landing-hat {
+    display: block;
+}
+
 .landing-links {
     display: flex;
     gap: 4px;
@@ -671,7 +691,8 @@ html {
         color: CanvasText;
     }
 
-    .snow {
+    .snow,
+    [data-season='winter'] .landing-hat {
         display: none;
     }
 }

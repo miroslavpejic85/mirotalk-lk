@@ -258,7 +258,7 @@ public/                 browser client (TypeScript ES modules, served type-strip
   js/                   see Client architecture below; every folder has the same rules
     main.ts             entry point: loads translations, then sets up every feature, once, in order
     theme-init.ts       classic script in <head>: sets the dark / light theme before the page renders
-    landing.ts          the home page (landing.html): translations, theme, Start / Join buttons, winter snow
+    landing.ts          the home page (landing.html): translations, theme, Start / Join buttons, winter snow and hat
     offline.ts          the offline page (offline.html)
     common/             helpers without app state: dom.ts (element references), i18n.ts (i18next: detection,
                         language selector, data-i18n, RTL), ui/ (toast, confirm, focus, menu, panels, stage-layout, snow),

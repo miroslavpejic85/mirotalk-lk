@@ -7,7 +7,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Added
 
 - An optional home page at `/`, in the app's dark and light themes and all 19 languages: Start a meeting, Join by a meeting name or invite link, the features, how it works, self-hosting and an FAQ. Off by default; set `LANDING_ENABLED=true` to turn it on. Invite links (`/?room=...`) still open the lobby directly, and so does the installed app.
-- Snow on the home page from December 1 to January 6. It stays behind the content, pauses in background tabs and is off when the system asks for reduced motion; set `LANDING_SNOW=false` to turn it off.
+- Snow on the home page, and a Santa hat on its logo, from December 1 to January 6. It stays behind the content, pauses in background tabs and is off when the system asks for reduced motion; set `LANDING_SNOW=false` to turn both off.
 
 ### Fixed
 

@@ -29,6 +29,13 @@
             <div class="landing-container landing-nav-inner">
                 <a class="landing-logo" href="/">
                     <img src="/favicon.svg" alt="" width="32" height="32" />
+                    <!-- Shown in winter (js/landing.ts sets data-season="winter" on the body). -->
+                    <svg class="landing-hat" viewBox="0 0 40 30" width="28" height="21" aria-hidden="true">
+                        <path fill="#d62828" d="M6 23C8 14 13 6 21 4c6-1.5 12 1 15 7-4-2-8-1-9 3 0 4 2 7 4 9Z" />
+                        <path fill="#a4161a" d="M21 4c6-1.5 12 1 15 7-4-2-8-1-9 3-1-5-3-8-6-10Z" />
+                        <rect x="3" y="21" width="32" height="7" rx="3.5" fill="#f8f9fa" stroke="#0002" />
+                        <circle cx="36" cy="12" r="3.8" fill="#f8f9fa" stroke="#0002" />
+                    </svg>
                     <span>MiroTalk <span class="brand-accent">LK</span></span>
                 </a>
                 <nav class="landing-links" aria-label="Sections" data-i18n="[aria-label]landing:nav.label">

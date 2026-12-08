@@ -152,21 +152,22 @@ Versions follow [Semantic Versioning](https://semver.org/): a fix is a patch (`1
     The app reports this version (e.g. the Sentry release `mirotalk-lk@1.3.0`), so it must match the tag.
 
 3. **Update [CHANGELOG.md](../CHANGELOG.md).** Rename the `## [Unreleased]` entries to `## [1.3.0] - YYYY-MM-DD`, leave an empty `## [Unreleased]` above it, and update the links at the bottom: `[Unreleased]` compares from the new tag, and the new version compares from the previous one.
-4. **Commit, tag and push:**
+4. **Release:**
+
+    ```bash
+    scripts/release.sh 1.3.0
+    ```
+
+    It first checks you're on an up-to-date `main` with no changes besides the release files, that the tag is new, that `package.json`, `package-lock.json` and the changelog (section and links) match the version, and that CI is green on `origin/main`. Then it shows the release notes and asks before it commits, tags, pushes and publishes the GitHub release, with the version's changelog section as its notes. By hand, that's:
 
     ```bash
     git commit -am "docs(changelog): release 1.3.0"
     git tag v1.3.0
     git push origin main v1.3.0
-    ```
-
-5. **Publish the GitHub release**, with the version's changelog section as its notes:
-
-    ```bash
     awk '/^## \[1.3.0\]/{f=1;next} /^## \[/{f=0} f' CHANGELOG.md | gh release create v1.3.0 --title v1.3.0 --notes-file -
     ```
 
-6. **Update the user docs** ([mirotalk-docs](https://github.com/miroslavpejic85/mirotalk-docs/tree/main/docs/mirotalk-lk)) for new settings, endpoints or webhooks, if that wasn't done with the change itself. Call out anything self-hosters must act on (a new setting that's on by default, a changed LiveKit version) at the top of the release notes.
+5. **Update the user docs** ([mirotalk-docs](https://github.com/miroslavpejic85/mirotalk-docs/tree/main/docs/mirotalk-lk)) for new settings, endpoints or webhooks, if that wasn't done with the change itself. Call out anything self-hosters must act on (a new setting that's on by default, a changed LiveKit version) at the top of the release notes.
 
 ## Project structure
 

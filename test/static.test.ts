@@ -187,7 +187,8 @@ test('the app is installable: linked manifest with its icons and screenshots, th
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') ?? '', /^application\/manifest\+json/);
     const manifest = await res.json();
-    assert.equal(manifest.start_url, '/');
+    // The lobby, also when / is the home page (LANDING_ENABLED).
+    assert.equal(manifest.start_url, '/?room=');
     assert.equal(manifest.display, 'standalone');
     // Installing needs a 192px and a 512px icon; Android crops "maskable" ones to its own shape.
     const sizes = new Set();
@@ -291,6 +292,33 @@ test('injects the analytics script and allows its origin in the CSP when stats a
     }
     const html = await (await fetch(`${base}/`)).text();
     assert.ok(!html.includes('data-website-id'));
+});
+
+test('LANDING_ENABLED makes / the home page, with link previews; invite links still open the lobby', async () => {
+    const isLanding = (html: string) => html.includes('/js/landing.ts');
+    assert.ok(!isLanding(await (await fetch(`${base}/`)).text()));
+    assert.equal((await fetch(`${base}/landing.html`)).status, 404);
+
+    const openGraph = { ...config.openGraph, enabled: true, title: 'Acme Meet' };
+    const landingServer = await startServer(
+        { ...config, landing: { enabled: true }, openGraph },
+        { roomService: fakeRoomService() },
+    );
+    try {
+        const home = await (await fetch(`${landingServer.base}/?lang=de`)).text();
+        assert.ok(isLanding(home));
+        assert.ok(home.includes('<meta property="og:title" content="Acme Meet" />'));
+        for (const url of ['/?room=team-sync', '/?room=', '/index.html']) {
+            const res = await fetch(`${landingServer.base}${url}`);
+            assert.equal(res.status, 200, url);
+            assert.ok(!isLanding(await res.text()), url);
+        }
+        const direct = await fetch(`${landingServer.base}/landing.html`);
+        assert.equal(direct.status, 404);
+        assert.ok(!isLanding(await direct.text()));
+    } finally {
+        await landingServer.close();
+    }
 });
 
 test('adds Open Graph tags with absolute URLs, from OG_URL or the request, and serves the default image', async () => {

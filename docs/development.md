@@ -175,7 +175,8 @@ src/                    Node/Express server
   logger.ts             structured logging (JSON in production) & API request log
   app.ts                the Express app: middleware, then the API (routes/index.ts) and the web app (static.ts)
   container.ts          builds every service from the config, each given only what it needs
-  static.ts             public/, shared/, /vendor builds of npm packages, index.html (analytics, link previews)
+  static.ts             public/, shared/, /vendor builds of npm packages, index.html and the home page at / when
+                        LANDING_ENABLED is on (analytics, link previews)
   ts-modules.ts         serves the browser's .ts modules as JavaScript (types stripped by esbuild, cached, ETag)
   cli/hash-password.ts  npm run hash-password: hashed passwords for HOST_USERS
   errors.ts             HttpError (message keys), LiveKit error mapping, error handler
@@ -239,22 +240,25 @@ src/                    Node/Express server
     webhooks.ts         outgoing webhooks: room / recording / live stream / feedback events, HMAC signing, retries
     metrics.ts          cached LiveKit reachability probe & Prometheus metrics (prom-client)
     feedback.ts         meeting ratings: once per token, counted in /metrics, sent as the meeting.feedback webhook
-    open-graph.ts       link preview tags (Open Graph / Twitter Card, OG_*) injected into index.html
-    stats.ts            optional analytics (Umami or compatible) injected into index.html
+    open-graph.ts       link preview tags (Open Graph / Twitter Card, OG_*) injected into the pages
+    stats.ts            optional analytics (Umami or compatible) injected into the pages
     error-reporting.ts  optional error tracking with the Sentry SDK (any Sentry-compatible backend)
 public/                 browser client (TypeScript ES modules, served type-stripped; no build step)
   index.html            lobby + room UI
+  landing.html          the home page at / when LANDING_ENABLED is on (its buttons open the lobby)
   offline.html          the page shown when offline (installed app)
   sw.ts                 the service worker (served at /sw.js), manifest.webmanifest: the installable app
   css/                  styles split by area, loaded in order: base (dark / light theme colours), lobby, room, panels,
-                        controls, dialogs, toasts, responsive, accessibility (more contrast, forced colors)
+                        controls, dialogs, toasts, responsive, accessibility (more contrast, forced colors);
+                        landing.css is the home page's
   images/backgrounds/   virtual background images (+ thumbs/)
   images/screenshots/   the installable app's screenshots, shown in the browser's install dialog
   locales/<lang>/       browser translations, one JSON file per namespace (common, lobby, room, chat,
-                        people, settings, errors)
+                        people, settings, errors; landing for the home page)
   js/                   see Client architecture below; every folder has the same rules
     main.ts             entry point: loads translations, then sets up every feature, once, in order
     theme-init.ts       classic script in <head>: sets the dark / light theme before the page renders
+    landing.ts          the home page (landing.html): translations, theme, Start / Join buttons
     offline.ts          the offline page (offline.html)
     common/             helpers without app state: dom.ts (element references), i18n.ts (i18next: detection,
                         language selector, data-i18n, RTL), ui/ (toast, confirm, focus, menu, panels, stage-layout),

@@ -1,10 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { defineConfig, devices } from '@playwright/test';
-import { AUTH_URL, FEEDBACK_SURVEY_URL, HOST_USER, OPEN_URL } from './e2e/helpers.ts';
+import { AUTH_URL, FEEDBACK_SURVEY_URL, HOST_USER, LANDING_URL, OPEN_URL } from './e2e/helpers.ts';
 
 // End-to-end tests drive real browsers (fake camera/mic) against the app and a LiveKit dev server
-// on ws://localhost:7880 (`npm run livekit:dev`). Two app instances are started: one open, one
-// with host sign-in enabled.
+// on ws://localhost:7880 (`npm run livekit:dev`). Three app instances are started: one open, one
+// with host sign-in enabled, and one with the home page at / (landing.spec.ts).
 
 // The servers also read the developer's .env, whose values only apply to variables not set here: the features
 // the tests exercise are pinned, so a local .env (e.g. CLIENT_RECORDING_UPLOADS=false) can't fail them.
@@ -25,6 +25,7 @@ const serverEnv = {
     MAX_MEETING_MINUTES: '',
     // Off, so the dialog after leaving doesn't get in the way; feedback.spec.ts uses the sign-in server's.
     FEEDBACK_ENABLED: 'false',
+    LANDING_ENABLED: 'false',
     SCALING_MODE: 'standalone',
     OIDC_ISSUER: '',
     OIDC_CLIENT_ID: '',
@@ -63,6 +64,12 @@ export default defineConfig({
                 FEEDBACK_MIN_SECONDS: '0',
                 FEEDBACK_URL: FEEDBACK_SURVEY_URL,
             },
+            reuseExistingServer: !process.env.CI,
+        },
+        {
+            command: 'node src/server.ts',
+            url: `${LANDING_URL}/healthz`,
+            env: { ...serverEnv, PORT: '3102', HOST_USERS: '', LANDING_ENABLED: 'true' },
             reuseExistingServer: !process.env.CI,
         },
     ],

@@ -4,6 +4,8 @@ import type { Browser, BrowserContext, Locator, Page } from '@playwright/test';
 
 export const OPEN_URL = 'http://localhost:3100';
 export const AUTH_URL = 'http://localhost:3101';
+// With the home page at / (LANDING_ENABLED).
+export const LANDING_URL = 'http://localhost:3102';
 export const HOST_USER = { username: 'e2e-host', password: 'e2e-host-password' };
 // The sign-in server's FEEDBACK_URL.
 export const FEEDBACK_SURVEY_URL = 'https://survey.example.com/s/e2e?room={room}&rating={rating}';

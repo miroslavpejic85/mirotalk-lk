@@ -84,7 +84,9 @@ const parseSpec = (spec: string) =>
         .filter((match) => match !== null)
         .map(([, attr = 'text', key]) => ({ attr, key }));
 
-const html = fs.readFileSync(path.join(rootDir, 'public', 'index.html'), 'utf8');
+const readPage = (page: string) => fs.readFileSync(path.join(rootDir, 'public', page), 'utf8');
+const html = readPage('index.html');
+const landing = readPage('landing.html');
 
 function clientSources(dir = path.join(rootDir, 'public', 'js')): string[] {
     return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -104,9 +106,9 @@ test('every language has every translation, plural form and placeholder', () => 
     }
 });
 
-test('every translation key used by index.html and the offline page exists', () => {
-    const offline = fs.readFileSync(path.join(rootDir, 'public', 'offline.html'), 'utf8');
-    const missing = [...`${html}${offline}`.matchAll(/data-i18n="([^"]+)"/g)]
+test('every translation key used by index.html, the home page and the offline page exists', () => {
+    const offline = readPage('offline.html');
+    const missing = [...`${html}${landing}${offline}`.matchAll(/data-i18n="([^"]+)"/g)]
         .flatMap(([, spec]) => parseSpec(spec))
         .filter(({ key }) => !exists(key))
         .map(({ key }) => key);
@@ -134,10 +136,12 @@ test('every literal translation key used by the client modules exists', () => {
     }
 });
 
-test('index.html has no untranslated text or labels', () => {
-    // Names, plus the copyright notice and license id in the lobby footer.
+test('index.html and the home page have no untranslated text or labels', () => {
+    // Names, plus the copyright notice and license id in the footers. Commands (<pre>) aren't translated.
     const BRANDS = new Set(['MiroTalk', 'LK', 'MiroTalk LK', 'LiveKit', '· WebRTC', 'Miroslav Pejic ·', '(AGPL-3.0)']);
-    const markup = html.replace(/<!--[\s\S]*?-->/g, '').replace(/<(script|style|title)\b[\s\S]*?<\/\1>/g, '');
+    const markup = `${html}${landing}`
+        .replace(/<!--[\s\S]*?-->/g, '')
+        .replace(/<(script|style|title|pre)\b[\s\S]*?<\/\1>/g, '');
     const untranslated: string[] = [];
     for (const [, closing, attrs, rawText] of markup.matchAll(/<(\/?)[\w-]+([^>]*)>([^<]+)/g)) {
         const text = rawText.trim();

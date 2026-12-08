@@ -56,18 +56,18 @@ function readLongpipeLivekit(): string {
         );
 }
 
-// index.html, with the analytics and link preview tags when they're on (the template is cached in production;
-// the Open Graph URLs are filled in per request unless OG_URL is set).
-function createIndexPage(config: Config, indexFile: string) {
+// A page (index.html, landing.html), with the analytics and link preview tags when they're on (the template is
+// cached in production; the Open Graph URLs are filled in per request unless OG_URL is set).
+function createPage(config: Config, file: string) {
     const stats = statsFor(config);
     const openGraph = config.openGraph?.enabled ? config.openGraph : null;
     let template: string | null = null;
     return (req: Request, res: Response, cacheSeconds = 0): void => {
         if (!stats && !openGraph) {
-            res.sendFile(indexFile, { maxAge: cacheSeconds * 1000 });
+            res.sendFile(file, { maxAge: cacheSeconds * 1000 });
             return;
         }
-        const html = template ?? injectStats(fs.readFileSync(indexFile, 'utf8'), stats);
+        const html = template ?? injectStats(fs.readFileSync(file, 'utf8'), stats);
         if (config.isProd) template = html;
         const page = openGraph ? injectOpenGraph(html, openGraph, requestOrigin(req, openGraph)) : html;
         res.set('Cache-Control', `public, max-age=${cacheSeconds}`);
@@ -152,7 +152,8 @@ export function mountStatic(
 ): void {
     const publicDir = path.join(config.rootDir, 'public');
     const maxAge = (prod: string) => (config.isProd ? prod : 0);
-    const sendIndex = createIndexPage(config, path.join(publicDir, 'index.html'));
+    const sendIndex = createPage(config, path.join(publicDir, 'index.html'));
+    const sendLanding = config.landing.enabled ? createPage(config, path.join(publicDir, 'landing.html')) : null;
     // The app's modules (public/js and shared/) import each other by path, with no content hash in their URLs. Kept
     // in the browser's cache, a page could mix files from two releases: after an update, an old cached module may
     // import a file that was moved or renamed, and the app wouldn't start. So browsers check every module on each
@@ -170,7 +171,14 @@ export function mountStatic(
     app.use('/shared', express.static(path.join(config.rootDir, 'shared'), appModules));
     app.use('/js', typescript.serve(path.join(publicDir, 'js')));
     app.use('/js', express.static(path.join(publicDir, 'js'), { ...appModules, index: false }));
-    app.get(['/', '/index.html'], (req, res) => sendIndex(req, res, config.isProd ? 3600 : 0));
+    // With LANDING_ENABLED, / is the home page; a room in the URL (an invite link, or the home page's buttons)
+    // opens the lobby. The page has a single address, /, and nothing at /landing.html.
+    app.get('/', (req, res) => {
+        const send = sendLanding && req.query.room === undefined ? sendLanding : sendIndex;
+        send(req, res, config.isProd ? 3600 : 0);
+    });
+    app.get('/index.html', (req, res) => sendIndex(req, res, config.isProd ? 3600 : 0));
+    app.get('/landing.html', (req, res) => sendIndex(req, res.status(404)));
     // The service worker (installable app) is never cached, so browsers pick up a new version on the next visit.
     // Its URL stays /sw.js: a browser keeps the worker it installed from there.
     app.get('/sw.js', (req, res, next) => typescript.send(res, path.join(publicDir, 'sw.ts')).catch(next));

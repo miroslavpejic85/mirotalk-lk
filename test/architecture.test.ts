@@ -164,7 +164,7 @@ test('outside infrastructure/livekit/, LiveKit is used only through its index.js
 test('the files the pages and the service worker load exist', () => {
     const publicDir = path.join(rootDir, 'public');
     const urls: string[] = [];
-    for (const page of ['index.html', 'offline.html']) {
+    for (const page of ['index.html', 'landing.html', 'offline.html']) {
         const html = fs.readFileSync(path.join(publicDir, page), 'utf8');
         for (const [, url] of html.matchAll(/<(?:script|link)\b[^>]*\b(?:src|href)="(\/[^"]+)"/g)) urls.push(url);
     }

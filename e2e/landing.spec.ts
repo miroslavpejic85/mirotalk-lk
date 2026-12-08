@@ -1,0 +1,67 @@
+// SPDX-License-Identifier: AGPL-3.0-only
+import { expect, test } from '@playwright/test';
+import { LANDING_URL, closeContexts, joinRoom, openLobby, uniqueRoom } from './helpers.ts';
+
+test.afterEach(closeContexts);
+
+test('the home page starts a new meeting in the lobby', async ({ browser }) => {
+    const page = await openLobby(browser, LANDING_URL);
+    await expect(page.locator('#landing-title')).toBeVisible();
+    await expect(page.locator('#lobby')).toHaveCount(0);
+
+    const start = page.locator('.landing-hero a[data-landing-start]');
+    const href = (await start.getAttribute('href')) ?? '';
+    const room = new URLSearchParams(href.split('?')[1]).get('room') ?? '';
+    expect(room).toMatch(/^[a-z]+-[a-z]+-\d{4}$/);
+    await start.click();
+    await expect(page.locator('#lobby')).toBeVisible();
+    await expect(page.locator('#room-input')).toHaveValue(room);
+    await joinRoom(page, { name: 'Ann' });
+});
+
+test('the home page joins a meeting by its name or a pasted invite link, and rejects anything else', async ({
+    browser,
+}) => {
+    const page = await openLobby(browser, LANDING_URL);
+    const code = page.locator('#landing-code');
+    const error = page.locator('#landing-code-error');
+
+    await code.fill('not a room!');
+    await code.press('Enter');
+    await expect(error).toBeVisible();
+    await expect(code).toHaveAttribute('aria-invalid', 'true');
+    await code.fill('https://elsewhere.example.com/?room=team');
+    await expect(error).toBeHidden();
+    await code.press('Enter');
+    await expect(error).toBeVisible();
+
+    // An end-to-end encrypted meeting's key, in the link's fragment, comes along.
+    const key = 'k'.repeat(43);
+    const room = uniqueRoom('landing-link');
+    await code.fill(`${LANDING_URL}/?room=${room}#key=${key}`);
+    await page.click('.landing-join-btn');
+    await expect(page.locator('#room-input')).toHaveValue(room);
+    expect(new URL(page.url()).hash).toBe(`#key=${key}`);
+
+    await page.goBack();
+    const named = uniqueRoom('landing-name');
+    await page.locator('#landing-code').fill(named);
+    await page.locator('#landing-code').press('Enter');
+    await expect(page.locator('#room-input')).toHaveValue(named);
+});
+
+test('the home page follows the language and theme, and the lobby keeps them', async ({ browser }) => {
+    const page = await openLobby(browser, LANDING_URL, { locale: 'de-DE', colorScheme: 'dark' });
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(page.locator('#landing-language')).toHaveValue('de');
+    await expect(page.locator('.landing-hero [data-i18n="landing:hero.start"]')).not.toHaveText('Start a meeting');
+
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'dark');
+    await page.click('#landing-theme');
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+
+    await page.click('.landing-hero a[data-landing-start]');
+    await expect(page.locator('#lobby')).toBeVisible();
+    await expect(page.locator('html')).toHaveAttribute('data-theme', 'light');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+});

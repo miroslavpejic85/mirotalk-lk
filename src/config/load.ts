@@ -169,13 +169,18 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
             url: env.FEEDBACK_URL || '',
             minSeconds: toInt(env.FEEDBACK_MIN_SECONDS, 60),
         },
-        // Optional web analytics (Umami or a compatible tracker): the script is added to index.html.
+        // Optional web analytics (Umami or a compatible tracker): the script is added to the pages.
         stats: {
             enabled: toBool(env.STATS_ENABLED, false),
             src: env.STATS_SRC || '',
             id: env.STATS_ID || '',
         },
-        // Link previews (Open Graph / Twitter Card) added to index.html; every text and the image can be rebranded.
+        // A public home page at / (landing.html) before the lobby. Off by default: / opens the lobby. Invite links
+        // (/?room=...) always open the lobby.
+        landing: {
+            enabled: toBool(env.LANDING_ENABLED, false),
+        },
+        // Link previews (Open Graph / Twitter Card) added to the pages; every text and the image can be rebranded.
         openGraph: {
             enabled: toBool(env.OG_ENABLED, true),
             url: env.OG_URL || '',

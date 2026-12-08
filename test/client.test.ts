@@ -24,6 +24,7 @@ import {
     isEmojiOnly,
     isPreviewableImage,
     joinErrorMessage,
+    lobbyUrlFor,
     mediaErrorMessage,
     meterLevel,
     notesToText,
@@ -51,6 +52,23 @@ const t = clientT('en');
 
 test('randomRoom produces valid room names', () => {
     for (let i = 0; i < 20; i++) assert.ok(isValidRoomName(randomRoom()));
+});
+
+test('lobbyUrlFor opens a meeting name or an invite link to this site, keeping its encryption key', () => {
+    const origin = 'https://meet.example.com';
+    assert.equal(lobbyUrlFor('  team-sync_2 ', origin), '/?room=team-sync_2');
+    assert.equal(lobbyUrlFor(`${origin}/?room=team-sync`, origin), '/?room=team-sync');
+    assert.equal(lobbyUrlFor(`${origin}/?lang=de&room=team-sync#key=abc`, origin), '/?room=team-sync#key=abc');
+    for (const input of [
+        '',
+        'team sync',
+        'https://evil.example.com/?room=team-sync',
+        `${origin}/?room=bad room`,
+        `${origin}/`,
+        'javascript:alert(1)',
+    ]) {
+        assert.equal(lobbyUrlFor(input, origin), null, input);
+    }
 });
 
 test('end-to-end encryption keys go in and out of the link fragment, and only well-formed ones', () => {

@@ -3,7 +3,7 @@
   "name": "MiroTalk LK",
   "short_name": "MiroTalk LK",
   "description": "Simple, secure video meetings powered by LiveKit.",
-  "start_url": "/",
+  "start_url": "/?room=",
   "scope": "/",
   "display": "standalone",
   "background_color": "#0f1115",

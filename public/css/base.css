@@ -269,3 +269,37 @@ select:disabled {
 :root:not([data-theme='light']) .theme-toggle .icon-to-dark {
     display: none;
 }
+
+/* Language selector (lobby and home page headers). */
+.language-picker {
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    color: var(--muted);
+}
+
+.language-picker svg {
+    width: 18px;
+    height: 18px;
+    fill: currentColor;
+}
+
+.language-picker select {
+    width: auto;
+    padding-block: 6px;
+    padding-inline: 10px 30px;
+    border-radius: 8px;
+    font-size: 14px;
+    background-color: transparent;
+}
+
+/* An error message under a form (lobby, home page, dialogs). */
+.error {
+    color: var(--danger-text);
+    background: rgba(239, 68, 68, 0.12);
+    border: 1px solid rgba(239, 68, 68, 0.35);
+    padding: 10px 12px;
+    border-radius: 10px;
+    margin: 0;
+    font-size: 14px;
+}

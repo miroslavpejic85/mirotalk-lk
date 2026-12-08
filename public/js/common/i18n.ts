@@ -13,6 +13,7 @@ import LanguageDetector from '/vendor/i18next-browser-languagedetector.js';
 import { DEFAULT_LANGUAGE, LANGUAGES, LANGUAGE_CODES } from '../../../shared/languages.ts';
 import { createEmitter } from './utils/events.ts';
 
+// The app's translations; the home page (landing.html) loads only common and landing.
 export const NAMESPACES: readonly string[] = ['common', 'lobby', 'room', 'chat', 'people', 'settings', 'errors'];
 const STORAGE_KEY = 'mirotalk-lk:language';
 const SPEC = /^(?:\[([\w-]+)\])?(.+)$/;
@@ -98,7 +99,7 @@ function onChanged() {
     languageChanged.emit();
 }
 
-export async function initI18n(): Promise<void> {
+export async function initI18n(namespaces: readonly string[] = NAMESPACES): Promise<void> {
     try {
         await i18next
             .use(HttpBackend)
@@ -108,7 +109,7 @@ export async function initI18n(): Promise<void> {
                 fallbackLng: DEFAULT_LANGUAGE,
                 // e.g. pt-BR only, not also "pt"
                 load: 'currentOnly',
-                ns: NAMESPACES,
+                ns: namespaces,
                 defaultNS: 'common',
                 backend: { loadPath: '/locales/{{lng}}/{{ns}}.json' },
                 detection: {

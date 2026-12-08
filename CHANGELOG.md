@@ -4,6 +4,8 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [1.3.0] - 2026-12-08
+
 ### Added
 
 - An optional home page at `/`, in the app's dark and light themes and all 19 languages: Start a meeting, Join by a meeting name or invite link, the features, how it works, self-hosting and an FAQ. Off by default; set `LANDING_ENABLED=true` to turn it on. Invite links (`/?room=...`) still open the lobby directly, and so does the installed app.
@@ -62,6 +64,7 @@ First public release. The full list is in [Features](https://docs.mirotalk.com/m
 - Strict TypeScript everywhere with no build step: Node runs the server's `.ts` files directly, and the browser's modules are served type-stripped. See [Development](docs/development.md).
 - A layered client (`common` → `infrastructure` → `core` → `features` → `app`) whose rules are checked by tests, with unit, API and Playwright end-to-end tests in CI.
 
-[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.2.0...HEAD
+[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.3.0...HEAD
+[1.3.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.0.4...v1.2.0
 [1.0.4]: https://github.com/miroslavpejic85/mirotalk-lk/releases/tag/v1.0.4

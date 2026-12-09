@@ -54,7 +54,13 @@
       "bookshelf": "Giá sách",
       "beach": "Bãi biển",
       "mountain-lake": "Hồ trên núi",
-      "abstract-waves": "Sóng trừu tượng"
+      "abstract-waves": "Sóng trừu tượng",
+      "living-room": "Phòng khách",
+      "cafe": "Quán cà phê",
+      "minimal-wall": "Bức tường tối giản",
+      "city-skyline": "Đường chân trời thành phố",
+      "soft-gradient": "Chuyển màu nhẹ",
+      "dark-studio": "Studio tối"
     }
   },
   "denoise": {

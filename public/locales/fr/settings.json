@@ -54,7 +54,13 @@
       "bookshelf": "Bibliothèque",
       "beach": "Plage",
       "mountain-lake": "Lac de montagne",
-      "abstract-waves": "Vagues abstraites"
+      "abstract-waves": "Vagues abstraites",
+      "living-room": "Salon",
+      "cafe": "Café",
+      "minimal-wall": "Mur minimaliste",
+      "city-skyline": "Panorama urbain",
+      "soft-gradient": "Dégradé doux",
+      "dark-studio": "Studio sombre"
     }
   },
   "denoise": {

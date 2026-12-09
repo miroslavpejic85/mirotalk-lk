@@ -54,7 +54,13 @@
       "bookshelf": "Bookshelf",
       "beach": "Beach",
       "mountain-lake": "Mountain lake",
-      "abstract-waves": "Abstract waves"
+      "abstract-waves": "Abstract waves",
+      "living-room": "Living room",
+      "cafe": "Café",
+      "minimal-wall": "Minimal wall",
+      "city-skyline": "City skyline",
+      "soft-gradient": "Soft gradient",
+      "dark-studio": "Dark studio"
     }
   },
   "denoise": {

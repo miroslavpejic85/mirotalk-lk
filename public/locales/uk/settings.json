@@ -54,7 +54,13 @@
       "bookshelf": "Книжкова полиця",
       "beach": "Пляж",
       "mountain-lake": "Гірське озеро",
-      "abstract-waves": "Абстрактні хвилі"
+      "abstract-waves": "Абстрактні хвилі",
+      "living-room": "Вітальня",
+      "cafe": "Кафе",
+      "minimal-wall": "Мінімалістична стіна",
+      "city-skyline": "Панорама міста",
+      "soft-gradient": "Мʼякий градієнт",
+      "dark-studio": "Темна студія"
     }
   },
   "denoise": {

@@ -54,7 +54,13 @@
       "bookshelf": "书架",
       "beach": "海滩",
       "mountain-lake": "山间湖泊",
-      "abstract-waves": "抽象波纹"
+      "abstract-waves": "抽象波纹",
+      "living-room": "客厅",
+      "cafe": "咖啡馆",
+      "minimal-wall": "简约墙面",
+      "city-skyline": "城市天际线",
+      "soft-gradient": "柔和渐变",
+      "dark-studio": "暗色影棚"
     }
   },
   "denoise": {

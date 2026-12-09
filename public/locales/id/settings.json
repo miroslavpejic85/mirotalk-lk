@@ -54,7 +54,13 @@
       "bookshelf": "Rak buku",
       "beach": "Pantai",
       "mountain-lake": "Danau pegunungan",
-      "abstract-waves": "Gelombang abstrak"
+      "abstract-waves": "Gelombang abstrak",
+      "living-room": "Ruang tamu",
+      "cafe": "Kafe",
+      "minimal-wall": "Dinding minimalis",
+      "city-skyline": "Cakrawala kota",
+      "soft-gradient": "Gradasi lembut",
+      "dark-studio": "Studio gelap"
     }
   },
   "denoise": {

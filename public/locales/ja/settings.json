@@ -54,7 +54,13 @@
       "bookshelf": "本棚",
       "beach": "ビーチ",
       "mountain-lake": "山の湖",
-      "abstract-waves": "抽象的な波"
+      "abstract-waves": "抽象的な波",
+      "living-room": "リビングルーム",
+      "cafe": "カフェ",
+      "minimal-wall": "シンプルな壁",
+      "city-skyline": "街のスカイライン",
+      "soft-gradient": "やわらかなグラデーション",
+      "dark-studio": "ダークスタジオ"
     }
   },
   "denoise": {

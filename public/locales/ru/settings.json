@@ -54,7 +54,13 @@
       "bookshelf": "Книжная полка",
       "beach": "Пляж",
       "mountain-lake": "Горное озеро",
-      "abstract-waves": "Абстрактные волны"
+      "abstract-waves": "Абстрактные волны",
+      "living-room": "Гостиная",
+      "cafe": "Кафе",
+      "minimal-wall": "Минималистичная стена",
+      "city-skyline": "Панорама города",
+      "soft-gradient": "Мягкий градиент",
+      "dark-studio": "Тёмная студия"
     }
   },
   "denoise": {

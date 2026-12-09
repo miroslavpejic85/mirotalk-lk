@@ -54,7 +54,13 @@
       "bookshelf": "Bücherregal",
       "beach": "Strand",
       "mountain-lake": "Bergsee",
-      "abstract-waves": "Abstrakte Wellen"
+      "abstract-waves": "Abstrakte Wellen",
+      "living-room": "Wohnzimmer",
+      "cafe": "Café",
+      "minimal-wall": "Schlichte Wand",
+      "city-skyline": "Skyline",
+      "soft-gradient": "Sanfter Farbverlauf",
+      "dark-studio": "Dunkles Studio"
     }
   },
   "denoise": {

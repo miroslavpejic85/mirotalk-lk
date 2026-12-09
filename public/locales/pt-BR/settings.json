@@ -54,7 +54,13 @@
       "bookshelf": "Estante de livros",
       "beach": "Praia",
       "mountain-lake": "Lago na montanha",
-      "abstract-waves": "Ondas abstratas"
+      "abstract-waves": "Ondas abstratas",
+      "living-room": "Sala de estar",
+      "cafe": "Café",
+      "minimal-wall": "Parede minimalista",
+      "city-skyline": "Horizonte da cidade",
+      "soft-gradient": "Degradê suave",
+      "dark-studio": "Estúdio escuro"
     }
   },
   "denoise": {

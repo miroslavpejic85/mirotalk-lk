@@ -54,7 +54,13 @@
       "bookshelf": "رف كتب",
       "beach": "شاطئ",
       "mountain-lake": "بحيرة جبلية",
-      "abstract-waves": "أمواج تجريدية"
+      "abstract-waves": "أمواج تجريدية",
+      "living-room": "غرفة المعيشة",
+      "cafe": "مقهى",
+      "minimal-wall": "جدار بسيط",
+      "city-skyline": "أفق المدينة",
+      "soft-gradient": "تدرّج ناعم",
+      "dark-studio": "استوديو داكن"
     }
   },
   "denoise": {

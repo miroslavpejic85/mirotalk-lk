@@ -54,7 +54,13 @@
       "bookshelf": "Boekenkast",
       "beach": "Strand",
       "mountain-lake": "Bergmeer",
-      "abstract-waves": "Abstracte golven"
+      "abstract-waves": "Abstracte golven",
+      "living-room": "Woonkamer",
+      "cafe": "Café",
+      "minimal-wall": "Minimalistische muur",
+      "city-skyline": "Skyline",
+      "soft-gradient": "Zacht verloop",
+      "dark-studio": "Donkere studio"
     }
   },
   "denoise": {

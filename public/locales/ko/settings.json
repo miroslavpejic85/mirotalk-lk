@@ -54,7 +54,13 @@
       "bookshelf": "책장",
       "beach": "해변",
       "mountain-lake": "산속 호수",
-      "abstract-waves": "추상적인 물결"
+      "abstract-waves": "추상적인 물결",
+      "living-room": "거실",
+      "cafe": "카페",
+      "minimal-wall": "미니멀한 벽",
+      "city-skyline": "도시 스카이라인",
+      "soft-gradient": "부드러운 그라데이션",
+      "dark-studio": "어두운 스튜디오"
     }
   },
   "denoise": {

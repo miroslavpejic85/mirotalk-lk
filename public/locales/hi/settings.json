@@ -54,7 +54,13 @@
       "bookshelf": "किताबों की अलमारी",
       "beach": "समुद्र तट",
       "mountain-lake": "पहाड़ी झील",
-      "abstract-waves": "अमूर्त लहरें"
+      "abstract-waves": "अमूर्त लहरें",
+      "living-room": "बैठक",
+      "cafe": "कैफ़े",
+      "minimal-wall": "सादी दीवार",
+      "city-skyline": "शहर का क्षितिज",
+      "soft-gradient": "हल्का ग्रेडिएंट",
+      "dark-studio": "डार्क स्टूडियो"
     }
   },
   "denoise": {

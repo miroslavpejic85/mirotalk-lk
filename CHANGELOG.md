@@ -7,6 +7,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Added
 
 - With the home page on (`LANDING_ENABLED=true`), the lobby's MiroTalk LK logo links back to it, also for people who arrived by an invite link.
+- Six more virtual backgrounds, named in all 19 languages: Living room, Café, Minimal wall, City skyline, Soft gradient and Dark studio (12 built-in images in all).
 
 ### Changed
 

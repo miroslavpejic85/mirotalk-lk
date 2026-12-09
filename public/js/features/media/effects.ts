@@ -49,6 +49,12 @@ export const BACKGROUND_IMAGES: readonly { id: string }[] = [
     { id: 'beach' },
     { id: 'mountain-lake' },
     { id: 'abstract-waves' },
+    { id: 'living-room' },
+    { id: 'cafe' },
+    { id: 'minimal-wall' },
+    { id: 'city-skyline' },
+    { id: 'soft-gradient' },
+    { id: 'dark-studio' },
 ];
 const BUILT_IN_IDS = new Set(['none', 'blur', ...BACKGROUND_IMAGES.map((b) => b.id)]);
 const CUSTOM_PREFIX = 'custom:';

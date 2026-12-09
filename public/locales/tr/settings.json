@@ -54,7 +54,13 @@
       "bookshelf": "Kitaplık",
       "beach": "Plaj",
       "mountain-lake": "Dağ gölü",
-      "abstract-waves": "Soyut dalgalar"
+      "abstract-waves": "Soyut dalgalar",
+      "living-room": "Oturma odası",
+      "cafe": "Kafe",
+      "minimal-wall": "Sade duvar",
+      "city-skyline": "Şehir silueti",
+      "soft-gradient": "Yumuşak geçiş",
+      "dark-studio": "Karanlık stüdyo"
     }
   },
   "denoise": {

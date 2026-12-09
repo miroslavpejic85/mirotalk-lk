@@ -54,7 +54,13 @@
       "bookshelf": "Regał z książkami",
       "beach": "Plaża",
       "mountain-lake": "Górskie jezioro",
-      "abstract-waves": "Abstrakcyjne fale"
+      "abstract-waves": "Abstrakcyjne fale",
+      "living-room": "Salon",
+      "cafe": "Kawiarnia",
+      "minimal-wall": "Minimalistyczna ściana",
+      "city-skyline": "Panorama miasta",
+      "soft-gradient": "Delikatny gradient",
+      "dark-studio": "Ciemne studio"
     }
   },
   "denoise": {

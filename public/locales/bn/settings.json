@@ -54,7 +54,13 @@
       "bookshelf": "বইয়ের তাক",
       "beach": "সমুদ্রসৈকত",
       "mountain-lake": "পাহাড়ি হ্রদ",
-      "abstract-waves": "বিমূর্ত ঢেউ"
+      "abstract-waves": "বিমূর্ত ঢেউ",
+      "living-room": "বসার ঘর",
+      "cafe": "ক্যাফে",
+      "minimal-wall": "সাদামাটা দেয়াল",
+      "city-skyline": "শহরের দিগন্ত",
+      "soft-gradient": "নরম গ্রেডিয়েন্ট",
+      "dark-studio": "অন্ধকার স্টুডিও"
     }
   },
   "denoise": {

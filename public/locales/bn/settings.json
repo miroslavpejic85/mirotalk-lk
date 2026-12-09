@@ -3,6 +3,11 @@
   "close": "সেটিংস বন্ধ করুন",
   "done": "সম্পন্ন",
   "deviceSettings": "ডিভাইস সেটিংস",
+  "sections": {
+    "video": "ভিডিও",
+    "audio": "অডিও",
+    "general": "সাধারণ"
+  },
   "camera": {
     "label": "ক্যামেরা",
     "loading": "ক্যামেরা লোড হচ্ছে...",

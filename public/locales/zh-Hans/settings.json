@@ -3,6 +3,11 @@
   "close": "关闭设置",
   "done": "完成",
   "deviceSettings": "设备设置",
+  "sections": {
+    "video": "视频",
+    "audio": "音频",
+    "general": "常规"
+  },
   "camera": {
     "label": "摄像头",
     "loading": "正在加载摄像头…",

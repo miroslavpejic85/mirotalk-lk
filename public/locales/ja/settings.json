@@ -3,6 +3,11 @@
   "close": "設定を閉じる",
   "done": "完了",
   "deviceSettings": "デバイスの設定",
+  "sections": {
+    "video": "ビデオ",
+    "audio": "オーディオ",
+    "general": "一般"
+  },
   "camera": {
     "label": "カメラ",
     "loading": "カメラを読み込んでいます...",

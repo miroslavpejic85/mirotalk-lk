@@ -3,6 +3,11 @@
   "close": "Fermer les paramètres",
   "done": "Terminé",
   "deviceSettings": "Paramètres des appareils",
+  "sections": {
+    "video": "Vidéo",
+    "audio": "Audio",
+    "general": "Général"
+  },
   "camera": {
     "label": "Caméra",
     "loading": "Chargement de la caméra...",

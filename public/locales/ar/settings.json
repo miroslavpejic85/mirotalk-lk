@@ -3,6 +3,11 @@
   "close": "إغلاق الإعدادات",
   "done": "تم",
   "deviceSettings": "إعدادات الأجهزة",
+  "sections": {
+    "video": "الفيديو",
+    "audio": "الصوت",
+    "general": "عام"
+  },
   "camera": {
     "label": "الكاميرا",
     "loading": "جارٍ تحميل الكاميرا...",

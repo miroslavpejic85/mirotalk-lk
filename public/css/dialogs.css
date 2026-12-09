@@ -49,6 +49,23 @@
     margin-bottom: 6px;
 }
 
+.settings-section {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+}
+
+.settings-section + .settings-section {
+    padding-top: 14px;
+    border-top: 1px solid var(--border);
+}
+
+.settings-section h3 {
+    margin: 0;
+    font-size: 15px;
+    font-weight: 600;
+}
+
 .side-panel .settings-body {
     flex: 1;
     min-height: 0;

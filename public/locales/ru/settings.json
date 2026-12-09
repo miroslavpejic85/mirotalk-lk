@@ -3,6 +3,11 @@
   "close": "Закрыть настройки",
   "done": "Готово",
   "deviceSettings": "Настройки устройств",
+  "sections": {
+    "video": "Видео",
+    "audio": "Звук",
+    "general": "Общие"
+  },
   "camera": {
     "label": "Камера",
     "loading": "Загрузка камеры...",

@@ -3,6 +3,11 @@
   "close": "Đóng cài đặt",
   "done": "Xong",
   "deviceSettings": "Cài đặt thiết bị",
+  "sections": {
+    "video": "Video",
+    "audio": "Âm thanh",
+    "general": "Chung"
+  },
   "camera": {
     "label": "Camera",
     "loading": "Đang tải camera...",

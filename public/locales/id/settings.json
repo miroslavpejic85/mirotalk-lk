@@ -3,6 +3,11 @@
   "close": "Tutup pengaturan",
   "done": "Selesai",
   "deviceSettings": "Pengaturan perangkat",
+  "sections": {
+    "video": "Video",
+    "audio": "Audio",
+    "general": "Umum"
+  },
   "camera": {
     "label": "Kamera",
     "loading": "Memuat kamera...",

@@ -3,6 +3,11 @@
   "close": "सेटिंग्स बंद करें",
   "done": "हो गया",
   "deviceSettings": "डिवाइस सेटिंग्स",
+  "sections": {
+    "video": "वीडियो",
+    "audio": "ऑडियो",
+    "general": "सामान्य"
+  },
   "camera": {
     "label": "कैमरा",
     "loading": "कैमरा लोड हो रहा है...",

@@ -3,6 +3,11 @@
   "close": "Instellingen sluiten",
   "done": "Klaar",
   "deviceSettings": "Apparaatinstellingen",
+  "sections": {
+    "video": "Video",
+    "audio": "Audio",
+    "general": "Algemeen"
+  },
   "camera": {
     "label": "Camera",
     "loading": "Camera laden...",

@@ -12,6 +12,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Changed
 
 - The home page's Join button stays greyed out until a meeting name or link is typed, rather than showing an error for an empty field.
+- Settings are grouped under Video, Audio and General headings, in the lobby and in the meeting.
 
 ## [1.3.0] - 2026-12-08
 

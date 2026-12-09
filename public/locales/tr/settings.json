@@ -3,6 +3,11 @@
   "close": "Ayarları kapat",
   "done": "Bitti",
   "deviceSettings": "Cihaz ayarları",
+  "sections": {
+    "video": "Video",
+    "audio": "Ses",
+    "general": "Genel"
+  },
   "camera": {
     "label": "Kamera",
     "loading": "Kamera yükleniyor...",

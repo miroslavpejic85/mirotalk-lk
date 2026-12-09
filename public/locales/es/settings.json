@@ -3,6 +3,11 @@
   "close": "Cerrar configuración",
   "done": "Listo",
   "deviceSettings": "Configuración de dispositivos",
+  "sections": {
+    "video": "Vídeo",
+    "audio": "Audio",
+    "general": "General"
+  },
   "camera": {
     "label": "Cámara",
     "loading": "Cargando cámara...",

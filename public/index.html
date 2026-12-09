@@ -1568,76 +1568,85 @@
                     </button>
                 </header>
                 <div id="settings-body" class="settings-body">
-                    <div class="preview settings-preview">
-                        <video id="settings-video" autoplay playsinline muted></video>
-                        <div id="settings-video-placeholder" class="preview-placeholder">
-                            <span data-i18n="settings:camera.loading">Loading camera...</span>
+                    <section class="settings-section" aria-labelledby="settings-video-title">
+                        <h3 id="settings-video-title" data-i18n="settings:sections.video">Video</h3>
+                        <div class="preview settings-preview">
+                            <video id="settings-video" autoplay playsinline muted></video>
+                            <div id="settings-video-placeholder" class="preview-placeholder">
+                                <span data-i18n="settings:camera.loading">Loading camera...</span>
+                            </div>
                         </div>
-                    </div>
-                    <label>
-                        <span data-i18n="settings:camera.label">Camera</span>
-                        <select id="select-videoinput" data-kind="videoinput"></select>
-                    </label>
-                    <div id="background-row" class="effect-row">
-                        <span class="effect-label" id="background-label" data-i18n="settings:background.label"
-                            >Background</span
-                        >
-                        <div
-                            id="background-options"
-                            class="background-options"
-                            role="radiogroup"
-                            aria-labelledby="background-label"
-                        ></div>
-                        <input id="background-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
-                        <p id="background-hint" class="muted hint" data-i18n="settings:background.hint" hidden>
-                            Turn on your camera to preview the background.
+                        <label>
+                            <span data-i18n="settings:camera.label">Camera</span>
+                            <select id="select-videoinput" data-kind="videoinput"></select>
+                        </label>
+                        <div id="background-row" class="effect-row">
+                            <span class="effect-label" id="background-label" data-i18n="settings:background.label"
+                                >Background</span
+                            >
+                            <div
+                                id="background-options"
+                                class="background-options"
+                                role="radiogroup"
+                                aria-labelledby="background-label"
+                            ></div>
+                            <input id="background-upload" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+                            <p id="background-hint" class="muted hint" data-i18n="settings:background.hint" hidden>
+                                Turn on your camera to preview the background.
+                            </p>
+                        </div>
+                    </section>
+                    <section class="settings-section" aria-labelledby="settings-audio-title">
+                        <h3 id="settings-audio-title" data-i18n="settings:sections.audio">Audio</h3>
+                        <label>
+                            <span data-i18n="settings:microphone.label">Microphone</span>
+                            <select id="select-audioinput" data-kind="audioinput"></select>
+                        </label>
+                        <label id="denoise-row" class="switch-row">
+                            <span class="switch-text">
+                                <strong data-i18n="settings:denoise.title">Noise suppression</strong>
+                                <small class="muted" data-i18n="settings:denoise.text"
+                                    >AI removes background noise from your microphone</small
+                                >
+                            </span>
+                            <input id="denoise-toggle" type="checkbox" role="switch" />
+                        </label>
+                        <label id="speaker-row">
+                            <span data-i18n="settings:speaker.label">Speaker</span>
+                            <div class="input-row">
+                                <select id="select-audiooutput" data-kind="audiooutput"></select>
+                                <button
+                                    id="test-speaker"
+                                    class="ghost-btn test-btn"
+                                    type="button"
+                                    title="Play test sound"
+                                    data-i18n="settings:speaker.test;[title]settings:speaker.testTitle"
+                                >
+                                    Test
+                                </button>
+                            </div>
+                        </label>
+                        <p id="speaker-unsupported" class="muted hint" data-i18n="settings:speaker.unsupported" hidden>
+                            Speaker selection isn't supported by this browser. Audio plays on the system default output.
                         </p>
-                    </div>
-                    <label>
-                        <span data-i18n="settings:microphone.label">Microphone</span>
-                        <select id="select-audioinput" data-kind="audioinput"></select>
-                    </label>
-                    <label id="denoise-row" class="switch-row">
-                        <span class="switch-text">
-                            <strong data-i18n="settings:denoise.title">Noise suppression</strong>
-                            <small class="muted" data-i18n="settings:denoise.text"
-                                >AI removes background noise from your microphone</small
-                            >
-                        </span>
-                        <input id="denoise-toggle" type="checkbox" role="switch" />
-                    </label>
-                    <label id="speaker-row">
-                        <span data-i18n="settings:speaker.label">Speaker</span>
-                        <div class="input-row">
-                            <select id="select-audiooutput" data-kind="audiooutput"></select>
-                            <button
-                                id="test-speaker"
-                                class="ghost-btn test-btn"
-                                type="button"
-                                title="Play test sound"
-                                data-i18n="settings:speaker.test;[title]settings:speaker.testTitle"
-                            >
-                                Test
-                            </button>
-                        </div>
-                    </label>
-                    <p id="speaker-unsupported" class="muted hint" data-i18n="settings:speaker.unsupported" hidden>
-                        Speaker selection isn't supported by this browser. Audio plays on the system default output.
-                    </p>
-                    <label id="sounds-row" class="switch-row">
-                        <span class="switch-text">
-                            <strong data-i18n="settings:sounds.title">Sound notifications</strong>
-                            <small class="muted" data-i18n="settings:sounds.text"
-                                >Chime for chat messages, raised hands, join requests and people joining or
-                                leaving</small
-                            >
-                        </span>
-                        <input id="sounds-toggle" type="checkbox" role="switch" />
-                    </label>
-                    <label>
-                        <span data-i18n="common:language">Language</span>
-                        <select id="settings-language"></select>
-                    </label>
+                    </section>
+                    <section class="settings-section" aria-labelledby="settings-general-title">
+                        <h3 id="settings-general-title" data-i18n="settings:sections.general">General</h3>
+                        <label id="sounds-row" class="switch-row">
+                            <span class="switch-text">
+                                <strong data-i18n="settings:sounds.title">Sound notifications</strong>
+                                <small class="muted" data-i18n="settings:sounds.text"
+                                    >Chime for chat messages, raised hands, join requests and people joining or
+                                    leaving</small
+                                >
+                            </span>
+                            <input id="sounds-toggle" type="checkbox" role="switch" />
+                        </label>
+                        <label>
+                            <span data-i18n="common:language">Language</span>
+                            <select id="settings-language"></select>
+                        </label>
+                    </section>
                     <p id="settings-permission" class="error" data-i18n="settings:permissionBlocked" hidden>
                         Camera or microphone access is blocked. Allow it in your browser's site settings (the icon in
                         the address bar), then reopen Settings.

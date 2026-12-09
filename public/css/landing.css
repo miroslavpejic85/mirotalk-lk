@@ -267,8 +267,13 @@ html {
     transition: background 0.15s;
 }
 
-.landing-join-btn:hover {
+.landing-join-btn:hover:not(:disabled) {
     background: var(--surface-hover);
+}
+
+.landing-join-btn:disabled {
+    opacity: 0.5;
+    cursor: not-allowed;
 }
 
 .landing-code-error {

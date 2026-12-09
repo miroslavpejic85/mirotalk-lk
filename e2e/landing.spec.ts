@@ -25,8 +25,16 @@ test('the home page joins a meeting by its name or a pasted invite link, and rej
     const page = await openLobby(browser, LANDING_URL);
     const code = page.locator('#landing-code');
     const error = page.locator('#landing-code-error');
+    const join = page.locator('.landing-join-btn');
+
+    await expect(join).toBeDisabled();
+    await code.fill('   ');
+    await code.press('Enter');
+    await expect(join).toBeDisabled();
+    await expect(error).toBeHidden();
 
     await code.fill('not a room!');
+    await expect(join).toBeEnabled();
     await code.press('Enter');
     await expect(error).toBeVisible();
     await expect(code).toHaveAttribute('aria-invalid', 'true');

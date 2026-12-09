@@ -41,13 +41,23 @@ function initStartLinks() {
 }
 
 function initJoinForm(form: HTMLFormElement, input: HTMLInputElement, error: HTMLElement) {
+    const button = form.querySelector<HTMLButtonElement>('button[type="submit"]');
     const showError = (show: boolean) => {
         error.hidden = !show;
         input.setAttribute('aria-invalid', String(show));
     };
-    input.addEventListener('input', () => showError(false));
+    // Join waits for something to join, rather than answering an empty field with an error.
+    const updateButton = () => {
+        if (button) button.disabled = !input.value.trim();
+    };
+    input.addEventListener('input', () => {
+        showError(false);
+        updateButton();
+    });
+    updateButton();
     form.addEventListener('submit', (e) => {
         e.preventDefault();
+        if (!input.value.trim()) return;
         const url = lobbyUrlFor(input.value, location.origin);
         if (!url) {
             showError(true);

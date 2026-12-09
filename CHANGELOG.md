@@ -8,6 +8,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 - With the home page on (`LANDING_ENABLED=true`), the lobby's MiroTalk LK logo links back to it, also for people who arrived by an invite link.
 
+### Changed
+
+- The home page's Join button stays greyed out until a meeting name or link is typed, rather than showing an error for an empty field.
+
 ## [1.3.0] - 2026-12-08
 
 ### Added

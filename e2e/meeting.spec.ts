@@ -137,6 +137,8 @@ test('a virtual background picked in Settings is applied to the camera and remem
     await expect(beach).toHaveAttribute('aria-checked', 'true');
     // The effect's processed track replaces the raw camera in the preview.
     await expect.poll(previewTrackId).not.toBe(cameraTrackId);
+    // Chrome pauses muted videos scrolled out of view, as clicking a lower background can do.
+    await page.locator('#settings-video').scrollIntoViewIfNeeded();
     await expect.poll(() => isPlaying(page.locator('#settings-video'))).toBe(true);
 
     await page.reload();

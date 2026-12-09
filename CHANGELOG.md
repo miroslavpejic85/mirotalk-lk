@@ -14,6 +14,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - The home page's Join button stays greyed out until a meeting name or link is typed, rather than showing an error for an empty field.
 - Settings are grouped under Video, Audio and General headings, in the lobby and in the meeting.
 - Bigger virtual background thumbnails, 3 per row in the lobby and the meeting's settings (4 before), so the images are easier to tell apart.
+- On desktop, the lobby's Settings open as a panel on the right, like in the meeting, so the camera preview stays in view; small screens keep the centered dialog.
 - The "How was your meeting?" dialog dims and blurs the page behind it, so the rating stands out after leaving.
 
 ## [1.3.0] - 2026-12-08

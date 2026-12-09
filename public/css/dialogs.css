@@ -95,10 +95,11 @@
     color: var(--muted);
 }
 
+/* Thumbnails big enough to tell apart: 3 per row in the lobby dialog and the side panel, more when it's wider. */
 .background-options {
     display: grid;
-    grid-template-columns: repeat(4, minmax(0, 1fr));
-    gap: 8px;
+    grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+    gap: 10px;
 }
 
 .bg-option {
@@ -112,10 +113,10 @@
     padding: 0;
     overflow: hidden;
     border: 2px solid var(--border);
-    border-radius: 10px;
+    border-radius: 12px;
     background: var(--surface-2);
     color: var(--muted);
-    font-size: 11px;
+    font-size: 12px;
     transition:
         border-color 0.15s,
         color 0.15s,
@@ -123,8 +124,8 @@
 }
 
 .bg-option svg {
-    width: 18px;
-    height: 18px;
+    width: 22px;
+    height: 22px;
 }
 
 .bg-option img {
@@ -170,8 +171,8 @@
     inset-inline-end: 4px;
     display: grid;
     place-items: center;
-    width: 20px;
-    height: 20px;
+    width: 24px;
+    height: 24px;
     padding: 0;
     border: 0;
     border-radius: 50%;
@@ -811,6 +812,21 @@
 
 /* ---------- Meeting feedback (after leaving) ---------- */
 
+/* The lobby behind (camera preview, Join button) is hidden, so the rating is all there is to look at. */
+#feedback-dialog[open] {
+    animation: confirm-in 0.18s ease-out;
+}
+
+#feedback-dialog::backdrop {
+    background: rgba(5, 6, 10, 0.75);
+    backdrop-filter: blur(10px);
+    -webkit-backdrop-filter: blur(10px);
+}
+
+#feedback-dialog[open]::backdrop {
+    animation: backdrop-in 0.18s ease-out;
+}
+
 .feedback-stars {
     display: flex;
     align-items: center;
@@ -899,5 +915,10 @@
 @media (prefers-reduced-motion: reduce) {
     .feedback-star {
         transition: none;
+    }
+
+    #feedback-dialog[open],
+    #feedback-dialog[open]::backdrop {
+        animation: none;
     }
 }

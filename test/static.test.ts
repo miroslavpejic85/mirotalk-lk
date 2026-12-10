@@ -382,3 +382,79 @@ test('adds Open Graph tags with absolute URLs, from OG_URL or the request, and s
     }
     assert.ok(!(await (await fetch(`${base}/`)).text()).includes('og:title'));
 });
+
+test('BRAND_* puts your name, tagline and logo in the pages and the installable app, and nothing else changes', async () => {
+    const branding = { name: 'Acme <Meet> $1', tagline: 'Team calls', logo: '/images/brand/icon-512.png' };
+    const brandedServer = await startServer({ ...config, branding }, { roomService: fakeRoomService() });
+    const untagged = await startServer(
+        { ...config, branding: { name: '', tagline: '', logo: '' } },
+        { roomService: fakeRoomService() },
+    );
+    try {
+        const html = await (await fetch(`${brandedServer.base}/?room=team`)).text();
+        assert.ok(html.includes('<title data-brand="name">Acme &lt;Meet&gt; $1</title>'));
+        assert.ok(html.includes('<meta name="application-name" content="Acme &lt;Meet&gt; $1" />'));
+        assert.ok(html.includes('<meta name="apple-mobile-web-app-title" content="Acme &lt;Meet&gt; $1" />'));
+        assert.ok(html.includes('<meta name="description" content="Acme &lt;Meet&gt; $1 - Team calls" />'));
+        assert.ok(html.includes('<h1 data-brand="name">Acme &lt;Meet&gt; $1</h1>'));
+        // Not translated, so i18n doesn't put the default tagline back.
+        assert.ok(html.includes('<p class="muted" data-brand="tagline">Team calls</p>'));
+        assert.ok(html.includes('<link rel="icon" href="/images/brand/icon-512.png" />'));
+        assert.ok(html.includes('<link rel="apple-touch-icon" href="/images/brand/icon-512.png" />'));
+        assert.ok(html.includes('<img src="/images/brand/icon-512.png" alt=""'));
+        assert.ok(!/MiroTalk|favicon\.svg|lobby:tagline|common:description/.test(html));
+
+        const offline = await fetch(`${brandedServer.base}/offline.html`);
+        assert.equal(offline.headers.get('content-type'), 'text/html; charset=utf-8');
+        const offlineHtml = await offline.text();
+        assert.ok(offlineHtml.includes('<title data-brand="name">Acme &lt;Meet&gt; $1</title>'));
+        assert.ok(offlineHtml.includes('<img src="/images/brand/icon-512.png" alt=""'));
+        assert.ok(offlineHtml.includes('data-i18n="common:offline.title"'));
+
+        const manifest = await fetch(`${brandedServer.base}/manifest.webmanifest`);
+        assert.equal(manifest.headers.get('content-type'), 'application/manifest+json; charset=utf-8');
+        const app = await manifest.json();
+        assert.equal(app.name, 'Acme <Meet> $1');
+        assert.equal(app.short_name, 'Acme <Meet> $1');
+        assert.deepEqual(app.icons, [{ src: '/images/brand/icon-512.png', sizes: 'any', purpose: 'any' }]);
+        assert.equal(app.start_url, '/?room=');
+
+        // An empty tagline is left out; the rest stays MiroTalk LK's.
+        const plain = await (await fetch(`${untagged.base}/`)).text();
+        assert.ok(!plain.includes('data-brand="tagline"'));
+        assert.ok(plain.includes('<title data-brand="name">MiroTalk LK</title>'));
+        assert.ok(plain.includes('src="/favicon.svg"'));
+    } finally {
+        await brandedServer.close();
+        await untagged.close();
+    }
+    const upstream = await (await fetch(`${base}/`)).text();
+    assert.ok(upstream.includes('<h1 data-brand="name">MiroTalk <span class="brand-accent">LK</span></h1>'));
+    assert.ok(upstream.includes('data-i18n="lobby:tagline"'));
+    assert.equal((await (await fetch(`${base}/manifest.webmanifest`)).json()).name, 'MiroTalk LK');
+});
+
+test('BRAND_* on the home page names the site; its texts about MiroTalk LK and the attribution stay', async () => {
+    const branding = { name: 'Acme Meet', tagline: 'Team calls', logo: '/brand/logo.svg' };
+    const landing = { enabled: true, snow: false };
+    const homeServer = await startServer({ ...config, landing, branding }, { roomService: fakeRoomService() });
+    try {
+        const home = await (await fetch(`${homeServer.base}/`)).text();
+        assert.ok(home.includes('/js/landing.ts'));
+        assert.ok(home.includes('<title data-brand="title">Acme Meet - Team calls</title>'));
+        assert.ok(home.includes('<meta name="apple-mobile-web-app-title" content="Acme Meet" />'));
+        assert.equal(home.match(/<span data-brand="name">Acme Meet<\/span>/g)?.length, 2);
+        assert.equal(home.match(/<img src="\/brand\/logo\.svg"/g)?.length, 2);
+        assert.ok(home.includes('<link rel="icon" href="/brand/logo.svg" />'));
+        assert.ok(!/brand-accent|favicon\.svg|landing:title/.test(home));
+        // Still valid markup around the names, and LANDING_SNOW still applies.
+        assert.ok(home.includes('<span data-brand="name">Acme Meet</span>\n                </a>'));
+        assert.ok(home.includes('data-snow="off"'));
+        assert.ok(home.includes('data-i18n="[content]landing:description"'));
+        assert.ok(home.includes('Run MiroTalk LK on your own servers'));
+        assert.ok(home.includes('href="https://github.com/miroslavpejic85/mirotalk-lk"'));
+        assert.ok(home.includes('(AGPL-3.0)'));
+    } finally {
+        await homeServer.close();
+    }
+});

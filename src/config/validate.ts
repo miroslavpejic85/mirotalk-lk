@@ -239,6 +239,13 @@ function openGraphErrors(cfg: Config): string[] {
     return errors;
 }
 
+// The pages' Content-Security-Policy only allows this server's images, so BRAND_LOGO is a path on it.
+function brandingErrors(cfg: Config): string[] {
+    const logo = cfg.branding?.logo;
+    if (!logo || /^\/(?!\/)/.test(logo)) return [];
+    return ['BRAND_LOGO must be a path on this server starting with "/", e.g. /brand/logo.svg'];
+}
+
 function errorReportingErrors(cfg: Config): string[] {
     const reporting = cfg.errorReporting;
     if (!reporting?.dsn) return [];
@@ -286,6 +293,7 @@ const VALIDATORS: ((cfg: Config) => string[])[] = [
     statsErrors,
     feedbackErrors,
     openGraphErrors,
+    brandingErrors,
     errorReportingErrors,
     webhookErrors,
 ];

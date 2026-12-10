@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { configWarnings, parseHostUsers, parseTrustProxy, validateConfig } from '../src/config.ts';
 import { isValidRoom, sanitizeName } from '../src/validation.ts';
 import { authConfig, config } from './helpers.ts';
+import { loadConfig } from '../src/config/load.ts';
 import type { Config } from '../src/config/load.ts';
 
 test('sanitizeName strips control chars and trims', () => {
@@ -210,6 +211,22 @@ test('validateConfig checks the Open Graph URL and image', () => {
     assert.equal(validateConfig({ ...config, openGraph: { ...openGraph, image: '//evil.com/a.png' } }).length, 1);
     assert.equal(validateConfig({ ...config, openGraph: { ...openGraph, image: 'javascript:alert(1)' } }).length, 1);
     assert.deepEqual(validateConfig({ ...config, openGraph: { ...openGraph, enabled: false, url: 'x' } }), []);
+});
+
+test('BRAND_* settings: an empty tagline hides it, the name names the link previews, the logo is a local path', () => {
+    const load = (env: Record<string, string>) => loadConfig(env, { rootDir: config.rootDir, version: 'test' });
+    assert.deepEqual(load({}).branding, { name: '', tagline: null, logo: '' });
+    assert.equal(load({ BRAND_TAGLINE: '' }).branding.tagline, '');
+    const acme = load({ BRAND_NAME: ' Acme Meet ', BRAND_TAGLINE: 'Team calls', BRAND_LOGO: '/brand/logo.svg' });
+    assert.deepEqual(acme.branding, { name: 'Acme Meet', tagline: 'Team calls', logo: '/brand/logo.svg' });
+    assert.equal(acme.openGraph.title, 'Acme Meet');
+    assert.equal(load({ BRAND_NAME: 'Acme', OG_SITE_NAME: 'Acme Inc' }).openGraph.siteName, 'Acme Inc');
+
+    const branding = (logo: string) => validateConfig({ ...config, branding: { ...config.branding, logo } });
+    assert.deepEqual(branding('/brand/logo.svg'), []);
+    for (const logo of ['https://cdn.example.com/logo.svg', '//evil.com/logo.svg', 'logo.svg']) {
+        assert.equal(branding(logo).length, 1, logo);
+    }
 });
 
 test('validateConfig checks the analytics script URL and website ID when stats are enabled', () => {

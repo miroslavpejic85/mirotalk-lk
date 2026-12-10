@@ -10,7 +10,9 @@
             data-i18n="[content]common:description"
         />
         <meta name="theme-color" content="#0f1115" />
-        <title>MiroTalk LK</title>
+        <title data-brand="name">MiroTalk LK</title>
+        <!-- The app's name (BRAND_NAME), also in the meeting's tab title (js/features/meeting/room-view.ts). -->
+        <meta name="application-name" content="MiroTalk LK" />
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <!-- Installable app (see js/features/pwa/); iOS takes the home screen icon and name from these. -->
         <link rel="manifest" href="/manifest.webmanifest" />
@@ -76,12 +78,15 @@
             </header>
             <section class="lobby-card">
                 <header class="brand">
-                    <!-- A link to the home page only with LANDING_ENABLED: the lobby gives it its href then. -->
+                    <!-- A link to the home page only with LANDING_ENABLED: the lobby gives it its href then.
+                         The server fills in the data-brand elements and the logo with the BRAND_* settings. -->
                     <a id="lobby-home" class="brand-home">
                         <img src="/favicon.svg" alt="" width="40" height="40" />
                         <div>
-                            <h1>MiroTalk <span class="brand-accent">LK</span></h1>
-                            <p class="muted" data-i18n="lobby:tagline">Simple, secure video meetings</p>
+                            <h1 data-brand="name">MiroTalk <span class="brand-accent">LK</span></h1>
+                            <p class="muted" data-brand="tagline" data-i18n="lobby:tagline">
+                                Simple, secure video meetings
+                            </p>
                         </div>
                     </a>
                 </header>

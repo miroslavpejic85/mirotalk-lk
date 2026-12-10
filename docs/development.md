@@ -254,6 +254,7 @@ src/                    Node/Express server
     metrics.ts          cached LiveKit reachability probe & Prometheus metrics (prom-client)
     feedback.ts         meeting ratings: once per token, counted in /metrics, sent as the meeting.feedback webhook
     open-graph.ts       link preview tags (Open Graph / Twitter Card, OG_*) injected into the pages
+    branding.ts         custom name, tagline and logo (BRAND_*) filled into the pages' data-brand elements and the manifest
     stats.ts            optional analytics (Umami or compatible) injected into the pages
     error-reporting.ts  optional error tracking with the Sentry SDK (any Sentry-compatible backend)
 public/                 browser client (TypeScript ES modules, served type-stripped; no build step)

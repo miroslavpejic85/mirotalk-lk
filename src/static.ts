@@ -7,6 +7,7 @@ import path from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
 import express from 'express';
+import { brandManifest, brandPage, isBranded } from './services/branding.ts';
 import { injectOpenGraph, requestOrigin } from './services/open-graph.ts';
 import { injectStats, statsOrigin } from './services/stats.ts';
 import { createTypeScriptModules } from './ts-modules.ts';
@@ -86,6 +87,25 @@ const withHome = (html: string): string => html.replace('<body>', '<body data-ho
 const withoutSnow = (html: string): string =>
     html.replace('<body class="landing"', '<body class="landing" data-snow="off"');
 
+type Edit = (text: string) => string;
+
+// The edits that apply, one after the other, or undefined for none.
+function edits(...list: (Edit | null)[]): Edit | undefined {
+    const apply = list.filter((edit) => edit !== null);
+    return apply.length ? (text) => apply.reduce((result, edit) => edit(result), text) : undefined;
+}
+
+// A file of public/ sent with `edit` applied (read once in production), cached like the other files of public/.
+function createEditedFile(config: Config, file: string, type: string, edit: Edit) {
+    let cached: string | null = null;
+    return (req: Request, res: Response): void => {
+        const text = cached ?? edit(fs.readFileSync(file, 'utf8'));
+        if (config.isProd) cached = text;
+        res.set('Cache-Control', `public, max-age=${config.isProd ? 3600 : 0}`);
+        res.type(type).send(text);
+    };
+}
+
 // The browser builds of npm packages, cached for a week in production (an hour for files without a version or
 // content hash in their URL).
 function mountVendor(
@@ -163,14 +183,16 @@ export function mountStatic(
 ): void {
     const publicDir = path.join(config.rootDir, 'public');
     const maxAge = (prod: string) => (config.isProd ? prod : 0);
+    const branding = isBranded(config.branding) ? config.branding : null;
+    const brand = branding && ((html: string) => brandPage(html, branding));
     const sendIndex = createPage(
         config,
         path.join(publicDir, 'index.html'),
-        config.landing.enabled ? withHome : undefined,
+        edits(config.landing.enabled ? withHome : null, brand),
     );
     const landingFile = path.join(publicDir, 'landing.html');
     const sendLanding = config.landing.enabled
-        ? createPage(config, landingFile, config.landing.snow ? undefined : withoutSnow)
+        ? createPage(config, landingFile, edits(config.landing.snow ? null : withoutSnow, brand))
         : null;
     // The app's modules (public/js and shared/) import each other by path, with no content hash in their URLs. Kept
     // in the browser's cache, a page could mix files from two releases: after an update, an old cached module may
@@ -206,6 +228,19 @@ export function mountStatic(
         res.set('Cross-Origin-Resource-Policy', 'cross-origin');
         typescript.send(res, path.join(publicDir, 'js', 'widget.ts'), { script: true }).catch(next);
     });
+    // BRAND_*: the offline page and the installable app's name and icon, like the meeting page.
+    if (branding && brand) {
+        app.get('/offline.html', createEditedFile(config, path.join(publicDir, 'offline.html'), 'html', brand));
+        app.get(
+            '/manifest.webmanifest',
+            createEditedFile(
+                config,
+                path.join(publicDir, 'manifest.webmanifest'),
+                'application/manifest+json',
+                (json) => brandManifest(json, branding),
+            ),
+        );
+    }
     app.use(express.static(publicDir, { maxAge: maxAge('1h'), index: false }));
     app.use((req, res) => sendIndex(req, res.status(404)));
 }

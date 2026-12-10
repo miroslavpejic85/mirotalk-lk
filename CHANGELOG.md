@@ -8,6 +8,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 - With the home page on (`LANDING_ENABLED=true`), the lobby's MiroTalk LK logo links back to it, also for people who arrived by an invite link.
 - Six more virtual backgrounds, named in all 19 languages: Living room, Café, Minimal wall, City skyline, Soft gradient and Dark studio (12 built-in images in all).
+- Your own branding for self-hosted instances, from `.env` instead of patching the source: `BRAND_NAME`, `BRAND_TAGLINE` and `BRAND_LOGO` replace MiroTalk LK's name, the lobby's tagline (in every language; empty hides it) and the logo in the lobby, the browser tab, the favicon, the offline page, the installed app's name and icon, and the home page's header and footer (its texts about MiroTalk LK and the attribution stay). `BRAND_NAME` is also the default link preview title. The logo is a path on the server, e.g. a `./brand` folder mounted at `/app/public/brand` ([#6](https://github.com/miroslavpejic85/mirotalk-lk/issues/6)).
 
 ### Changed
 

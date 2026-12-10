@@ -1,6 +1,7 @@
 <!doctype html>
 <!-- SPDX-License-Identifier: AGPL-3.0-only -->
-<!-- The home page at / when LANDING_ENABLED is on (see src/static.ts); its buttons open the lobby (index.html). -->
+<!-- The home page at / when LANDING_ENABLED is on (see src/static.ts); its buttons open the lobby (index.html).
+     The server fills in the data-brand elements and the logo with the BRAND_* settings. -->
 <html lang="en" class="i18n-loading">
     <head>
         <meta charset="utf-8" />
@@ -11,7 +12,7 @@
             data-i18n="[content]landing:description"
         />
         <meta name="theme-color" content="#0f1115" />
-        <title data-i18n="landing:title">MiroTalk LK - Simple, secure video meetings</title>
+        <title data-brand="title" data-i18n="landing:title">MiroTalk LK - Simple, secure video meetings</title>
         <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
         <link rel="manifest" href="/manifest.webmanifest" />
         <link rel="apple-touch-icon" href="/images/brand/apple-touch-icon.png" />
@@ -36,7 +37,7 @@
                         <rect x="3" y="21" width="32" height="7" rx="3.5" fill="#f8f9fa" stroke="#0002" />
                         <circle cx="36" cy="12" r="3.8" fill="#f8f9fa" stroke="#0002" />
                     </svg>
-                    <span>MiroTalk <span class="brand-accent">LK</span></span>
+                    <span data-brand="name">MiroTalk <span class="brand-accent">LK</span></span>
                 </a>
                 <nav class="landing-links" aria-label="Sections" data-i18n="[aria-label]landing:nav.label">
                     <a href="#features" data-i18n="landing:nav.features">Features</a>
@@ -440,7 +441,7 @@
             <div class="landing-container landing-footer-inner">
                 <a class="landing-logo" href="/">
                     <img src="/favicon.svg" alt="" width="24" height="24" />
-                    <span>MiroTalk <span class="brand-accent">LK</span></span>
+                    <span data-brand="name">MiroTalk <span class="brand-accent">LK</span></span>
                 </a>
                 <span>
                     <span data-i18n="landing:footer.poweredBy">Powered by</span>

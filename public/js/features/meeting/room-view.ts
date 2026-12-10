@@ -9,7 +9,8 @@ import { state } from '../../core/state.ts';
 import { toast } from '../../common/ui/toast.ts';
 import { formatNumber, remotePeople } from '../../common/utils.ts';
 
-export const APP_TITLE = 'MiroTalk LK';
+// The app's name, as the server wrote it into the page (BRAND_NAME).
+const appName = (): string => document.querySelector<HTMLMetaElement>('meta[name="application-name"]')?.content ?? '';
 
 export function setStatus(key: string): void {
     if (key) setI18n(els.connectionStatus, key);
@@ -24,7 +25,7 @@ export function updateCount(): void {
 // The address bar shows the room's link; its fragment (an end-to-end encrypted meeting's key) stays.
 export function showRoom(roomName: string): void {
     history.replaceState(null, '', `${location.pathname}?room=${encodeURIComponent(roomName)}${location.hash}`);
-    document.title = `${roomName} · ${APP_TITLE}`;
+    document.title = `${roomName} · ${appName()}`;
     els.roomName.textContent = roomName;
     els.barRoom.textContent = roomName;
     els.lobby.hidden = true;
@@ -36,7 +37,7 @@ export function hideRoom(): void {
     els.startAudio.hidden = true;
     els.room.hidden = true;
     els.lobby.hidden = false;
-    document.title = APP_TITLE;
+    document.title = appName();
 }
 
 export const showReconnecting = (): void => setStatus('room:connection.reconnecting');

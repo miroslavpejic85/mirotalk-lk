@@ -299,7 +299,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         // Whether a meeting is end-to-end encrypted, for the host routes that need to see or hear it.
         isE2ee: roomSettings.isE2ee,
         webhookReceiver: livekit.webhookReceiver,
-        issueCheckToken: createCheckTokenIssuer({ livekitUrl, apiKey, apiSecret }),
+        issueCheckToken: createCheckTokenIssuer({ gateway, livekitUrl, apiKey, apiSecret }),
     };
 }
 

@@ -32,6 +32,7 @@ import { parseHostUsers } from '../src/config.ts';
 import { loadConfig } from '../src/config/load.ts';
 import type { Config } from '../src/config/load.ts';
 import type { ServiceOverrides } from '../src/container.ts';
+import type { RoomTimeouts } from '../src/services/livekit/gateway.ts';
 import { configureLogger } from '../src/logger.ts';
 
 configureLogger({ level: 'silent' });
@@ -183,6 +184,7 @@ export interface FakeParticipant {
 export interface FakeRoom {
     metadata?: string;
     maxParticipants?: number;
+    timeouts?: RoomTimeouts;
     participants: Map<string, FakeParticipant>;
 }
 
@@ -271,8 +273,8 @@ export function fakeRoomService() {
                     });
                 });
         },
-        async createRoom({ name, metadata }: CreateOptions): Promise<Room> {
-            rooms.set(name, { metadata, participants: new Map() });
+        async createRoom({ name, metadata, emptyTimeout, departureTimeout }: CreateOptions): Promise<Room> {
+            rooms.set(name, { metadata, timeouts: { emptyTimeout, departureTimeout }, participants: new Map() });
             return new Room({ name, metadata });
         },
         async updateRoomMetadata(name: string, metadata: string): Promise<Room> {

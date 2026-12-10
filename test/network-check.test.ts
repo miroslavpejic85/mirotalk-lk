@@ -13,7 +13,7 @@ import type { CheckResult, CheckStats, StatsEntry } from '../public/js/features/
 import { isValidRoomName } from '../shared/constants.ts';
 import { createLivekitProbe } from '../src/services/metrics.ts';
 import { toAppEvent } from '../src/services/webhooks.ts';
-import { config, fakeRoomService, withApp } from './helpers.ts';
+import { config, fakeRoomService, roomOf, withApp } from './helpers.ts';
 
 // An RTCStatsReport-like Map from stats objects.
 const report = (...stats: StatsEntry[]) => new Map(stats.map((s) => [s.id, s]));
@@ -42,7 +42,8 @@ const chromeStats = (
     );
 
 test('POST /api/connection-check issues a publish-only token for a throwaway room', async () => {
-    await withApp(config, { roomService: fakeRoomService() }, async (post) => {
+    const roomService = fakeRoomService();
+    await withApp(config, { roomService }, async (post) => {
         const res = await post('/api/connection-check');
         assert.equal(res.status, 200);
         assert.equal(res.headers.get('cache-control'), 'no-store');
@@ -50,9 +51,12 @@ test('POST /api/connection-check issues a publish-only token for a throwaway roo
         assert.equal(url, config.livekit.url);
 
         const claims = await new TokenVerifier(config.livekit.apiKey, config.livekit.apiSecret).verify(token);
-        assert.match(claims.video?.room ?? '', /^netcheck\.[0-9a-f]{16}$/);
+        const room = claims.video?.room ?? '';
+        assert.match(room, /^netcheck\.[0-9a-f]{16}$/);
         // Never a meeting's name, so a check can't end up in a meeting.
-        assert.equal(isValidRoomName(claims.video?.room ?? ''), false);
+        assert.equal(isValidRoomName(room), false);
+        // The room exists before the check joins (LiveKit may not create rooms on join), and closes soon after.
+        assert.deepEqual(roomOf(roomService, room).timeouts, { emptyTimeout: 30, departureTimeout: 5 });
         assert.equal(claims.video?.canSubscribe, false);
         assert.equal(claims.video?.canPublishData, false);
         assert.deepEqual(claims.video?.canPublishSources, ['camera']);
@@ -63,6 +67,17 @@ test('POST /api/connection-check issues a publish-only token for a throwaway roo
             other.token,
         );
         assert.notEqual(otherClaims.video?.room, claims.video?.room);
+    });
+});
+
+test('POST /api/connection-check gives no token when LiveKit cannot create the room', async () => {
+    const roomService = Object.assign(fakeRoomService(), {
+        createRoom: () => Promise.reject(new Error('connect ECONNREFUSED')),
+    });
+    await withApp(config, { roomService }, async (post) => {
+        const res = await post('/api/connection-check');
+        assert.equal(res.status, 503);
+        assert.equal((await res.json()).token, undefined);
     });
 });
 

@@ -18,6 +18,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - On desktop, the lobby's Settings open as a panel on the right, like in the meeting, so the camera preview stays in view; small screens keep the centered dialog.
 - The "How was your meeting?" dialog dims and blurs the page behind it, so the rating stands out after leaving.
 
+### Fixed
+
+- The lobby's network check works with a LiveKit server that doesn't create rooms on join (`room.auto_create: false`, common when the server is shared with other apps): the check's room is now created up front, like a meeting's ([#5](https://github.com/miroslavpejic85/mirotalk-lk/issues/5)).
+
 ## [1.3.0] - 2026-12-08
 
 ### Added

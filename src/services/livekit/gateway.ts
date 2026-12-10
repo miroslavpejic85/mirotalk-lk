@@ -30,6 +30,9 @@ export interface RoomService {
     sendData(room: string, data: Uint8Array, kind: DataKind, options: SendDataOptions): Promise<void>;
 }
 
+// How long (seconds) a room stays open with nobody in it, and after the last person left.
+export type RoomTimeouts = Pick<CreateOptions, 'emptyTimeout' | 'departureTimeout'>;
+
 // Error message keys (src/locales/<lng>/errors.json).
 const MEETING_NOT_FOUND = 'meetingNotFound';
 const PARTICIPANT_NOT_FOUND = 'participantNotFound';
@@ -118,8 +121,9 @@ export function createRoomGateway(
             return call(() => roomService.listRooms());
         },
 
-        createRoom(name: string, metadata: string) {
-            return call(() => roomService.createRoom({ name, metadata }));
+        // Without `timeouts`, the room gets the LiveKit server's own (livekit.yaml).
+        createRoom(name: string, metadata: string, timeouts: RoomTimeouts = {}) {
+            return call(() => roomService.createRoom({ name, metadata, ...timeouts }));
         },
 
         updateRoomMetadata(name: string, metadata: string) {

@@ -574,6 +574,11 @@
     flex-wrap: wrap;
 }
 
+/* Keep Done on the right, also when it wraps onto its own line on narrow screens. */
+#netcheck-dialog .dialog-actions .primary-btn {
+    margin-left: auto;
+}
+
 /* Keep the empty live region available to assistive technology without taking up space. */
 #netcheck-copy-feedback:empty {
     position: absolute;

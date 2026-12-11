@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Mounts the health checks and every /api route on `app`, with the services from container.ts.
-import rateLimit from 'express-rate-limit';
+import { rateLimit } from 'express-rate-limit';
 import { ROLES } from '../../shared/constants.ts';
 import { notFoundApi } from '../errors.ts';
 import { translateFor } from '../i18n.ts';

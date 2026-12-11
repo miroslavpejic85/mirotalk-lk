@@ -21,6 +21,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Fixed
 
 - The lobby's network check works with a LiveKit server that doesn't create rooms on join (`room.auto_create: false`, common when the server is shared with other apps): the check's room is now created up front, like a meeting's ([#5](https://github.com/miroslavpejic85/mirotalk-lk/issues/5)).
+- No more `express-rate-limit` deprecation warning (`WRN_ERL_DEPRECATED_DEFAULT_EXPORT`) on server start.
 
 ## [1.3.0] - 2026-12-08
 

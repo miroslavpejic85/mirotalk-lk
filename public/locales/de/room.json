@@ -31,7 +31,8 @@
     "codec": "Codec",
     "loss": "Paketverlust",
     "dimensions": "Bildgröße",
-    "unavailable": "Nicht verfügbar"
+    "unavailable": "Nicht verfügbar",
+    "paused": "Wird nicht gesendet: niemand schaut zu"
   },
   "controls": {
     "label": "Besprechungssteuerung",

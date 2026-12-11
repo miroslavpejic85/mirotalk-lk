@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { trackMetrics } from '../public/js/infrastructure/livekit/rtp-stats.ts';
+import { sendingPaused, trackMetrics } from '../public/js/infrastructure/livekit/rtp-stats.ts';
 import type { RtpStat } from '../public/js/infrastructure/livekit/rtp-stats.ts';
 
 const video = {
@@ -98,4 +98,12 @@ test('a stopped encoding and a separate retransmission stream do not supply the 
     assert.equal(metrics.dimensions, '640 × 360');
     assert.equal(metrics.kbps, 100);
     assert.equal(metrics.codec, 'video/VP8');
+});
+
+test('sending counts as paused only when every outgoing layer is switched off', () => {
+    const layer = { id: 'low', type: 'outbound-rtp', timestamp: 1000, active: false };
+    assert.equal(sendingPaused(report(layer, { ...layer, id: 'high' })), true);
+    assert.equal(sendingPaused(report(layer, { ...layer, id: 'high', active: true })), false);
+    assert.equal(sendingPaused(report({ ...layer, active: undefined })), false);
+    assert.equal(sendingPaused(report(video)), false);
 });

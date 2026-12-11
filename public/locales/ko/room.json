@@ -30,7 +30,8 @@
     "codec": "코덱",
     "loss": "패킷 손실률",
     "dimensions": "프레임 크기",
-    "unavailable": "사용할 수 없음"
+    "unavailable": "사용할 수 없음",
+    "paused": "전송 안 함: 보는 사람이 없음"
   },
   "controls": {
     "label": "회의 컨트롤",

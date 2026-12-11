@@ -32,7 +32,8 @@
     "codec": "Codec",
     "loss": "Perte de paquets",
     "dimensions": "Dimensions de l’image",
-    "unavailable": "Indisponible"
+    "unavailable": "Indisponible",
+    "paused": "Non envoyé : personne ne regarde"
   },
   "controls": {
     "label": "Commandes de la réunion",

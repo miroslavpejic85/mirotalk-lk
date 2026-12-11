@@ -2,10 +2,10 @@
 import { cameraOf, microphoneOf } from './tracks.ts';
 import { Track } from './sdk.ts';
 import type { Participant, TrackPublication } from './sdk.ts';
-import { trackMetrics } from './rtp-stats.ts';
+import { sendingPaused, trackMetrics } from './rtp-stats.ts';
 import type { TrackMetrics } from './rtp-stats.ts';
 
-export type TrackReading = 'off' | 'unavailable' | TrackMetrics;
+export type TrackReading = 'off' | 'paused' | 'unavailable' | TrackMetrics;
 
 // A fresh sampler per open panel/connection keeps interval counters out of later sessions.
 export function createTrackSampler() {
@@ -29,6 +29,11 @@ export function createTrackSampler() {
         }
         try {
             const report = await track.getRTCStatsReport();
+            if (report && pub.isLocal && sendingPaused(report)) {
+                // Rates across the pause would average in the idle time once sending resumes.
+                previous.delete(track);
+                return 'paused';
+            }
             if (report) {
                 const metrics = trackMetrics(report, previous.get(track), pub.isLocal);
                 previous.set(track, report);

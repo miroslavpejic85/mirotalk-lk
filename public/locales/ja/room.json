@@ -30,7 +30,8 @@
     "codec": "コーデック",
     "loss": "パケット損失率",
     "dimensions": "フレームサイズ",
-    "unavailable": "取得不可"
+    "unavailable": "取得不可",
+    "paused": "送信停止中：視聴者がいません"
   },
   "controls": {
     "label": "会議のコントロール",

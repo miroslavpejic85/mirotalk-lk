@@ -36,7 +36,8 @@ function trackView(person: HTMLElement, video: boolean) {
         list.hidden = typeof reading === 'string';
         status.hidden = !list.hidden;
         if (typeof reading === 'string') {
-            label(status, reading === 'off' ? t(video ? 'people:row.camOff' : 'people:row.micOff') : missing);
+            const off = t(video ? 'people:row.camOff' : 'people:row.micOff');
+            label(status, { off, paused: t('room:stats.paused'), unavailable: missing }[reading]);
             // Old measurements must also disappear from the DOM when the track goes away.
             fields.forEach(({ value }) => label(value, ''));
             return;

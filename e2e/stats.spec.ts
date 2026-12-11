@@ -118,3 +118,19 @@ test('a view-only attendee can reopen Stats during a reconnect without retaining
     await host.click('#confirm-alt');
     await expect(remote).toHaveCount(0);
 });
+
+test('a lone participant sees their camera is not being sent until someone else joins', async ({ browser }) => {
+    const room = uniqueRoom('stats-alone');
+    const host = await openLobby(browser, OPEN_URL, { room });
+    await joinRoom(host, { name: 'Host' });
+    await expect(host.locator('.tile.local')).toHaveClass(/has-video/);
+    await openStats(host);
+    const own = host.locator('#stats-panel section').filter({ has: host.getByRole('heading', { name: 'Host' }) });
+    const paused = own.getByText('Not being sent: nobody is watching');
+    await expect(paused).toBeVisible({ timeout: 20_000 });
+
+    const guest = await openLobby(browser, OPEN_URL, { room });
+    await joinRoom(guest, { name: 'Guest' });
+    await expect(paused).toBeHidden({ timeout: 20_000 });
+    await expect(own.locator('dl').last().locator('dd').last()).toHaveText(/\d+ × \d+/);
+});

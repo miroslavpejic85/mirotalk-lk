@@ -32,7 +32,8 @@
     "codec": "Codec",
     "loss": "Perda de pacotes",
     "dimensions": "Dimensões do quadro",
-    "unavailable": "Indisponível"
+    "unavailable": "Indisponível",
+    "paused": "Não está sendo enviado: ninguém está assistindo"
   },
   "controls": {
     "label": "Controles da reunião",

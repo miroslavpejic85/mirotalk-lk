@@ -32,7 +32,8 @@
     "codec": "Códec",
     "loss": "Pérdida de paquetes",
     "dimensions": "Dimensiones del vídeo",
-    "unavailable": "No disponible"
+    "unavailable": "No disponible",
+    "paused": "No se envía: nadie está mirando"
   },
   "controls": {
     "label": "Controles de la reunión",

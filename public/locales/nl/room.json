@@ -31,7 +31,8 @@
     "codec": "Codec",
     "loss": "Pakketverlies",
     "dimensions": "Beeldafmetingen",
-    "unavailable": "Niet beschikbaar"
+    "unavailable": "Niet beschikbaar",
+    "paused": "Wordt niet verzonden: niemand kijkt"
   },
   "controls": {
     "label": "Vergaderknoppen",

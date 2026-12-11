@@ -30,7 +30,8 @@
     "codec": "编解码器",
     "loss": "丢包率",
     "dimensions": "帧尺寸",
-    "unavailable": "不可用"
+    "unavailable": "不可用",
+    "paused": "未发送：没有人在观看"
   },
   "controls": {
     "label": "会议控制",

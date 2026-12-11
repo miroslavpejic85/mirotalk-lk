@@ -4,6 +4,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- Stats no longer lists every camera value as "Unavailable" when nobody else watches your camera: it now says the camera is not being sent, since LiveKit stops sending video nobody receives.
+
 ## [1.4.0] - 2026-12-11
 
 ### Added

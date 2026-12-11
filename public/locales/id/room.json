@@ -30,7 +30,8 @@
     "codec": "Kodek",
     "loss": "Paket hilang",
     "dimensions": "Dimensi bingkai",
-    "unavailable": "Tidak tersedia"
+    "unavailable": "Tidak tersedia",
+    "paused": "Tidak dikirim: tidak ada yang menonton"
   },
   "controls": {
     "label": "Kontrol rapat",

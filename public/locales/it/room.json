@@ -32,7 +32,8 @@
     "codec": "Codec",
     "loss": "Perdita di pacchetti",
     "dimensions": "Dimensioni del fotogramma",
-    "unavailable": "Non disponibile"
+    "unavailable": "Non disponibile",
+    "paused": "Non inviato: nessuno sta guardando"
   },
   "controls": {
     "label": "Controlli della riunione",

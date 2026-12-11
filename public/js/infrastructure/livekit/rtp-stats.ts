@@ -60,6 +60,12 @@ function packetLoss(
     return undefined;
 }
 
+// Dynacast switches every layer off while nobody is subscribed, so the browser sends nothing to measure.
+export function sendingPaused(report: Report) {
+    const streams = [...report.values()].filter((s) => s.type === 'outbound-rtp');
+    return streams.length > 0 && streams.every((s) => s.active === false);
+}
+
 export function trackMetrics(report: Report, previous: Report | undefined, sending: boolean): TrackMetrics {
     const streams = [...report.values()].filter((s) => {
         if (s.type !== (sending ? 'outbound-rtp' : 'inbound-rtp') || s.active === false) return false;

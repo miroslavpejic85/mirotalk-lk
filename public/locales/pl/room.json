@@ -33,7 +33,8 @@
     "codec": "Kodek",
     "loss": "Utrata pakietów",
     "dimensions": "Wymiary klatki",
-    "unavailable": "Niedostępne"
+    "unavailable": "Niedostępne",
+    "paused": "Nie jest wysyłane: nikt nie ogląda"
   },
   "controls": {
     "label": "Sterowanie spotkaniem",

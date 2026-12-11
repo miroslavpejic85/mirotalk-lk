@@ -31,7 +31,8 @@
     "codec": "Kodek",
     "loss": "Paket kaybı",
     "dimensions": "Kare boyutları",
-    "unavailable": "Kullanılamıyor"
+    "unavailable": "Kullanılamıyor",
+    "paused": "Gönderilmiyor: izleyen kimse yok"
   },
   "controls": {
     "label": "Toplantı kontrolleri",

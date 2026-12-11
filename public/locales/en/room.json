@@ -31,7 +31,8 @@
     "codec": "Codec",
     "loss": "Packet loss",
     "dimensions": "Frame dimensions",
-    "unavailable": "Unavailable"
+    "unavailable": "Unavailable",
+    "paused": "Not being sent: nobody is watching"
   },
   "controls": {
     "label": "Meeting controls",

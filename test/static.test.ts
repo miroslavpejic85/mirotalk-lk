@@ -1,12 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import http from 'node:http';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { config, fakeRoomService, sourcePath, startServer } from './helpers.ts';
+import { config, fakeRoomService, rootDir, sourcePath, startServer } from './helpers.ts';
 import type { FakeRoomService, TestServer } from './helpers.ts';
 
 // The URL a module of public/js/ or shared/ is served at (`public/js/main.js` -> /js/main.js, or /js/main.ts).
@@ -119,6 +120,33 @@ test('serves livekit-client bundle', async () => {
     const res = await fetch(`${base}/vendor/livekit-client.umd.js`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') ?? '', /javascript/);
+    assert.ok((await res.arrayBuffer()).byteLength > 0);
+});
+
+test('resolves the LiveKit vendor bundle through a hidden checkout path', async (t) => {
+    const parent = await mkdtemp(path.join(tmpdir(), '.mirotalk-vendor-'));
+    t.after(() => rm(parent, { recursive: true, force: true }));
+    const checkout = path.join(parent, 'project');
+    await symlink(rootDir, checkout, 'junction');
+
+    // Run the real endpoint assertion with the SDK resolved through the hidden path, without copying node_modules.
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(
+        process.execPath,
+        [
+            '--preserve-symlinks',
+            '--preserve-symlinks-main',
+            '--test',
+            '--test-reporter=tap',
+            '--test-name-pattern=^serves livekit-client bundle$',
+            path.join(checkout, 'test/static.test.ts'),
+        ],
+        { env, encoding: 'utf8' },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /^# pass 1$/m);
 });
 
 test('serves the QR encoder as a self-contained ES module', async () => {

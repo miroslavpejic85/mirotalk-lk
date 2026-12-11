@@ -312,6 +312,7 @@
     "stopConfirm": "Encerrar transmissão"
   },
   "captions": {
+    "downloadTranscript": "Baixar transcrição",
     "hide": "Ocultar legendas",
     "show": "Mostrar legendas",
     "turningOn": "Ativando legendas ao vivo…",

@@ -46,7 +46,8 @@ export function parseHostMessage(
 const fieldsOf = (value: unknown): Partial<Record<string, unknown>> =>
     typeof value === 'object' && value !== null ? value : {};
 
-export const CAPTION_MAX = 500;
+// Match TEXT_MAX in agent/main.py so downloads retain every character sent by the captioner.
+export const CAPTION_MAX = 1000;
 
 // A caption from the captions agent: { identity, id, text, final } (`id` names the utterance, whose text is
 // updated until `final`), or null when malformed. Overlong text keeps its end, the words just spoken.
@@ -57,10 +58,11 @@ export function parseCaption(raw: string): Caption | null {
         if (!identity || !id) return null;
         const clean = text.replace(/\s+/g, ' ').trim();
         if (!clean) return null;
+        const characters = Array.from(clean);
         return {
             identity,
             id,
-            text: clean.length > CAPTION_MAX ? `…${clean.slice(-CAPTION_MAX)}` : clean,
+            text: characters.length > CAPTION_MAX ? `…${characters.slice(-CAPTION_MAX).join('')}` : clean,
             final: final === true,
         };
     } catch {

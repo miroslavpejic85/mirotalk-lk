@@ -310,6 +310,7 @@
     "stopConfirm": "Livestream beenden"
   },
   "captions": {
+    "downloadTranscript": "Transkript herunterladen",
     "hide": "Untertitel ausblenden",
     "show": "Untertitel einblenden",
     "turningOn": "Live-Untertitel werden aktiviert…",

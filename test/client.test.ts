@@ -343,6 +343,8 @@ test('parseCaption accepts only well-formed captions and keeps the end of long o
     for (const bad of ['not json', 'null', msg({ text: '   ' }), msg({ text: 42 }), msg({ id: '', text: 'x' })]) {
         assert.equal(parseCaption(bad), null, bad);
     }
+    const workerLine = '🎙'.repeat(1000);
+    assert.equal(parseCaption(msg({ text: workerLine, final: true }))?.text, workerLine);
     const long = parseCaption(msg({ text: `${'a'.repeat(CAPTION_MAX)}END` }))?.text ?? '';
     assert.equal(long.length, CAPTION_MAX + 1);
     assert.ok(long.startsWith('…') && long.endsWith('END'));

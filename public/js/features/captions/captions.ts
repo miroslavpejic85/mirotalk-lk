@@ -15,6 +15,7 @@ import { displayName, errorMessage, fireAndForget, guarded, parseCaption } from 
 import type { Caption, ParticipantLike } from '../../common/utils.ts';
 import { onDataMessage } from '../../core/messages.ts';
 import type { DataMessageArgs } from '../../core/messages.ts';
+import { appendFinalCaption, downloadCaptionTranscript } from './transcript.ts';
 
 // A finished line stays this long; a line still being spoken goes away if nothing more arrives for INTERIM_MS.
 const SHOW_MS = 6000;
@@ -36,6 +37,7 @@ interface Line {
 
 // `${identity}:${id}`, oldest first.
 const lines = new Map<string, Line>();
+const transcript = new Map<string, string>();
 
 // Only an agent can carry this attribute: participants can't set their own attributes.
 const isCaptioner = (p: ParticipantLike | null | undefined): boolean =>
@@ -52,6 +54,7 @@ export function renderCaptions(): void {
     else if (state.isModerator) tooltip = 'live';
     setI18n(btn, `[data-tooltip]room:captions.${tooltip}`);
     els.captions.hidden = !(on && shown);
+    els.btnCaptionTranscript.hidden = !(state.capabilities.captions && transcript.size);
 }
 
 // Hosts and co-hosts get the captions controls.
@@ -68,15 +71,6 @@ function removeLine(key: string | undefined) {
 
 function clearLines() {
     [...lines.keys()].forEach(removeLine);
-}
-
-// "You" for your own words; null once the speaker has left.
-function speakerName(identity: string): string | null {
-    const room = state.room;
-    if (!room) return null;
-    if (identity === room.localParticipant.identity) return t('common:you');
-    const p = room.remoteParticipants.get(identity);
-    return p && !p.isAgent ? displayName(p) : null;
 }
 
 function announce(name: string, text: string) {
@@ -111,10 +105,17 @@ function showCaption({ identity, id, text, final }: Caption, name: string) {
 }
 
 function onCaptionMessage(...[payload, participant, _kind, topic]: DataMessageArgs) {
-    if (topic !== CAPTION_TOPIC || !isCaptioner(participant) || !shown) return;
+    const room = state.room;
+    if (!room || topic !== CAPTION_TOPIC || !participant || !isCaptioner(participant)) return;
     const caption = parseCaption(decoder.decode(payload));
-    const name = caption && speakerName(caption.identity);
-    if (name) showCaption(caption, name);
+    if (!caption) return;
+    const local = room.localParticipant;
+    const speaker = caption.identity === local.identity ? local : room.remoteParticipants.get(caption.identity);
+    if (!speaker || speaker.isAgent) return;
+    if (state.capabilities.captions && appendFinalCaption(transcript, participant.sid, caption, speaker)) {
+        els.btnCaptionTranscript.hidden = false;
+    }
+    if (shown) showCaption(caption, speaker === local ? t('common:you') : displayName(speaker));
 }
 
 // Call when an agent joins, leaves or changes its attributes. Everyone is told when captions turn on or
@@ -192,6 +193,7 @@ export function resetCaptions() {
     on = false;
     pending = false;
     clearLines();
+    transcript.clear();
     els.captionsLive.replaceChildren();
     renderCaptions();
 }
@@ -199,4 +201,7 @@ export function resetCaptions() {
 export function initCaptions() {
     onDataMessage(CAPTION_TOPIC, onCaptionMessage);
     els.btnCaptions.addEventListener('click', fireAndForget(onCaptionsClick));
+    els.btnCaptionTranscript.addEventListener('click', () => {
+        if (state.room && state.capabilities.captions) downloadCaptionTranscript(transcript, state.room.name);
+    });
 }

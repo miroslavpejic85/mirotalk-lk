@@ -312,6 +312,7 @@
     "stopConfirm": "Finalizar transmisión"
   },
   "captions": {
+    "downloadTranscript": "Descargar transcripción",
     "hide": "Ocultar subtítulos",
     "show": "Mostrar subtítulos",
     "turningOn": "Activando subtítulos en directo…",

@@ -23,6 +23,16 @@
     "warning_one": "The meeting ends in {{count, number}} minute",
     "warning_other": "The meeting ends in {{count, number}} minutes"
   },
+  "stats": {
+    "title": "Stats",
+    "sending": "Sending",
+    "receiving": "Receiving",
+    "bitrate": "Bitrate (kbps)",
+    "codec": "Codec",
+    "loss": "Packet loss",
+    "dimensions": "Frame dimensions",
+    "unavailable": "Unavailable"
+  },
   "controls": {
     "label": "Meeting controls",
     "invite": "Invite people",

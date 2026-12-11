@@ -23,6 +23,16 @@
     "warning_one": "Das Meeting endet in {{count, number}} Minute",
     "warning_other": "Das Meeting endet in {{count, number}} Minuten"
   },
+  "stats": {
+    "title": "Statistik",
+    "sending": "Senden",
+    "receiving": "Empfangen",
+    "bitrate": "Bitrate (kbit/s)",
+    "codec": "Codec",
+    "loss": "Paketverlust",
+    "dimensions": "Bildgröße",
+    "unavailable": "Nicht verfügbar"
+  },
   "controls": {
     "label": "Besprechungssteuerung",
     "invite": "Personen einladen",

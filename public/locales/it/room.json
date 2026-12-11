@@ -24,6 +24,16 @@
     "warning_many": "La riunione termina tra {{count, number}} di minuti",
     "warning_other": "La riunione termina tra {{count, number}} minuti"
   },
+  "stats": {
+    "title": "Statistiche",
+    "sending": "Invio",
+    "receiving": "Ricezione",
+    "bitrate": "Bitrate (kbps)",
+    "codec": "Codec",
+    "loss": "Perdita di pacchetti",
+    "dimensions": "Dimensioni del fotogramma",
+    "unavailable": "Non disponibile"
+  },
   "controls": {
     "label": "Controlli della riunione",
     "invite": "Invita persone",

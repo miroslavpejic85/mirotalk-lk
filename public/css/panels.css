@@ -1344,3 +1344,54 @@
 [dir='rtl'] .notes-toolbar .flip-rtl svg {
     transform: scaleX(-1);
 }
+
+#stats-title {
+    margin: 0;
+    font-size: 1rem;
+}
+
+#stats-content {
+    overflow-y: auto;
+    overflow-wrap: anywhere;
+    padding-inline: 14px;
+}
+
+#stats-reconnecting {
+    padding-inline: 14px;
+}
+
+#stats-content section {
+    padding-block: 14px;
+}
+
+#stats-content section + section {
+    border-top: 1px solid var(--border);
+}
+
+#stats-content h3,
+#stats-content h4,
+#stats-content p,
+#stats-content dl,
+#stats-content dd {
+    margin: 0;
+}
+
+#stats-content h4 {
+    margin-block: 12px 4px;
+}
+
+#stats-content dl {
+    display: grid;
+    grid-template-columns: 1fr auto;
+    gap: 2px 8px;
+}
+
+#stats-content p,
+#stats-content dt {
+    color: var(--muted);
+}
+
+#stats-content dd {
+    text-align: end;
+    font-variant-numeric: tabular-nums;
+}

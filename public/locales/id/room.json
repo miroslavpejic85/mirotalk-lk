@@ -22,6 +22,16 @@
     "limit": "Rapat ini memiliki batas waktu: berakhir pukul {{time}}",
     "warning_other": "Rapat berakhir dalam {{count, number}} menit"
   },
+  "stats": {
+    "title": "Statistik",
+    "sending": "Mengirim",
+    "receiving": "Menerima",
+    "bitrate": "Laju bit (kbps)",
+    "codec": "Kodek",
+    "loss": "Paket hilang",
+    "dimensions": "Dimensi bingkai",
+    "unavailable": "Tidak tersedia"
+  },
   "controls": {
     "label": "Kontrol rapat",
     "invite": "Undang orang",

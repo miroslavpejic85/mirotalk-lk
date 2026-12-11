@@ -27,6 +27,16 @@
     "warning_many": "ينتهي الاجتماع خلال {{count, number}} دقيقة",
     "warning_other": "ينتهي الاجتماع خلال {{count, number}} دقيقة"
   },
+  "stats": {
+    "title": "الإحصاءات",
+    "sending": "إرسال",
+    "receiving": "استقبال",
+    "bitrate": "معدل البت (كيلوبت/ث)",
+    "codec": "الترميز",
+    "loss": "فقدان الحزم",
+    "dimensions": "أبعاد الإطار",
+    "unavailable": "غير متاح"
+  },
   "controls": {
     "label": "عناصر التحكم في الاجتماع",
     "invite": "دعوة أشخاص",

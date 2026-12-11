@@ -1811,14 +1811,25 @@
                 <div class="dialog-actions">
                     <button
                         id="netcheck-again"
+                        disabled
                         class="ghost-btn text-btn"
                         type="button"
                         data-i18n="lobby:netcheck.again"
                     >
                         Test again
                     </button>
+                    <button
+                        id="netcheck-copy"
+                        class="ghost-btn text-btn"
+                        type="button"
+                        data-i18n="lobby:netcheck.report.copy"
+                        disabled
+                    >
+                        Copy diagnostic report
+                    </button>
                     <button class="primary-btn" value="close" data-i18n="settings:done">Done</button>
                 </div>
+                <small id="netcheck-copy-feedback" class="muted" role="status"></small>
             </form>
         </dialog>
 

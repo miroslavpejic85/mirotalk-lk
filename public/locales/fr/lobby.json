@@ -68,6 +68,13 @@
     "checking": "Vérification…",
     "measuring": "Mesure en cours…",
     "again": "Relancer le test",
+    "report": {
+      "copy": "Copier le rapport de diagnostic",
+      "copied": "Rapport de diagnostic copié dans le presse-papiers.",
+      "copyFailed": "Impossible de copier le rapport de diagnostic.",
+      "skipped": "Non testé",
+      "missing": "Indisponible"
+    },
     "server": {
       "title": "Serveur de réunion",
       "ok": "Joignable",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "Connexion audio et vidéo",
-      "ok": "Connecté",
+      "ok": "Connecté (transport inconnu)",
       "udp": "Connexion directe (UDP)",
       "tcp": "Via TCP (l'UDP semble bloqué)",
       "relay": "Via le serveur relais (TURN sur {{protocol}})",
+      "relayUnknown": "Via le serveur relais (TURN, protocole inconnu)",
       "failed": "Connexion impossible"
     },
     "turn": {

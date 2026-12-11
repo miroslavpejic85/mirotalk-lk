@@ -570,6 +570,15 @@
     display: none;
 }
 
+#netcheck-dialog .dialog-actions {
+    flex-wrap: wrap;
+}
+
+/* Keep the empty live region available to assistive technology without taking up space. */
+#netcheck-copy-feedback:empty {
+    position: absolute;
+}
+
 @media (prefers-reduced-motion: reduce) {
     [data-status='running'] > .netcheck-icon {
         animation: none;

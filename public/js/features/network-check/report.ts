@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Reading the results of the lobby's network check (network-check.ts). Pure helpers (no DOM or LiveKit), so they
-// can be unit tested in Node.
+// Read and present the results of the lobby's network check without depending on the DOM or LiveKit.
+import { formatNumber } from '../../common/utils/format.ts';
+import type { Translate } from '../../common/utils/format.ts';
 
 // Upload for HD video (the camera sends up to ~1.7 Mbps at 720p) and the least for video to be usable, in kbps.
 export const UPLOAD_GOOD_KBPS = 1500;
@@ -47,9 +48,9 @@ export type MediaPath = { via: 'udp' | 'tcp' } | { via: 'relay'; relayProtocol: 
 
 export interface Sample {
     at: number;
-    bytesSent: number;
-    packetsSent: number;
-    packetsLost: number;
+    bytesSent: number | null;
+    packetsSent: number | null;
+    packetsLost: number | null;
     rtt: number | null;
     jitter: number | null;
     available: number | null;
@@ -57,9 +58,9 @@ export interface Sample {
 
 // Upload (kbps), round trip (ms, null if unknown) and packet loss (%).
 export interface CheckStats {
-    uploadKbps: number;
+    uploadKbps: number | null;
     rttMs: number | null;
-    lossPct: number;
+    lossPct: number | null;
 }
 
 export type Rating = 'good' | 'fair' | 'poor';
@@ -81,13 +82,15 @@ export interface Assessment {
     hints: Hint[];
 }
 
-const finite = (value: number | undefined): value is number => Number.isFinite(value);
+const finite = (value: number | null | undefined): value is number => Number.isFinite(value);
 
 const relayProtocolOf = (candidate: StatsEntry): string => {
     if (candidate.relayProtocol) return candidate.relayProtocol;
     const url = String(candidate.url || '');
     if (url.startsWith('turns:')) return 'tls';
-    return /transport=tcp/i.test(url) ? 'tcp' : 'udp';
+    if (!url.startsWith('turn:')) return 'unknown';
+    const query = new URLSearchParams(url.split('?')[1]);
+    return query.get('transport')?.toLowerCase() ?? 'udp';
 };
 
 function selectedPair(report: StatsReport): StatsEntry | null {
@@ -121,19 +124,19 @@ export function mediaPath(report: StatsReport): MediaPath | null {
 export function readSample(report: StatsReport, at = Date.now()): Sample {
     const sample: Sample = {
         at,
-        bytesSent: 0,
-        packetsSent: 0,
-        packetsLost: 0,
+        bytesSent: null,
+        packetsSent: null,
+        packetsLost: null,
         rtt: null,
         jitter: null,
         available: null,
     };
     report.forEach((s) => {
         if (s.type === 'outbound-rtp' && (s.kind ?? s.mediaType) === 'video') {
-            sample.bytesSent += s.bytesSent || 0;
-            sample.packetsSent += s.packetsSent || 0;
+            if (finite(s.bytesSent)) sample.bytesSent = (sample.bytesSent ?? 0) + s.bytesSent;
+            if (finite(s.packetsSent)) sample.packetsSent = (sample.packetsSent ?? 0) + s.packetsSent;
         } else if (s.type === 'remote-inbound-rtp' && (s.kind ?? s.mediaType) === 'video') {
-            sample.packetsLost += Math.max(0, s.packetsLost || 0);
+            if (finite(s.packetsLost)) sample.packetsLost = (sample.packetsLost ?? 0) + Math.max(0, s.packetsLost);
             if (finite(s.roundTripTime)) sample.rtt ??= s.roundTripTime * 1000;
             if (finite(s.jitter)) sample.jitter = s.jitter * 1000;
         }
@@ -159,12 +162,17 @@ export function summarizeSamples(samples: Sample[]): CheckStats | null {
     const last = samples[samples.length - 1];
     const from = samples[Math.floor((samples.length - 1) / 2)];
     const seconds = (last.at - from.at) / 1000;
-    const sent = seconds > 0 ? ((last.bytesSent - from.bytesSent) * 8) / 1000 / seconds : 0;
-    const totalPackets = last.packetsSent + last.packetsLost;
+    const sent =
+        seconds > 0 && last.bytesSent !== null && from.bytesSent !== null
+            ? ((last.bytesSent - from.bytesSent) * 8) / 1000 / seconds
+            : null;
+    const upload = sent === null ? last.available : Math.max(sent, last.available ?? 0);
+    const totalPackets =
+        last.packetsSent !== null && last.packetsLost !== null ? last.packetsSent + last.packetsLost : 0;
     return {
-        uploadKbps: Math.round(Math.max(sent, last.available ?? 0)),
+        uploadKbps: upload === null ? null : Math.round(upload),
         rttMs: median(samples.map((s) => s.rtt).filter((v): v is number => v !== null)),
-        lossPct: totalPackets ? (last.packetsLost / totalPackets) * 100 : 0,
+        lossPct: totalPackets > 0 && last.packetsLost !== null ? (last.packetsLost / totalPackets) * 100 : null,
     };
 }
 
@@ -172,7 +180,7 @@ export function summarizeSamples(samples: Sample[]): CheckStats | null {
 export function rateConnection({ uploadKbps, rttMs, lossPct }: CheckStats): Rating {
     const level = (value: number | null, [fine, bad]: [number, number]): number =>
         value === null || value <= fine ? 0 : value <= bad ? 1 : 2;
-    const upload = uploadKbps >= UPLOAD_GOOD_KBPS ? 0 : uploadKbps >= UPLOAD_MIN_KBPS ? 1 : 2;
+    const upload = uploadKbps === null || uploadKbps >= UPLOAD_GOOD_KBPS ? 0 : uploadKbps >= UPLOAD_MIN_KBPS ? 1 : 2;
     return (['good', 'fair', 'poor'] as const)[Math.max(upload, level(rttMs, RTT_MS), level(lossPct, LOSS_PCT))];
 }
 
@@ -188,9 +196,9 @@ export function assessCheck({ server, media, path, turn, stats }: CheckResult): 
     if (path?.via === 'tcp') hints.push('tcp');
     else if (path?.via === 'relay') hints.push('relay');
     if (!stats) return { verdict: hints.length ? 'fair' : 'good', hints };
-    if (stats.uploadKbps < UPLOAD_GOOD_KBPS) hints.push('upload');
+    if (stats.uploadKbps !== null && stats.uploadKbps < UPLOAD_GOOD_KBPS) hints.push('upload');
     if (stats.rttMs !== null && stats.rttMs > RTT_MS[0]) hints.push('latency');
-    if (stats.lossPct > LOSS_PCT[0]) hints.push('loss');
+    if (stats.lossPct !== null && stats.lossPct > LOSS_PCT[0]) hints.push('loss');
     const verdict = rateConnection(stats);
     return { verdict: verdict === 'good' && path?.via === 'tcp' ? 'fair' : verdict, hints };
 }
@@ -203,4 +211,67 @@ export function formatBitrate(kbps: number, locale = 'en'): string {
         unit: mega ? 'megabit-per-second' : 'kilobit-per-second',
         maximumFractionDigits: mega && kbps < 10_000 ? 1 : 0,
     }).format(mega ? kbps / 1000 : kbps);
+}
+
+// Only these protocol names may be shown or copied, even if a browser returns a different relayProtocol value.
+export function mediaDetail(path: MediaPath): [key: string, options?: { protocol: string }] {
+    if (path.via !== 'relay') return [`lobby:netcheck.media.${path.via}`];
+    switch (path.relayProtocol) {
+        case 'udp':
+            return ['lobby:netcheck.media.relay', { protocol: 'UDP' }];
+        case 'tcp':
+            return ['lobby:netcheck.media.relay', { protocol: 'TCP' }];
+        case 'tls':
+            return ['lobby:netcheck.media.relay', { protocol: 'TLS' }];
+        default:
+            return ['lobby:netcheck.media.relayUnknown'];
+    }
+}
+
+export function turnDetail({ media, path, turn }: CheckResult): string {
+    if (media === 'ok' && path)
+        return path.via === 'relay' ? 'lobby:netcheck.turn.inUse' : 'lobby:netcheck.turn.notNeeded';
+    return turn ? `lobby:netcheck.turn.${turn}` : 'lobby:netcheck.report.skipped';
+}
+
+// Use the same values in the dialog and the clipboard report, including when a measurement is missing.
+export function qualityValues({ uploadKbps, rttMs, lossPct }: CheckStats, t: Translate, locale: string) {
+    const missing = t('lobby:netcheck.report.missing');
+    return {
+        upload: finite(uploadKbps) ? formatBitrate(uploadKbps, locale) : missing,
+        rtt:
+            rttMs !== null && finite(rttMs)
+                ? formatNumber(rttMs, locale, { style: 'unit', unit: 'millisecond', maximumFractionDigits: 0 })
+                : missing,
+        loss: finite(lossPct)
+            ? formatNumber(lossPct / 100, locale, { style: 'percent', maximumFractionDigits: 1 })
+            : missing,
+    };
+}
+
+export interface DiagnosticReport {
+    result: CheckResult;
+    verdict: Verdict | 'error';
+}
+
+export function formatDiagnosticReport({ result, verdict }: DiagnosticReport, t: Translate, locale: string): string {
+    const { server, media, path, stats } = result;
+    const skipped = t('lobby:netcheck.report.skipped');
+    const serverText = server ? t(`lobby:netcheck.server.${server}`) : skipped;
+    const mediaText =
+        media === 'ok' && path ? t(...mediaDetail(path)) : media ? t(`lobby:netcheck.media.${media}`) : skipped;
+    let quality = skipped;
+    if (media === 'ok') {
+        quality = stats
+            ? t('lobby:netcheck.quality.detail', qualityValues(stats, t, locale))
+            : t('lobby:netcheck.report.missing');
+    }
+    return [
+        t('lobby:netcheck.title'),
+        `${t('lobby:netcheck.server.title')}: ${serverText}`,
+        `${t('lobby:netcheck.media.title')}: ${mediaText}`,
+        `${t('lobby:netcheck.turn.title')}: ${t(turnDetail(result))}`,
+        `${t('lobby:netcheck.quality.title')}: ${quality}`,
+        t(`lobby:netcheck.verdict.${verdict}`),
+    ].join('\n');
 }

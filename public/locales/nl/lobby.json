@@ -68,6 +68,13 @@
     "checking": "Controleren…",
     "measuring": "Meten…",
     "again": "Opnieuw testen",
+    "report": {
+      "copy": "Diagnoserapport kopiëren",
+      "copied": "Diagnoserapport gekopieerd naar het klembord.",
+      "copyFailed": "Het diagnoserapport kon niet worden gekopieerd.",
+      "skipped": "Niet getest",
+      "missing": "Niet beschikbaar"
+    },
     "server": {
       "title": "Vergaderserver",
       "ok": "Bereikbaar",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "Audio- en videoverbinding",
-      "ok": "Verbonden",
+      "ok": "Verbonden (transportprotocol onbekend)",
       "udp": "Directe verbinding (UDP)",
       "tcp": "Via TCP (UDP lijkt geblokkeerd)",
       "relay": "Via de relayserver (TURN via {{protocol}})",
+      "relayUnknown": "Via de relayserver (TURN, protocol onbekend)",
       "failed": "Kan geen verbinding maken"
     },
     "turn": {

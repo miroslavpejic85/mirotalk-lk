@@ -5,6 +5,7 @@ import { Room, TokenVerifier, WebhookEvent } from 'livekit-server-sdk';
 import {
     assessCheck,
     formatBitrate,
+    formatDiagnosticReport,
     mediaPath,
     readSample,
     summarizeSamples,
@@ -13,7 +14,7 @@ import type { CheckResult, CheckStats, StatsEntry } from '../public/js/features/
 import { isValidRoomName } from '../shared/constants.ts';
 import { createLivekitProbe } from '../src/services/metrics.ts';
 import { toAppEvent } from '../src/services/webhooks.ts';
-import { config, fakeRoomService, roomOf, withApp } from './helpers.ts';
+import { clientT, config, fakeRoomService, roomOf, withApp } from './helpers.ts';
 
 // An RTCStatsReport-like Map from stats objects.
 const report = (...stats: StatsEntry[]) => new Map(stats.map((s) => [s.id, s]));
@@ -146,11 +147,28 @@ test('summarizeSamples measures upload, round trip and packet loss', () => {
     assert(stats);
     assert.equal(stats.uploadKbps, 2100);
     assert.equal(stats.rttMs, 42);
+    assert(stats.lossPct !== null);
     assert.ok(Math.abs(stats.lossPct - (2 / 452) * 100) < 1e-9);
     // Without a bandwidth estimate (Firefox), what was sent counts.
     for (const s of samples) s.available = null;
     assert.equal(summarizeSamples(samples)?.uploadKbps, Math.round((350_000 * 8) / 1000 / 2));
     assert.equal(summarizeSamples(samples.slice(0, 1)), null);
+});
+
+test('a report keeps absent counters and relay transport distinct from measured zero and UDP', () => {
+    const candidate = { candidateType: 'relay' };
+    const outbound = { id: 'out', type: 'outbound-rtp', kind: 'video', packetsSent: 20 };
+    const remote = { id: 'in', type: 'remote-inbound-rtp', kind: 'video' };
+    for (const packetsLost of [undefined, 0]) {
+        const raw = chromeStats(candidate, {}, [outbound, { ...remote, packetsLost }]);
+        const stats = summarizeSamples([readSample(raw, 0), readSample(raw, 1000)]);
+        const result: CheckResult = { server: 'ok', media: 'ok', path: mediaPath(raw), stats };
+        const text = formatDiagnosticReport({ result, verdict: 'good' }, clientT(), 'en');
+        assert.match(text, /TURN, protocol unknown/);
+        assert.ok(text.includes(packetsLost === undefined ? 'packet loss Unavailable' : 'packet loss 0%'));
+    }
+    const empty = report(outbound);
+    assert.equal(summarizeSamples([readSample(empty, 0), readSample(empty, 1000)])?.uploadKbps, null);
 });
 
 test('assessCheck explains blocked UDP / TURN and weak connections', () => {
@@ -183,4 +201,103 @@ test('formatBitrate', () => {
     assert.equal(formatBitrate(850), '850 kb/s');
     assert.equal(formatBitrate(2450), '2.5 Mb/s');
     assert.equal(formatBitrate(2450, 'de'), '2,5 Mb/s');
+});
+
+test('the diagnostic report uses the displayed labels and measurements in the current language', () => {
+    const result: CheckResult = {
+        server: 'ok',
+        media: 'ok',
+        path: { via: 'relay', relayProtocol: 'tls' },
+        stats: { uploadKbps: 2450, rttMs: 42, lossPct: 0 },
+    };
+    assert.equal(
+        formatDiagnosticReport({ result, verdict: assessCheck(result).verdict }, clientT('de'), 'de'),
+        [
+            'Verbindungstest',
+            'Meeting-Server: Erreichbar',
+            'Audio- und Videoverbindung: Über den Relay-Server (TURN über TLS)',
+            'Relay-Server (TURN): Wird verwendet',
+            'Verbindungsqualität: Upload 2,5 Mb/s · Verzögerung 42 ms · Paketverlust 0\u00a0%',
+            'Alles bereit für deine Meetings.',
+        ].join('\n'),
+    );
+    for (const [relayProtocol, label] of [
+        ['udp', 'UDP'],
+        ['tcp', 'TCP'],
+    ]) {
+        const relayed: CheckResult = { ...result, path: { via: 'relay', relayProtocol } };
+        assert.ok(
+            formatDiagnosticReport({ result: relayed, verdict: 'good' }, clientT(), 'en').includes(
+                `TURN over ${label}`,
+            ),
+        );
+    }
+});
+
+test('the diagnostic report marks checks skipped after a server failure', () => {
+    const result: CheckResult = { server: 'failed' };
+    assert.equal(
+        formatDiagnosticReport({ result, verdict: assessCheck(result).verdict }, clientT(), 'en'),
+        [
+            'Connection test',
+            "Meeting server: Can't be reached",
+            'Audio and video connection: Not tested',
+            'Relay server (TURN): Not tested',
+            'Connection quality: Not tested',
+            "You can't join meetings from this network right now.",
+        ].join('\n'),
+    );
+});
+
+test('the diagnostic report excludes sensitive inputs and marks unknown values', () => {
+    const ip = '192.0.2.19';
+    const url = `turns:${ip}`;
+    const rawStats = chromeStats({ candidateType: 'relay', relayProtocol: `${url}\nprivate-log` }, {});
+    const result = {
+        server: 'ok',
+        media: 'ok',
+        path: mediaPath(rawStats),
+        stats: { uploadKbps: Number.NaN, rttMs: null, lossPct: Number.POSITIVE_INFINITY },
+        url,
+        ip,
+        token: 'private-token',
+        apiKey: 'private-key',
+        room: 'private-room',
+        error: new Error('private-error'),
+        logs: ['private-log'],
+        rawStats,
+    } satisfies CheckResult & Record<string, unknown>;
+
+    const diagnostic = formatDiagnosticReport({ result, verdict: 'error' }, clientT(), 'en');
+    assert.equal(
+        diagnostic,
+        [
+            'Connection test',
+            'Meeting server: Reachable',
+            'Audio and video connection: Through the relay server (TURN, protocol unknown)',
+            'Relay server (TURN): In use',
+            'Connection quality: Upload Unavailable · delay Unavailable · packet loss Unavailable',
+            "The test couldn't run.",
+        ].join('\n'),
+    );
+});
+
+test('the diagnostic report marks a connected but unknown media path and unavailable measurements', () => {
+    const result: CheckResult = {
+        server: 'ok',
+        media: 'ok',
+        path: mediaPath(chromeStats({ protocol: 'unexpected' }, {})),
+        stats: null,
+    };
+    assert.equal(
+        formatDiagnosticReport({ result, verdict: assessCheck(result).verdict }, clientT(), 'en'),
+        [
+            'Connection test',
+            'Meeting server: Reachable',
+            'Audio and video connection: Connected (transport unknown)',
+            'Relay server (TURN): Not tested',
+            'Connection quality: Unavailable',
+            "You're all set for meetings.",
+        ].join('\n'),
+    );
 });

@@ -68,6 +68,13 @@
     "checking": "Đang kiểm tra…",
     "measuring": "Đang đo…",
     "again": "Kiểm tra lại",
+    "report": {
+      "copy": "Sao chép báo cáo chẩn đoán",
+      "copied": "Đã sao chép báo cáo chẩn đoán vào bộ nhớ tạm.",
+      "copyFailed": "Không thể sao chép báo cáo chẩn đoán.",
+      "skipped": "Chưa kiểm tra",
+      "missing": "Không có dữ liệu"
+    },
     "server": {
       "title": "Máy chủ họp",
       "ok": "Có thể kết nối",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "Kết nối âm thanh và video",
-      "ok": "Đã kết nối",
+      "ok": "Đã kết nối (không rõ giao thức truyền tải)",
       "udp": "Kết nối trực tiếp (UDP)",
       "tcp": "Qua TCP (UDP có vẻ bị chặn)",
       "relay": "Qua máy chủ chuyển tiếp (TURN qua {{protocol}})",
+      "relayUnknown": "Qua máy chủ chuyển tiếp (TURN, không rõ giao thức)",
       "failed": "Không thể kết nối"
     },
     "turn": {

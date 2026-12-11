@@ -25,6 +25,16 @@
     "warning_many": "Spotkanie kończy się za {{count, number}} minut",
     "warning_other": "Spotkanie kończy się za {{count, number}} minuty"
   },
+  "stats": {
+    "title": "Statystyki",
+    "sending": "Wysyłanie",
+    "receiving": "Odbieranie",
+    "bitrate": "Przepływność (kb/s)",
+    "codec": "Kodek",
+    "loss": "Utrata pakietów",
+    "dimensions": "Wymiary klatki",
+    "unavailable": "Niedostępne"
+  },
   "controls": {
     "label": "Sterowanie spotkaniem",
     "invite": "Zaproś osoby",

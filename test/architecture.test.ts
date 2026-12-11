@@ -244,8 +244,8 @@ const MEETING_HOOK_ORDER = {
     onDeviceError: ['devices'],
     onActiveDeviceChanged: ['settings', 'muted hint', 'tiles'],
     onConnectionQualityChanged: ['tiles', 'connection'],
-    onReconnecting: ['connection'],
-    onReconnected: ['connection'],
+    onReconnecting: ['connection', 'stats'],
+    onReconnected: ['connection', 'stats'],
     onRoomMetadataChanged: [
         'lock',
         'waiting room',
@@ -278,6 +278,7 @@ const MEETING_HOOK_ORDER = {
         'file share',
         'chat',
         'people',
+        'stats',
         'notes',
         'reactions',
         'muted hint',

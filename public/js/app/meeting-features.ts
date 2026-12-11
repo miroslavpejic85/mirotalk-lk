@@ -31,6 +31,7 @@ import { closeInvite } from '../features/invite/index.ts';
 import { startMeetingTimer, stopMeetingTimer, syncMeetingTimer } from '../features/meeting-timer/index.ts';
 import { resetModeration, setModeration } from '../features/moderation/index.ts';
 import { resetMutedHint, syncMutedHint } from '../features/controls/index.ts';
+import { resetStats, setStatsReconnecting } from '../features/stats/index.ts';
 import { resetNotes } from '../features/notes/index.ts';
 import { refreshPeople, resetPeople, setPeopleSpeaking } from '../features/people/index.ts';
 import { closePip, disablePip, enablePip } from '../features/pip/index.ts';
@@ -219,6 +220,11 @@ register('connection', {
     onReconnected: showReconnected,
 });
 
+register('stats', {
+    onReconnecting: () => setStatsReconnecting(true),
+    onReconnected: () => setStatsReconnecting(false),
+});
+
 // End-to-end encryption.
 register('e2ee', { onEncryptionError: warnEncryptionError });
 
@@ -257,6 +263,7 @@ register('audio', { onLeft: clearRemoteAudio });
 register('file share', { onLeft: () => stopFileShare() });
 register('chat', { onLeft: () => resetChat() });
 register('people', { onLeft: () => resetPeople() });
+register('stats', { onLeft: resetStats });
 register('notes', { onLeft: () => resetNotes() });
 register('reactions', { onLeft: () => resetReactions() });
 register('muted hint', { onLeft: () => resetMutedHint() });

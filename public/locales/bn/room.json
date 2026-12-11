@@ -23,6 +23,16 @@
     "warning_one": "মিটিং {{count, number}} মিনিটের মধ্যে শেষ হবে",
     "warning_other": "মিটিং {{count, number}} মিনিটের মধ্যে শেষ হবে"
   },
+  "stats": {
+    "title": "পরিসংখ্যান",
+    "sending": "পাঠানো হচ্ছে",
+    "receiving": "গ্রহণ করা হচ্ছে",
+    "bitrate": "বিটরেট (কিলোবিট/সেকেন্ড)",
+    "codec": "কোডেক",
+    "loss": "প্যাকেট ক্ষতি",
+    "dimensions": "ফ্রেমের মাপ",
+    "unavailable": "অনুপলব্ধ"
+  },
   "controls": {
     "label": "মিটিং নিয়ন্ত্রণ",
     "invite": "লোকজনকে আমন্ত্রণ জানান",

@@ -25,6 +25,16 @@
     "warning_many": "Встреча закончится через {{count, number}} минут",
     "warning_other": "Встреча закончится через {{count, number}} минуты"
   },
+  "stats": {
+    "title": "Статистика",
+    "sending": "Отправка",
+    "receiving": "Приём",
+    "bitrate": "Битрейт (кбит/с)",
+    "codec": "Кодек",
+    "loss": "Потеря пакетов",
+    "dimensions": "Размер кадра",
+    "unavailable": "Недоступно"
+  },
   "controls": {
     "label": "Управление встречей",
     "invite": "Пригласить людей",

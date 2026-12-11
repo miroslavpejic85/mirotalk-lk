@@ -22,6 +22,16 @@
     "limit": "この会議には時間制限があります（{{time}} に終了）",
     "warning_other": "会議はあと {{count, number}} 分で終了します"
   },
+  "stats": {
+    "title": "統計情報",
+    "sending": "送信",
+    "receiving": "受信",
+    "bitrate": "ビットレート（kbps）",
+    "codec": "コーデック",
+    "loss": "パケット損失率",
+    "dimensions": "フレームサイズ",
+    "unavailable": "取得不可"
+  },
   "controls": {
     "label": "会議のコントロール",
     "invite": "ユーザーを招待",

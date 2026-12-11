@@ -22,6 +22,16 @@
     "limit": "Cuộc họp này có giới hạn thời gian: kết thúc lúc {{time}}",
     "warning_other": "Cuộc họp sẽ kết thúc sau {{count, number}} phút"
   },
+  "stats": {
+    "title": "Thống kê",
+    "sending": "Đang gửi",
+    "receiving": "Đang nhận",
+    "bitrate": "Tốc độ bit (kbps)",
+    "codec": "Bộ mã hóa/giải mã",
+    "loss": "Tỷ lệ mất gói",
+    "dimensions": "Kích thước khung hình",
+    "unavailable": "Không có dữ liệu"
+  },
   "controls": {
     "label": "Điều khiển cuộc họp",
     "invite": "Mời mọi người",

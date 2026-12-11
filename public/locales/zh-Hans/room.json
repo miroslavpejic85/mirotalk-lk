@@ -22,6 +22,16 @@
     "limit": "本次会议有时间限制，将于 {{time}} 结束",
     "warning_other": "会议将在 {{count, number}} 分钟后结束"
   },
+  "stats": {
+    "title": "统计信息",
+    "sending": "发送",
+    "receiving": "接收",
+    "bitrate": "比特率（kbps）",
+    "codec": "编解码器",
+    "loss": "丢包率",
+    "dimensions": "帧尺寸",
+    "unavailable": "不可用"
+  },
   "controls": {
     "label": "会议控制",
     "invite": "邀请他人",

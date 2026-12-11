@@ -25,6 +25,16 @@
     "warning_many": "Зустріч завершиться через {{count, number}} хвилин",
     "warning_other": "Зустріч завершиться через {{count, number}} хвилини"
   },
+  "stats": {
+    "title": "Статистика",
+    "sending": "Надсилання",
+    "receiving": "Отримання",
+    "bitrate": "Бітрейт (кбіт/с)",
+    "codec": "Кодек",
+    "loss": "Втрата пакетів",
+    "dimensions": "Розмір кадру",
+    "unavailable": "Недоступно"
+  },
   "controls": {
     "label": "Керування зустріччю",
     "invite": "Запросити людей",

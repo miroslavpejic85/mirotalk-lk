@@ -58,6 +58,8 @@ export const els = {
     netcheckVerdict: $('netcheck-verdict'),
     netcheckHints: $('netcheck-hints'),
     netcheckAgain: $<HTMLButtonElement>('netcheck-again'),
+    netcheckCopy: $<HTMLButtonElement>('netcheck-copy'),
+    netcheckCopyFeedback: $('netcheck-copy-feedback'),
     room: $('room'),
     roomName: $('room-name'),
     roomTimer: $('room-timer'),

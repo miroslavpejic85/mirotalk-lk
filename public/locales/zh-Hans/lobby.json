@@ -68,6 +68,13 @@
     "checking": "正在检查…",
     "measuring": "正在测量…",
     "again": "重新测试",
+    "report": {
+      "copy": "复制诊断报告",
+      "copied": "诊断报告已复制到剪贴板。",
+      "copyFailed": "无法复制诊断报告。",
+      "skipped": "未测试",
+      "missing": "无可用数据"
+    },
     "server": {
       "title": "会议服务器",
       "ok": "可以访问",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "音视频连接",
-      "ok": "已连接",
+      "ok": "已连接（传输协议未知）",
       "udp": "直接连接（UDP）",
       "tcp": "通过 TCP（UDP 似乎被阻止）",
       "relay": "通过中继服务器（基于 {{protocol}} 的 TURN）",
+      "relayUnknown": "通过中继服务器（TURN，协议未知）",
       "failed": "无法连接"
     },
     "turn": {

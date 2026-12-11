@@ -68,6 +68,13 @@
     "checking": "Sprawdzanie…",
     "measuring": "Pomiar…",
     "again": "Testuj ponownie",
+    "report": {
+      "copy": "Kopiuj raport diagnostyczny",
+      "copied": "Skopiowano raport diagnostyczny do schowka.",
+      "copyFailed": "Nie udało się skopiować raportu diagnostycznego.",
+      "skipped": "Nie sprawdzono",
+      "missing": "Niedostępne"
+    },
     "server": {
       "title": "Serwer spotkań",
       "ok": "Osiągalny",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "Połączenie audio i wideo",
-      "ok": "Połączono",
+      "ok": "Połączono (nieznany protokół transportowy)",
       "udp": "Połączenie bezpośrednie (UDP)",
       "tcp": "Przez TCP (UDP wydaje się zablokowane)",
       "relay": "Przez serwer przekaźnikowy (TURN przez {{protocol}})",
+      "relayUnknown": "Przez serwer pośredniczący (TURN, nieznany protokół)",
       "failed": "Nie udało się połączyć"
     },
     "turn": {

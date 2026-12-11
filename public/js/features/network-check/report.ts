@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// Reading the results of the lobby's network check (network-check.ts). Pure helpers (no DOM or LiveKit), so they
-// can be unit tested in Node.
+// Read and present the results of the lobby's network check without depending on the DOM or LiveKit.
+import { formatNumber } from '../../common/utils/format.ts';
+import type { Translate } from '../../common/utils/format.ts';
 
 // Upload for HD video (the camera sends up to ~1.7 Mbps at 720p) and the least for video to be usable, in kbps.
 export const UPLOAD_GOOD_KBPS = 1500;
@@ -203,4 +204,67 @@ export function formatBitrate(kbps: number, locale = 'en'): string {
         unit: mega ? 'megabit-per-second' : 'kilobit-per-second',
         maximumFractionDigits: mega && kbps < 10_000 ? 1 : 0,
     }).format(mega ? kbps / 1000 : kbps);
+}
+
+// Only these protocol names may be shown or copied, even if a browser returns a different relayProtocol value.
+export function mediaDetail(path: MediaPath): [key: string, options?: { protocol: string }] {
+    if (path.via !== 'relay') return [`lobby:netcheck.media.${path.via}`];
+    switch (path.relayProtocol) {
+        case 'udp':
+            return ['lobby:netcheck.media.relay', { protocol: 'UDP' }];
+        case 'tcp':
+            return ['lobby:netcheck.media.relay', { protocol: 'TCP' }];
+        case 'tls':
+            return ['lobby:netcheck.media.relay', { protocol: 'TLS' }];
+        default:
+            return ['lobby:netcheck.media.relayUnknown'];
+    }
+}
+
+export function turnDetail({ media, path, turn }: CheckResult): string {
+    if (media === 'ok' && path)
+        return path.via === 'relay' ? 'lobby:netcheck.turn.inUse' : 'lobby:netcheck.turn.notNeeded';
+    return turn ? `lobby:netcheck.turn.${turn}` : 'lobby:netcheck.report.skipped';
+}
+
+// Use the same values in the dialog and the clipboard report, including when a measurement is missing.
+export function qualityValues({ uploadKbps, rttMs, lossPct }: CheckStats, t: Translate, locale: string) {
+    const missing = t('lobby:netcheck.report.missing');
+    return {
+        upload: finite(uploadKbps) ? formatBitrate(uploadKbps, locale) : missing,
+        rtt:
+            rttMs !== null && finite(rttMs)
+                ? formatNumber(rttMs, locale, { style: 'unit', unit: 'millisecond', maximumFractionDigits: 0 })
+                : missing,
+        loss: finite(lossPct)
+            ? formatNumber(lossPct / 100, locale, { style: 'percent', maximumFractionDigits: 1 })
+            : missing,
+    };
+}
+
+export interface DiagnosticReport {
+    result: CheckResult;
+    verdict: Verdict | 'error';
+}
+
+export function formatDiagnosticReport({ result, verdict }: DiagnosticReport, t: Translate, locale: string): string {
+    const { server, media, path, stats } = result;
+    const skipped = t('lobby:netcheck.report.skipped');
+    const serverText = server ? t(`lobby:netcheck.server.${server}`) : skipped;
+    const mediaText =
+        media === 'ok' && path ? t(...mediaDetail(path)) : media ? t(`lobby:netcheck.media.${media}`) : skipped;
+    let quality = skipped;
+    if (media === 'ok') {
+        quality = stats
+            ? t('lobby:netcheck.quality.detail', qualityValues(stats, t, locale))
+            : t('lobby:netcheck.report.missing');
+    }
+    return [
+        t('lobby:netcheck.title'),
+        `${t('lobby:netcheck.server.title')}: ${serverText}`,
+        `${t('lobby:netcheck.media.title')}: ${mediaText}`,
+        `${t('lobby:netcheck.turn.title')}: ${t(turnDetail(result))}`,
+        `${t('lobby:netcheck.quality.title')}: ${quality}`,
+        t(`lobby:netcheck.verdict.${verdict}`),
+    ].join('\n');
 }

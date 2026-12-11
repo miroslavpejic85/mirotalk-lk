@@ -68,6 +68,13 @@
     "checking": "Kontrol ediliyor…",
     "measuring": "Ölçülüyor…",
     "again": "Tekrar test et",
+    "report": {
+      "copy": "Tanılama raporunu kopyala",
+      "copied": "Tanılama raporu panoya kopyalandı.",
+      "copyFailed": "Tanılama raporu kopyalanamadı.",
+      "skipped": "Test edilmedi",
+      "missing": "Kullanılamıyor"
+    },
     "server": {
       "title": "Toplantı sunucusu",
       "ok": "Erişilebilir",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "Ses ve görüntü bağlantısı",
-      "ok": "Bağlandı",
+      "ok": "Bağlandı (aktarım protokolü bilinmiyor)",
       "udp": "Doğrudan bağlantı (UDP)",
       "tcp": "TCP üzerinden (UDP engellenmiş görünüyor)",
       "relay": "Aktarma sunucusu üzerinden ({{protocol}} üzerinden TURN)",
+      "relayUnknown": "Aktarma sunucusu üzerinden (TURN, protokol bilinmiyor)",
       "failed": "Bağlanılamadı"
     },
     "turn": {

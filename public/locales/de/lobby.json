@@ -68,6 +68,13 @@
     "checking": "Wird geprüft…",
     "measuring": "Wird gemessen…",
     "again": "Erneut testen",
+    "report": {
+      "copy": "Diagnosebericht kopieren",
+      "copied": "Diagnosebericht in die Zwischenablage kopiert.",
+      "copyFailed": "Der Diagnosebericht konnte nicht kopiert werden.",
+      "skipped": "Nicht geprüft",
+      "missing": "Nicht verfügbar"
+    },
     "server": {
       "title": "Meeting-Server",
       "ok": "Erreichbar",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "Audio- und Videoverbindung",
-      "ok": "Verbunden",
+      "ok": "Verbunden (Transportprotokoll unbekannt)",
       "udp": "Direkte Verbindung (UDP)",
       "tcp": "Über TCP (UDP scheint blockiert zu sein)",
       "relay": "Über den Relay-Server (TURN über {{protocol}})",
+      "relayUnknown": "Über den Relay-Server (TURN, Protokoll unbekannt)",
       "failed": "Keine Verbindung möglich"
     },
     "turn": {

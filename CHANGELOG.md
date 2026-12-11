@@ -6,6 +6,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ### Added
 
+- Copy a localized diagnostic report from the lobby's connection test, including when a check fails ([#9](https://github.com/miroslavpejic85/mirotalk-lk/issues/9)).
 - During a meeting, anyone receiving live captions can use **More → Download transcript** to save the finished lines and speaker names as a text file ([#7](https://github.com/miroslavpejic85/mirotalk-lk/issues/7)).
 - With the home page on (`LANDING_ENABLED=true`), the lobby's MiroTalk LK logo links back to it, also for people who arrived by an invite link.
 - Six more virtual backgrounds, named in all 19 languages: Living room, Café, Minimal wall, City skyline, Soft gradient and Dark studio (12 built-in images in all).

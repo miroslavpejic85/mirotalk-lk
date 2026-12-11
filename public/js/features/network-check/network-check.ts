@@ -3,16 +3,24 @@
 // TCP or a TURN relay) and how fast can it upload? Runs LiveKit's ConnectionCheck in a throwaway room of its own.
 import { getConnectionCheckToken } from '../../infrastructure/api.ts';
 import { child, els } from '../../common/dom.ts';
-import { locale, setI18n } from '../../common/i18n.ts';
+import { locale, onLanguageChanged, setI18n, t } from '../../common/i18n.ts';
 import type { TranslateOptions } from '../../common/i18n.ts';
 import { createConnectionCheck } from '../../infrastructure/livekit/index.ts';
 import type { ConnectionCheckRun } from '../../infrastructure/livekit/index.ts';
-import { assessCheck, formatBitrate, mediaPath, rateConnection, readSample, summarizeSamples } from './report.ts';
-import type { Assessment, CheckResult, CheckStats, MediaPath, Rating, Sample } from './report.ts';
-import { isOneOf } from '../../../../shared/constants.ts';
+import {
+    assessCheck,
+    formatDiagnosticReport,
+    mediaDetail,
+    mediaPath,
+    qualityValues,
+    rateConnection,
+    readSample,
+    summarizeSamples,
+    turnDetail,
+} from './report.ts';
+import type { Assessment, CheckResult, CheckStats, DiagnosticReport, MediaPath, Rating, Sample } from './report.ts';
 import type { ConnectionCheckInfo } from '../../../../shared/api.ts';
 import { openModal } from '../../common/ui/focus.ts';
-import { formatNumber } from '../../common/utils.ts';
 
 // How long the test video is sent, and what it looks like: hard to compress, so it needs this much upload.
 const TEST_SECONDS = 6;
@@ -30,25 +38,18 @@ const TURN_STATUS: Record<NonNullable<CheckResult['turn']>, StepStatus> = {
     failed: 'failed',
 };
 
-// The measurements as shown (the values of the quality step's text; a type, so it can be translation options).
-type QualityValues = {
-    upload: string;
-    rtt: string;
-    loss: string;
-};
-
 // What is shown at the end: an assessment, or 'error' when the check itself failed.
 type Outcome = Assessment | { verdict: 'error'; hints: [] };
 
 // Where runChecks shows its progress (see dialogView).
 interface CheckView {
     setStep(name: StepName, status: StepStatus, detail?: string, options?: TranslateOptions): void;
-    qualityValues(stats: CheckStats): QualityValues;
-    showOutcome(outcome: Outcome): void;
+    showOutcome(outcome: Outcome, result: CheckResult): void;
 }
 
 // The latest run.
 let current: { controller: AbortController; done: Promise<void> } | null = null;
+let completed: DiagnosticReport | null = null;
 
 // A test video that is hard to compress (random blocks every frame), so the encoder uses all the bandwidth it gets.
 function noiseVideo({ width, height, block, fps }: typeof TEST_VIDEO): { track: MediaStreamTrack; stop(): void } {
@@ -118,12 +119,13 @@ async function measureMedia(
 }
 
 // Runs the checks one after another, telling `view` each result as it comes (see dialogView): setStep(name,
-// status, detail, options), qualityValues(stats) (the measurements as shown) and showOutcome(assessment). Stops
+// status, detail, options) and showOutcome(assessment, result). Stops
 // (without telling it anything more) once `signal` is aborted; a check already running finishes on its own.
 // The connection check and the token for it can be replaced.
 async function runChecks(
     signal: AbortSignal,
-    view: CheckView,
+    { setStep, showOutcome }: CheckView,
+    result: CheckResult,
     {
         getToken = getConnectionCheckToken,
         createCheck = createConnectionCheck,
@@ -132,23 +134,10 @@ async function runChecks(
         createCheck?: (url: string, token: string) => ConnectionCheckRun;
     } = {},
 ): Promise<void> {
-    const result: CheckResult = {};
-    const statuses = new Map<StepName, StepStatus>();
-    const setStep = (...args: Parameters<CheckView['setStep']>): void => {
-        statuses.set(args[0], args[1]);
-        view.setStep(...args);
-    };
     const showMediaPath = (path: MediaPath): void => {
-        if (path.via === 'relay') {
-            setStep('media', 'warn', 'lobby:netcheck.media.relay', { protocol: path.relayProtocol.toUpperCase() });
-        } else setStep('media', path.via === 'udp' ? 'ok' : 'warn', `lobby:netcheck.media.${path.via}`);
+        setStep('media', path.via === 'udp' ? 'ok' : 'warn', ...mediaDetail(path));
     };
-    const finish = (): void => {
-        for (const name of STEPS) {
-            if (['idle', 'running'].includes(statuses.get(name) ?? 'idle')) setStep(name, 'skipped');
-        }
-        view.showOutcome(assessCheck(result));
-    };
+    const finish = (): void => showOutcome(assessCheck(result), result);
 
     setStep('server', 'running', 'lobby:netcheck.checking');
     const { url, token } = await getToken();
@@ -165,6 +154,8 @@ async function runChecks(
             signal,
             onPath: (path) => {
                 if (signal.aborted) return;
+                result.media = 'ok';
+                result.path = path;
                 showMediaPath(path);
                 setStep('quality', 'running', 'lobby:netcheck.measuring');
             },
@@ -172,26 +163,18 @@ async function runChecks(
         signal.throwIfAborted();
         // Signalling can work while media can't get through: then there's no ICE path and nothing is sent.
         result.media = path || stats?.uploadKbps ? 'ok' : 'failed';
-        Object.assign(result, { path, stats });
+        result.path = path;
         if (result.media !== 'ok') {
             setStep('media', 'failed', 'lobby:netcheck.media.failed');
             setStep('turn', 'running', 'lobby:netcheck.checking');
             result.turn = await check.checkTurn();
             signal.throwIfAborted();
-            setStep('turn', TURN_STATUS[result.turn], `lobby:netcheck.turn.${result.turn}`);
             return finish();
         }
         if (path) showMediaPath(path);
         else setStep('media', 'ok', 'lobby:netcheck.media.ok');
-        if (path?.via === 'relay') setStep('turn', 'ok', 'lobby:netcheck.turn.inUse');
-        else setStep('turn', 'skipped', 'lobby:netcheck.turn.notNeeded');
-        if (stats)
-            setStep(
-                'quality',
-                RATING_STATUS[rateConnection(stats)],
-                'lobby:netcheck.quality.detail',
-                view.qualityValues(stats),
-            );
+        result.stats = stats;
+        if (stats) showQuality(stats, setStep);
         finish();
     } finally {
         console.info('Network check', check.results());
@@ -204,31 +187,40 @@ function step(name: StepName): HTMLElement {
     return child(els.netcheckSteps, `[data-step="${name}"]`);
 }
 
+function clearLocalizedText(el: HTMLElement): void {
+    el.removeAttribute('data-i18n');
+    el.removeAttribute('data-i18n-options');
+    el.textContent = '';
+}
+
 function setStep(name: StepName, status: StepStatus, detail?: string, options?: TranslateOptions): void {
     const el = step(name);
     el.dataset.status = status;
     const detailEl = child(el, '.netcheck-detail');
     if (detail) setI18n(detailEl, detail, options);
-    else {
-        detailEl.removeAttribute('data-i18n');
-        detailEl.textContent = '';
+    else clearLocalizedText(detailEl);
+}
+
+function showQuality(stats: CheckStats, renderStep: CheckView['setStep']): void {
+    renderStep(
+        'quality',
+        RATING_STATUS[rateConnection(stats)],
+        'lobby:netcheck.quality.detail',
+        qualityValues(stats, t, locale()),
+    );
+}
+
+function showOutcome({ verdict, hints }: Outcome, result: CheckResult): void {
+    const turnStatus = result.path?.via === 'relay' ? 'ok' : 'skipped';
+    setStep('turn', result.turn ? TURN_STATUS[result.turn] : turnStatus, turnDetail(result));
+    for (const name of STEPS) {
+        const status = step(name).dataset.status;
+        if (status === 'idle' || status === 'running') {
+            const missing = name === 'quality' && result.media === 'ok';
+            setStep(name, 'skipped', missing ? 'lobby:netcheck.report.missing' : 'lobby:netcheck.report.skipped');
+        }
     }
-}
-
-// The measurements as shown, in the page's language.
-function qualityValues(stats: CheckStats): QualityValues {
-    const lng = locale();
-    return {
-        upload: formatBitrate(stats.uploadKbps, lng),
-        rtt:
-            stats.rttMs === null
-                ? '–'
-                : formatNumber(stats.rttMs, lng, { style: 'unit', unit: 'millisecond', maximumFractionDigits: 0 }),
-        loss: formatNumber(stats.lossPct / 100, lng, { style: 'percent', maximumFractionDigits: 1 }),
-    };
-}
-
-function showOutcome({ verdict, hints }: Outcome): void {
+    completed = { result, verdict };
     els.netcheckResult.hidden = false;
     els.netcheckResult.dataset.verdict = verdict;
     setI18n(els.netcheckVerdict, `lobby:netcheck.verdict.${verdict}`);
@@ -242,27 +234,50 @@ function showOutcome({ verdict, hints }: Outcome): void {
 }
 
 function resetSteps(): void {
-    for (const el of els.netcheckSteps.querySelectorAll<HTMLElement>(':scope > [data-step]')) {
-        const name = el.dataset.step;
-        if (isOneOf(STEPS, name)) setStep(name, 'idle');
-    }
+    for (const name of STEPS) setStep(name, 'idle');
+    completed = null;
+    clearLocalizedText(els.netcheckCopyFeedback);
     els.netcheckResult.hidden = true;
+    delete els.netcheckResult.dataset.verdict;
+    clearLocalizedText(els.netcheckVerdict);
+    els.netcheckHints.replaceChildren();
     els.netcheckAgain.disabled = true;
+    els.netcheckCopy.disabled = true;
 }
 
-const dialogView: CheckView = { setStep, qualityValues, showOutcome };
+const dialogView: CheckView = { setStep, showOutcome };
+
+async function copyReport(): Promise<void> {
+    const report = completed;
+    if (!report || els.netcheckCopy.disabled) return;
+    els.netcheckCopy.disabled = true;
+    clearLocalizedText(els.netcheckCopyFeedback);
+    let message = 'lobby:netcheck.report.copied';
+    try {
+        await navigator.clipboard.writeText(formatDiagnosticReport(report, t, locale()));
+    } catch {
+        message = 'lobby:netcheck.report.copyFailed';
+    }
+    if (completed !== report) return;
+    els.netcheckCopy.disabled = false;
+    setI18n(els.netcheckCopyFeedback, message);
+}
 
 function startCheck(): void {
     current?.controller.abort();
     const controller = new AbortController();
     const previous = current?.done ?? Promise.resolve();
     resetSteps();
+    const result: CheckResult = {};
     const done = previous
-        .then(() => runChecks(controller.signal, dialogView))
+        .then(() => {
+            controller.signal.throwIfAborted();
+            return runChecks(controller.signal, dialogView, result);
+        })
         .catch((err: unknown) => {
             if (controller.signal.aborted) return;
             console.warn('Network check failed', err);
-            showOutcome({ verdict: 'error', hints: [] });
+            showOutcome({ verdict: 'error', hints: [] }, result);
             if (err instanceof Error && err.message) {
                 const li = document.createElement('li');
                 li.textContent = err.message;
@@ -270,7 +285,9 @@ function startCheck(): void {
             }
         })
         .finally(() => {
-            if (!controller.signal.aborted) els.netcheckAgain.disabled = false;
+            if (controller.signal.aborted) return;
+            els.netcheckAgain.disabled = false;
+            els.netcheckCopy.disabled = !completed;
         });
     current = { controller, done };
 }
@@ -281,5 +298,13 @@ export function initNetworkCheck(): void {
         startCheck();
     });
     els.netcheckAgain.addEventListener('click', startCheck);
-    els.netcheckDialog.addEventListener('close', () => current?.controller.abort());
+    els.netcheckCopy.addEventListener('click', () => void copyReport());
+    els.netcheckDialog.addEventListener('close', () => {
+        current?.controller.abort();
+        resetSteps();
+    });
+    onLanguageChanged(() => {
+        const stats = completed?.result.stats;
+        if (stats) showQuality(stats, setStep);
+    });
 }

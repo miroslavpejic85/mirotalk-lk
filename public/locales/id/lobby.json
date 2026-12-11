@@ -68,6 +68,13 @@
     "checking": "Memeriksa…",
     "measuring": "Mengukur…",
     "again": "Uji lagi",
+    "report": {
+      "copy": "Salin laporan diagnostik",
+      "copied": "Laporan diagnostik disalin ke papan klip.",
+      "copyFailed": "Laporan diagnostik tidak dapat disalin.",
+      "skipped": "Tidak diuji",
+      "missing": "Tidak tersedia"
+    },
     "server": {
       "title": "Server rapat",
       "ok": "Dapat dijangkau",
@@ -75,10 +82,11 @@
     },
     "media": {
       "title": "Koneksi audio dan video",
-      "ok": "Terhubung",
+      "ok": "Terhubung (protokol transport tidak diketahui)",
       "udp": "Koneksi langsung (UDP)",
       "tcp": "Melalui TCP (UDP tampaknya diblokir)",
       "relay": "Melalui server relay (TURN melalui {{protocol}})",
+      "relayUnknown": "Melalui server relai (TURN, protokol tidak diketahui)",
       "failed": "Tidak dapat terhubung"
     },
     "turn": {

@@ -308,6 +308,7 @@
     "stopConfirm": "라이브 스트림 종료"
   },
   "captions": {
+    "downloadTranscript": "회의 대화록 다운로드",
     "hide": "자막 숨기기",
     "show": "자막 표시",
     "turningOn": "실시간 자막을 켜는 중…",

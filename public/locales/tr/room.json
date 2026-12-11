@@ -310,6 +310,7 @@
     "stopConfirm": "Canlı yayını bitir"
   },
   "captions": {
+    "downloadTranscript": "Konuşma dökümünü indir",
     "hide": "Altyazıları gizle",
     "show": "Altyazıları göster",
     "turningOn": "Canlı altyazılar açılıyor…",

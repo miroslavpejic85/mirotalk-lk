@@ -314,6 +314,7 @@
     "stopConfirm": "Zakończ transmisję"
   },
   "captions": {
+    "downloadTranscript": "Pobierz transkrypcję",
     "hide": "Ukryj napisy",
     "show": "Pokaż napisy",
     "turningOn": "Włączanie napisów na żywo…",

@@ -312,6 +312,7 @@
     "stopConfirm": "Termina diretta"
   },
   "captions": {
+    "downloadTranscript": "Scarica la trascrizione",
     "hide": "Nascondi sottotitoli",
     "show": "Mostra sottotitoli",
     "turningOn": "Attivazione dei sottotitoli in tempo reale…",

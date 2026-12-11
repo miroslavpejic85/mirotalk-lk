@@ -6,7 +6,7 @@
 // The call opens in an iframe in the widget when the site may show the app in one (EMBED_ALLOWED_ORIGINS, or the
 // same site), otherwise in a new tab. With checkOnlineStatus, it asks the server every half minute whether a host
 // or co-host is in the room (only for rooms in WIDGET_ONLINE_ROOMS).
-import type { EmbedMessage, WidgetInfo } from '../../shared/api.ts';
+import type { EmbedCommand, WidgetInfo } from '../../shared/api.ts';
 
 export type Call = 'audio' | 'video' | 'join';
 type Theme = 'dark' | 'light';
@@ -516,7 +516,7 @@ export class MiroTalkWidget {
         this.#render();
     }
 
-    // The call disappears at once, but its iframe stays until the meeting has left (see js/features/meeting/embed.ts),
+    // The call disappears at once, but its iframe stays until the meeting has left (see js/features/embed/),
     // or for LEAVE_WAIT_MS at most.
     #endCall() {
         const frame = this.#frame;
@@ -538,7 +538,7 @@ export class MiroTalkWidget {
             },
             { signal: done.signal },
         );
-        const leave: EmbedMessage = { type: 'mirotalk:leave' };
+        const leave: EmbedCommand = { type: 'mirotalk:leave' };
         frame.contentWindow?.postMessage(leave, this.#base);
     }
 

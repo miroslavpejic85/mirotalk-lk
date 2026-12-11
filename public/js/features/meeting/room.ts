@@ -29,7 +29,6 @@ import { endedByTimeLimit } from '../meeting-timer/index.ts';
 import { takeLobbyScreen } from '../media/index.ts';
 import { startPreview, startPreviewMic, stopPreview, stopPreviewMic, takePreviewTrack } from '../media/index.ts';
 import { initRoomAudio, syncAudioPlayback } from './audio.ts';
-import { initEmbedLeave } from './embed.ts';
 import { updateCount } from './room-view.ts';
 import { NO_CAPABILITIES, setState, state } from '../../core/state.ts';
 import { confirmDialog } from '../../common/ui/confirm.ts';
@@ -270,7 +269,6 @@ export function initRoom(): void {
     onLanguageChanged(updateCount);
     els.btnLeave.addEventListener('click', fireAndForget(leave));
     initRoomAudio();
-    initEmbedLeave();
     window.addEventListener('pagehide', () => {
         if (state.room) void disconnectRoom(state.room);
     });

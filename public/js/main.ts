@@ -15,6 +15,7 @@ import { initCaptions } from './features/captions/index.ts';
 import { initChat } from './features/chat/index.ts';
 import { initControls } from './features/controls/index.ts';
 import { initE2ee } from './features/e2ee/index.ts';
+import { initEmbed } from './features/embed/index.ts';
 import { initFeedback } from './features/feedback/index.ts';
 import { initHand } from './features/hand/index.ts';
 import { initHostUi } from './features/host/index.ts';
@@ -73,4 +74,6 @@ initE2ee();
 initLobby();
 initNetworkCheck();
 initPwa();
+// Once everything listens: it tells a site embedding the app that it may send commands.
+initEmbed();
 void initAuth();

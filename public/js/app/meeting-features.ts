@@ -12,6 +12,13 @@ import {
 } from '../features/chat/index.ts';
 import { setMoreMenuOpen, updateControls } from '../features/controls/index.ts';
 import { resetE2ee, showE2ee, warnEncryptionError } from '../features/e2ee/index.ts';
+import {
+    embedJoined,
+    embedLeft,
+    embedMediaChanged,
+    embedParticipantJoined,
+    embedParticipantLeft,
+} from '../features/embed/index.ts';
 import { askFeedback, startFeedback } from '../features/feedback/index.ts';
 import { applyLocalEffects, stopFileShare } from '../features/media/index.ts';
 import { t } from '../common/i18n.ts';
@@ -138,8 +145,11 @@ register('people', { onConnected: () => refreshPeople() });
 register('chat recipients', { onConnected: () => updateChatRecipients() });
 register('pip', { onConnected: () => enablePip() });
 register('feedback', { onConnected: (_room, { room, feedback }) => startFeedback(room, feedback) });
+// Last: the site embedding the meeting hears of it once it's all set up.
+register('embed', { onConnected: embedJoined });
 register('controls', { onMediaPublished: () => updateControls() });
 register('hand', { onMediaPublished: () => updateHandButton() });
+register('embed', { onMediaPublished: embedMediaChanged });
 
 // People joining, leaving, speaking, and changing their name or attributes (hand, role).
 register('captions agent', { onAgentChanged: () => syncCaptions() });
@@ -170,6 +180,7 @@ register('presence', {
     onParticipantJoined: (p) => announcePresence(p, 'joined'),
     onParticipantLeft: (p) => announcePresence(p, 'left'),
 });
+register('embed', { onParticipantJoined: embedParticipantJoined, onParticipantLeft: embedParticipantLeft });
 register('hand', { onParticipantAttributesChanged: onHandAttributeChanged });
 register('role', { onParticipantAttributesChanged: onRoleAttributeChanged });
 register('attendee', {
@@ -200,6 +211,7 @@ register('person', {
 });
 register('controls', { onTrackChanged: (p) => p.isLocal && updateControls() });
 register('settings', { onTrackChanged: (p) => p.isLocal && updateCameraPreview() });
+register('embed', { onTrackChanged: (p) => p.isLocal && embedMediaChanged(state.room) });
 register('effects', {
     onLocalTrackPublished: async (pub) => {
         await applyLocalEffects(pub);
@@ -273,5 +285,6 @@ register('more menu', { onLeft: () => setMoreMenuOpen(false) });
 register('share card', { onLeft: () => hideShareCard() });
 register('invite', { onLeft: () => closeInvite() });
 register('room view', { onLeft: hideRoom });
+register('embed', { onLeft: embedLeft });
 // Last: the lobby is back behind the dialog.
 register('feedback', { onLeft: () => askFeedback() });

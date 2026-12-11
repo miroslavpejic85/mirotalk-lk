@@ -77,9 +77,37 @@ export interface WidgetInfo {
     online?: boolean;
 }
 
-// Sent with postMessage between a site and the meeting in its iframe: the site asks it to leave (e.g. the support
-// widget's End call) and it answers once it has, so the site can remove the iframe.
-export type EmbedMessage = { type: 'mirotalk:leave' } | { type: 'mirotalk:left' };
+// The Embed API (public/js/features/embed/): what a site showing the meeting in an iframe (EMBED_ALLOWED_ORIGINS)
+// and the meeting say to each other with postMessage. The site sends commands:
+//   join                  joins from the lobby, as its Join button would
+//   leave                 leaves; always answered with `left`, also when not in the meeting (e.g. the support
+//                         widget's End call waits for it before removing the iframe)
+//   set-microphone / set-camera   turns yours on or off in the meeting, as its buttons would
+export type EmbedCommand =
+    | { type: 'mirotalk:join' }
+    | { type: 'mirotalk:leave' }
+    | { type: 'mirotalk:set-microphone'; on: boolean }
+    | { type: 'mirotalk:set-camera'; on: boolean };
+
+// Someone in the meeting, as the events describe them.
+export interface EmbedParticipant {
+    identity: string;
+    name: string;
+}
+
+// ...and the meeting tells it what happens:
+//   ready                 it listens for commands
+//   joined                you joined `room` as `identity` / `name`; `participants` were already in it
+//   left                  you left (or were removed, or the meeting ended)
+//   participant-joined / participant-left   someone else joined or left
+//   media-changed         your microphone, camera or screen share went on or off
+export type EmbedEvent =
+    | { type: 'mirotalk:ready' }
+    | ({ type: 'mirotalk:joined'; room: string; participants: EmbedParticipant[] } & EmbedParticipant)
+    | { type: 'mirotalk:left' }
+    | ({ type: 'mirotalk:participant-joined' } & EmbedParticipant)
+    | ({ type: 'mirotalk:participant-left' } & EmbedParticipant)
+    | { type: 'mirotalk:media-changed'; microphone: boolean; camera: boolean; screen: boolean };
 
 // POST /api/knock: still waiting, or let in (403 KNOCK_DENIED when turned away).
 export type KnockStatus = { status: 'waiting' } | (JoinInfo & { status: 'admitted' });

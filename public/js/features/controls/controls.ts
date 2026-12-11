@@ -99,6 +99,15 @@ const toggleCam = () =>
         (err) => toast(mediaErrorMessage(err, 'camera', t), 'error'),
     );
 
+// In the meeting, turn yours on or off as the buttons would (for the Embed API), if it isn't already.
+export function setMicrophoneOn(on: boolean) {
+    return state.room && isMicrophoneOn(state.room) !== on ? toggleMic() : undefined;
+}
+
+export function setCameraOn(on: boolean) {
+    return state.room && isCameraOn(state.room) !== on ? toggleCam() : undefined;
+}
+
 const switchCam = () =>
     toggleLocalMedia(
         'cam',

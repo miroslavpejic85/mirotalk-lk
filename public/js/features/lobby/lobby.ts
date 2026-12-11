@@ -223,13 +223,27 @@ function scheduleForLater() {
 
 // A site embedding the app may load it in an iframe it keeps hidden (e.g. a tab not opened yet): wait until the
 // page is on screen, so the browser asks for the camera and microphone when people see the lobby, not before.
-function whenOnScreen(fn: () => void) {
-    const observer = new IntersectionObserver((entries) => {
-        if (!entries.some((entry) => entry.isIntersecting)) return;
-        observer.disconnect();
-        fn();
+function onScreen(): Promise<void> {
+    return new Promise((resolve) => {
+        const observer = new IntersectionObserver((entries) => {
+            if (!entries.some((entry) => entry.isIntersecting)) return;
+            observer.disconnect();
+            resolve();
+        });
+        observer.observe(document.documentElement);
     });
-    observer.observe(document.documentElement);
+}
+
+// Settles once the lobby's camera and microphone previews have started (or couldn't), with the page on screen.
+let previewsStarted: Promise<unknown> = Promise.resolve();
+
+// Joins as the Join button would, for a link's join=1 and the Embed API, unless already joining, waiting to be let in
+// or in the meeting. It waits for the previews, so the browser asks for the camera and microphone first and the
+// meeting takes over the camera already running.
+export async function requestJoin(): Promise<void> {
+    await previewsStarted;
+    if (state.room || waiting || els.joinBtn.disabled) return;
+    els.joinForm.requestSubmit();
 }
 
 function toggleMediaPref(pref: 'micOn' | 'camOn') {
@@ -281,12 +295,6 @@ export function initLobby(): void {
     });
 
     (els.nameInput.value ? els.joinBtn : els.nameInput).focus();
-    whenOnScreen(
-        fireAndForget(async () => {
-            // Joining right away waits for the previews, so the browser asks for the camera and microphone first
-            // and the meeting takes over the camera already running.
-            await Promise.allSettled([startPreview(), startPreviewMic()]);
-            if (launch.join) els.joinForm.requestSubmit();
-        }),
-    );
+    previewsStarted = onScreen().then(() => Promise.allSettled([startPreview(), startPreviewMic()]));
+    if (launch.join) void requestJoin();
 }

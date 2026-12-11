@@ -1,11 +1,11 @@
 {
   "name": "mirotalk-lk",
-  "version": "1.4.1",
+  "version": "1.5.0",
   "description": "Simple, production-ready WebRTC video conferencing powered by LiveKit",
   "main": "src/server.ts",
   "scripts": {
     "test": "node --test",
-    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='shared/**' --test-coverage-include='public/js/common/utils/**' --test-coverage-include='public/js/core/{lifecycle,messages}.ts' --test-coverage-include='public/js/features/chat/{model,transport}.ts' --test-coverage-include='public/js/features/host/policy.ts' --test-coverage-include='public/js/features/recording/{choice,recovery,media,uploader,browser-recording}.ts' --test-coverage-include='public/js/features/whiteboard/sync.ts' --test-coverage-include='public/js/features/network-check/report.ts' --test-coverage-include='public/js/features/invite/calendar.ts' --test-coverage-include='public/js/features/feedback/survey-link.ts' --test-coverage-include='public/js/features/lobby/launch.ts' --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90",
+    "test:coverage": "node --test --experimental-test-coverage --test-coverage-include='src/**' --test-coverage-include='shared/**' --test-coverage-include='public/js/common/utils/**' --test-coverage-include='public/js/core/{lifecycle,messages}.ts' --test-coverage-include='public/js/features/chat/{model,transport}.ts' --test-coverage-include='public/js/features/host/policy.ts' --test-coverage-include='public/js/features/recording/{choice,recovery,media,uploader,browser-recording}.ts' --test-coverage-include='public/js/features/whiteboard/sync.ts' --test-coverage-include='public/js/features/network-check/report.ts' --test-coverage-include='public/js/features/invite/calendar.ts' --test-coverage-include='public/js/features/feedback/survey-link.ts' --test-coverage-include='public/js/features/lobby/launch.ts' --test-coverage-include='public/js/features/embed/messages.ts' --test-coverage-lines=95 --test-coverage-branches=85 --test-coverage-functions=90",
     "test:e2e": "playwright test",
     "lint": "eslint . && oxlint && prettier --check .",
     "typecheck": "tsc -p tsconfig.json && tsc -p tsconfig.client.json && tsc -p tsconfig.sw.json && tsc -p tsconfig.test.json",

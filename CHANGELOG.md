@@ -4,6 +4,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- An Embed API for sites showing meetings in an iframe (`EMBED_ALLOWED_ORIGINS`): with `postMessage`, the site can join, leave, and turn the microphone and camera on or off, and hears when you join or leave, when others come and go, and when your microphone, camera or screen share changes. Try it with `examples/embed.html`.
+
 ### Fixed
 
 - On small screens, the connection test's Done button stays on the right when it wraps onto its own line.

@@ -113,9 +113,20 @@ How sites use it (attributes, options, `WIDGET_ONLINE_ROOMS`) is in the user doc
 - [`public/js/widget.ts`](../public/js/widget.ts) is served at `/widget.js` as a classic script (`format: 'iife'`, see `ts-modules.ts`), with `Cross-Origin-Resource-Policy: cross-origin` so other sites may load it. It can't import anything at run time (type imports only), so it's self-contained; its option parsing and links are exported for [`test/widget.test.ts`](../test/widget.test.ts). Its UI lives in a shadow root with a constructed stylesheet, out of reach of the page's CSS and CSP.
 - `GET /api/widget` ([`routes/widget.ts`](../src/routes/widget.ts)) tells it whether the asking site may embed the app (its `Origin` in `EMBED_ALLOWED_ORIGINS`) and, for rooms in `WIDGET_ONLINE_ROOMS` only, whether a host or co-host is in the room (`roomAccess.isHostPresent`). The call opens in an iframe when it may, in a new tab otherwise.
 - The lobby reads the link's `name`, `mic`, `cam` and `join` ([`launch.ts`](../public/js/features/lobby/launch.ts)). `join=1` only counts inside an iframe: only allowed sites can embed the app, while anyone can send a link.
-- End call posts `mirotalk:leave` to the iframe and waits for `mirotalk:left` before removing it ([`embed.ts`](../public/js/features/meeting/embed.ts), `EmbedMessage` in `shared/api.ts`): an iframe removed at once can't finish `room.disconnect()`, and the others would still see the visitor for a while.
+- End call posts `mirotalk:leave` to the iframe and waits for `mirotalk:left` before removing it (the [Embed API](#embed-api)): an iframe removed at once can't finish `room.disconnect()`, and the others would still see the visitor for a while.
 - To try it locally, open [`examples/widget.html`](../examples/widget.html) from another port (the steps are at its top): `python3 -m http.server 8080 -d examples`, with `EMBED_ALLOWED_ORIGINS=http://localhost:8080` and `WIDGET_ONLINE_ROOMS=support` in `.env`.
 - [`e2e/widget.spec.ts`](../e2e/widget.spec.ts) shows it on another site's page with `openLobby(..., { site: true })` (no service worker, local network access allowed).
+
+## Embed API
+
+How sites use it (commands, events, an example) is in the user docs: [Integration](https://docs.mirotalk.com/mirotalk-lk/integration/#embed-api). Here is how it's built:
+
+- The messages are `EmbedCommand` (site → meeting) and `EmbedEvent` (meeting → site) in [`shared/api.ts`](../shared/api.ts); the widget uses the same types.
+- [`features/embed/`](../public/js/features/embed/): `messages.ts` reads commands (only known, complete ones; unit tested in [`test/embed.test.ts`](../test/embed.test.ts)), `bridge.ts` runs them and posts the events. It only listens when the app is in an iframe, and only to its parent window.
+- Commands do what the UI would: `join` is the lobby's `requestJoin()` (also behind a link's `join=1`), `set-microphone` / `set-camera` are the controls' `setMicrophoneOn()` / `setCameraOn()`, `leave` disconnects without the host's "End for everyone?" question.
+- Events come from meeting hooks registered under `embed` in `app/meeting-features.ts` (`joined` last in `onConnected`, `left` in `onLeft`), and `ready` from `initEmbed()`, called last in `main.ts`.
+- Events go to the parent with the target origin `'*'`: only this site and `EMBED_ALLOWED_ORIGINS` may frame the app (CSP `frame-ancestors`), and the iframe can't read its parent's origin.
+- To try it locally, open [`examples/embed.html`](../examples/embed.html) from another port, like the widget's example. [`e2e/embed.spec.ts`](../e2e/embed.spec.ts) drives it from a site's page.
 
 ## Translations (i18n)
 
@@ -292,8 +303,9 @@ public/                 browser client (TypeScript ES modules, served type-strip
       meeting-features.ts  what each feature does at each meeting hook, in order (the role before the controls...)
     features/           one folder per feature: index.ts is its public API, the other files are its own
       meeting/          the connection: join, publish your camera / microphone, leave (room.ts); the meeting page
-                        (room-view.ts); everyone else's sound (audio.ts); leaving when the site around it asks
-                        (embed.ts)
+                        (room-view.ts); everyone else's sound (audio.ts)
+      embed/            the Embed API: commands from the site around the iframe and events back to it
+                        (bridge.ts), reading them (messages.ts)
       lobby/            join form (waiting for the host, or to be let in), Schedule for later, what a link may
                         set (launch.ts: ?name=, mic, cam, join)
       auth/             host sign-in / sign-out in the lobby

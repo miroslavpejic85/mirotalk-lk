@@ -7,6 +7,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Added
 
 - More options → Stats shows the microphone and camera tracks this browser sends and receives, including bitrate, codec, packet loss and video dimensions ([#10](https://github.com/miroslavpejic85/mirotalk-lk/issues/10)).
+- During a meeting, anyone receiving live captions can use **More → Download transcript** to save the finished lines and speaker names as a text file ([#7](https://github.com/miroslavpejic85/mirotalk-lk/issues/7)).
 - With the home page on (`LANDING_ENABLED=true`), the lobby's MiroTalk LK logo links back to it, also for people who arrived by an invite link.
 - Six more virtual backgrounds, named in all 19 languages: Living room, Café, Minimal wall, City skyline, Soft gradient and Dark studio (12 built-in images in all).
 - Your own branding for self-hosted instances, from `.env` instead of patching the source: `BRAND_NAME`, `BRAND_TAGLINE` and `BRAND_LOGO` replace MiroTalk LK's name, the lobby's tagline (in every language; empty hides it) and the logo in the lobby, the browser tab, the favicon, the offline page, the installed app's name and icon, and the home page's header and footer (its texts about MiroTalk LK and the attribution stay). `BRAND_NAME` is also the default link preview title. The logo is a path on the server, e.g. a `./brand` folder mounted at `/app/public/brand` ([#6](https://github.com/miroslavpejic85/mirotalk-lk/issues/6)).
@@ -23,6 +24,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 - The lobby's network check works with a LiveKit server that doesn't create rooms on join (`room.auto_create: false`, common when the server is shared with other apps): the check's room is now created up front, like a meeting's ([#5](https://github.com/miroslavpejic85/mirotalk-lk/issues/5)).
 - No more `express-rate-limit` deprecation warning (`WRN_ERL_DEPRECATED_DEFAULT_EXPORT`) on server start.
+- Vendor assets now load when the project is in or under a dot-prefixed directory ([#11](https://github.com/miroslavpejic85/mirotalk-lk/issues/11)).
 
 ## [1.3.0] - 2026-12-08
 

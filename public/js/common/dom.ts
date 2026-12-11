@@ -158,6 +158,7 @@ export const els = {
     btnHand: $<HTMLButtonElement>('btn-hand'),
     btnReactions: $<HTMLButtonElement>('btn-reactions'),
     btnCaptions: $<HTMLButtonElement>('btn-captions'),
+    btnCaptionTranscript: $<HTMLButtonElement>('btn-caption-transcript'),
     btnWhiteboard: $<HTMLButtonElement>('btn-whiteboard'),
     whiteboard: $('whiteboard'),
     whiteboardLoading: $('whiteboard-loading'),

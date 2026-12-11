@@ -318,6 +318,7 @@
     "stopConfirm": "ライブ配信を終了"
   },
   "captions": {
+    "downloadTranscript": "文字起こしをダウンロード",
     "hide": "字幕を非表示",
     "show": "字幕を表示",
     "turningOn": "ライブ字幕をオンにしています…",

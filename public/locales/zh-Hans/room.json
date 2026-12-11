@@ -318,6 +318,7 @@
     "stopConfirm": "结束直播"
   },
   "captions": {
+    "downloadTranscript": "下载转写文本",
     "hide": "隐藏字幕",
     "show": "显示字幕",
     "turningOn": "正在开启实时字幕…",

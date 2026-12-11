@@ -318,6 +318,7 @@
     "stopConfirm": "Kết thúc phát trực tiếp"
   },
   "captions": {
+    "downloadTranscript": "Tải xuống bản chép lời",
     "hide": "Ẩn phụ đề",
     "show": "Hiện phụ đề",
     "turningOn": "Đang bật phụ đề trực tiếp…",

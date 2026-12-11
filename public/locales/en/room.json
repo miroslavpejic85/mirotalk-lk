@@ -320,6 +320,7 @@
     "stopConfirm": "End live stream"
   },
   "captions": {
+    "downloadTranscript": "Download transcript",
     "hide": "Hide captions",
     "show": "Show captions",
     "turningOn": "Turning on live captions…",

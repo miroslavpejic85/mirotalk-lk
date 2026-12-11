@@ -318,6 +318,7 @@
     "stopConfirm": "Akhiri siaran langsung"
   },
   "captions": {
+    "downloadTranscript": "Unduh transkrip",
     "hide": "Sembunyikan teks",
     "show": "Tampilkan teks",
     "turningOn": "Mengaktifkan teks langsung…",

@@ -320,6 +320,7 @@
     "stopConfirm": "Livestream beëindigen"
   },
   "captions": {
+    "downloadTranscript": "Transcript downloaden",
     "hide": "Ondertiteling verbergen",
     "show": "Ondertiteling tonen",
     "turningOn": "Live ondertiteling aanzetten…",

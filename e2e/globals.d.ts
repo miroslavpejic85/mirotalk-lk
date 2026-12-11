@@ -11,4 +11,6 @@ interface Window {
     __opened: string[];
     // How many times the page asked for the camera or microphone (meeting.spec).
     __mediaRequests: number;
+    // Track reports requested by the Stats panel (stats.spec).
+    __statsReads: number;
 }

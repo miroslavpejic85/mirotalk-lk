@@ -820,6 +820,28 @@
                     </div>
                 </aside>
 
+                <aside id="stats-panel" class="side-panel" tabindex="-1" hidden aria-labelledby="stats-title">
+                    <header class="panel-header">
+                        <h2 id="stats-title" class="panel-title" data-i18n="room:stats.title">Stats</h2>
+                        <button
+                            id="stats-close"
+                            class="ghost-btn"
+                            type="button"
+                            aria-label="Close"
+                            title="Close"
+                            data-i18n="[aria-label]common:close;[title]common:close"
+                        >
+                            <svg viewBox="0 0 24 24" aria-hidden="true">
+                                <path
+                                    d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"
+                                />
+                            </svg>
+                        </button>
+                    </header>
+                    <p id="stats-reconnecting" data-i18n="room:connection.reconnecting" hidden>Reconnecting...</p>
+                    <div id="stats-content"></div>
+                </aside>
+
                 <aside
                     id="notes-panel"
                     class="side-panel notes-panel"
@@ -1307,6 +1329,20 @@
                                 <span class="label" data-i18n="room:captions.downloadTranscript">
                                     Download transcript
                                 </span>
+                            </button>
+                            <button
+                                id="btn-stats"
+                                class="ctrl-btn"
+                                type="button"
+                                aria-controls="stats-panel"
+                                aria-expanded="false"
+                                data-tooltip="Stats"
+                                data-i18n="[data-tooltip]room:stats.title"
+                            >
+                                <svg viewBox="0 0 24 24" aria-hidden="true">
+                                    <path d="M3 21V10h4v11H3Zm7 0V3h4v18h-4Zm7 0V7h4v14h-4Z" />
+                                </svg>
+                                <span class="label" data-i18n="room:stats.title">Stats</span>
                             </button>
                             <button
                                 id="btn-settings"

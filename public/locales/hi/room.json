@@ -23,6 +23,16 @@
     "warning_one": "मीटिंग {{count, number}} मिनट में खत्म होगी",
     "warning_other": "मीटिंग {{count, number}} मिनट में खत्म होगी"
   },
+  "stats": {
+    "title": "आँकड़े",
+    "sending": "भेजा जा रहा है",
+    "receiving": "प्राप्त हो रहा है",
+    "bitrate": "बिटरेट (किलोबिट/सेकंड)",
+    "codec": "कोडेक",
+    "loss": "पैकेट हानि",
+    "dimensions": "फ़्रेम का आकार",
+    "unavailable": "अनुपलब्ध"
+  },
   "controls": {
     "label": "मीटिंग कंट्रोल",
     "invite": "लोगों को आमंत्रित करें",

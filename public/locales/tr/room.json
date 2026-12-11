@@ -23,6 +23,16 @@
     "warning_one": "Toplantı {{count, number}} dakika içinde sona erecek",
     "warning_other": "Toplantı {{count, number}} dakika içinde sona erecek"
   },
+  "stats": {
+    "title": "İstatistikler",
+    "sending": "Gönderim",
+    "receiving": "Alım",
+    "bitrate": "Bit hızı (kb/sn)",
+    "codec": "Kodek",
+    "loss": "Paket kaybı",
+    "dimensions": "Kare boyutları",
+    "unavailable": "Kullanılamıyor"
+  },
   "controls": {
     "label": "Toplantı kontrolleri",
     "invite": "Kişi davet et",

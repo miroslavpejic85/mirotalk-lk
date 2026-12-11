@@ -23,6 +23,16 @@
     "warning_one": "De vergadering eindigt over {{count, number}} minuut",
     "warning_other": "De vergadering eindigt over {{count, number}} minuten"
   },
+  "stats": {
+    "title": "Statistieken",
+    "sending": "Verzenden",
+    "receiving": "Ontvangen",
+    "bitrate": "Bitsnelheid (kbit/s)",
+    "codec": "Codec",
+    "loss": "Pakketverlies",
+    "dimensions": "Beeldafmetingen",
+    "unavailable": "Niet beschikbaar"
+  },
   "controls": {
     "label": "Vergaderknoppen",
     "invite": "Mensen uitnodigen",

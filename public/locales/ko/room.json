@@ -22,6 +22,16 @@
     "limit": "이 회의에는 시간 제한이 있습니다: {{time}}에 종료됩니다",
     "warning_other": "회의가 {{count, number}}분 후에 종료됩니다"
   },
+  "stats": {
+    "title": "통계",
+    "sending": "송신",
+    "receiving": "수신",
+    "bitrate": "비트 전송률(kbps)",
+    "codec": "코덱",
+    "loss": "패킷 손실률",
+    "dimensions": "프레임 크기",
+    "unavailable": "사용할 수 없음"
+  },
   "controls": {
     "label": "회의 컨트롤",
     "invite": "참가자 초대",

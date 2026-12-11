@@ -34,3 +34,5 @@ export type {
     ByteStreamHandler,
     TextStreamHandler,
 } from './sdk.ts';
+export { createTrackSampler } from './track-stats.ts';
+export type { TrackReading } from './track-stats.ts';

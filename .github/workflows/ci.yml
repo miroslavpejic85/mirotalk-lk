@@ -89,6 +89,10 @@ jobs:
                   docker run -d --name livekit -p 7880:7880 -p 7881:7881 -p 7882:7882/udp \
                     livekit/livekit-server:v1.13.11 --dev --bind 0.0.0.0 --node-ip 127.0.0.1
                   timeout 60 sh -c 'until curl -sf http://localhost:7880/ >/dev/null; do sleep 1; done'
+            # The runner image's Microsoft apt repository sometimes refuses requests (403), which fails the apt-get
+            # update below; the browser's dependencies all come from Ubuntu's own repositories.
+            - name: Drop the runner's Microsoft apt source
+              run: sudo grep -rl packages.microsoft.com /etc/apt/sources.list.d | xargs -r sudo rm -f
             - run: npx playwright install --with-deps chromium
             - run: npm run test:e2e
             - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2

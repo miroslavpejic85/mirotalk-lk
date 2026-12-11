@@ -147,11 +147,28 @@ test('summarizeSamples measures upload, round trip and packet loss', () => {
     assert(stats);
     assert.equal(stats.uploadKbps, 2100);
     assert.equal(stats.rttMs, 42);
+    assert(stats.lossPct !== null);
     assert.ok(Math.abs(stats.lossPct - (2 / 452) * 100) < 1e-9);
     // Without a bandwidth estimate (Firefox), what was sent counts.
     for (const s of samples) s.available = null;
     assert.equal(summarizeSamples(samples)?.uploadKbps, Math.round((350_000 * 8) / 1000 / 2));
     assert.equal(summarizeSamples(samples.slice(0, 1)), null);
+});
+
+test('a report keeps absent counters and relay transport distinct from measured zero and UDP', () => {
+    const candidate = { candidateType: 'relay' };
+    const outbound = { id: 'out', type: 'outbound-rtp', kind: 'video', packetsSent: 20 };
+    const remote = { id: 'in', type: 'remote-inbound-rtp', kind: 'video' };
+    for (const packetsLost of [undefined, 0]) {
+        const raw = chromeStats(candidate, {}, [outbound, { ...remote, packetsLost }]);
+        const stats = summarizeSamples([readSample(raw, 0), readSample(raw, 1000)]);
+        const result: CheckResult = { server: 'ok', media: 'ok', path: mediaPath(raw), stats };
+        const text = formatDiagnosticReport({ result, verdict: 'good' }, clientT(), 'en');
+        assert.match(text, /TURN, protocol unknown/);
+        assert.ok(text.includes(packetsLost === undefined ? 'packet loss Unavailable' : 'packet loss 0%'));
+    }
+    const empty = report(outbound);
+    assert.equal(summarizeSamples([readSample(empty, 0), readSample(empty, 1000)])?.uploadKbps, null);
 });
 
 test('assessCheck explains blocked UDP / TURN and weak connections', () => {

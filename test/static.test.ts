@@ -1,9 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createHash } from 'node:crypto';
+import { spawnSync } from 'node:child_process';
+import { mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
 import http from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { config, fakeRoomService, sourcePath, startServer } from './helpers.ts';
+import { config, fakeRoomService, rootDir, sourcePath, startServer } from './helpers.ts';
 import type { FakeRoomService, TestServer } from './helpers.ts';
 
 // The URL a module of public/js/ or shared/ is served at (`public/js/main.js` -> /js/main.js, or /js/main.ts).
@@ -40,6 +44,24 @@ test('serves index with security headers', async () => {
     assert.match(csp, /frame-ancestors 'self'(;|$)/);
     assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
     assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+test('serves the index from a project under a hidden directory', async (t) => {
+    const parent = await mkdtemp(path.join(tmpdir(), '.mirotalk-'));
+    t.after(() => rm(parent, { recursive: true, force: true }));
+    const rootDir = path.join(parent, 'project');
+    const publicDir = path.join(rootDir, 'public');
+    const html = '<!doctype html><title>Fixture lobby</title>';
+    await mkdir(publicDir, { recursive: true });
+    await writeFile(path.join(publicDir, 'index.html'), html);
+
+    const app = await startServer({ ...config, rootDir, isProd: true }, { roomService: fakeRoomService() });
+    t.after(() => app.close());
+    const res = await fetch(`${app.base}/`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /^text\/html\b/);
+    assert.equal(res.headers.get('cache-control'), 'public, max-age=3600');
+    assert.equal(await res.text(), html);
 });
 
 test('EMBED_ALLOWED_ORIGINS lets those sites show the app in an iframe', async () => {
@@ -98,6 +120,33 @@ test('serves livekit-client bundle', async () => {
     const res = await fetch(`${base}/vendor/livekit-client.umd.js`);
     assert.equal(res.status, 200);
     assert.match(res.headers.get('content-type') ?? '', /javascript/);
+    assert.ok((await res.arrayBuffer()).byteLength > 0);
+});
+
+test('resolves the LiveKit vendor bundle through a hidden checkout path', async (t) => {
+    const parent = await mkdtemp(path.join(tmpdir(), '.mirotalk-vendor-'));
+    t.after(() => rm(parent, { recursive: true, force: true }));
+    const checkout = path.join(parent, 'project');
+    await symlink(rootDir, checkout, 'junction');
+
+    // Run the real endpoint assertion with the SDK resolved through the hidden path, without copying node_modules.
+    const env = { ...process.env };
+    delete env.NODE_TEST_CONTEXT;
+    const result = spawnSync(
+        process.execPath,
+        [
+            '--preserve-symlinks',
+            '--preserve-symlinks-main',
+            '--test',
+            '--test-reporter=tap',
+            '--test-name-pattern=^serves livekit-client bundle$',
+            path.join(checkout, 'test/static.test.ts'),
+        ],
+        { env, encoding: 'utf8' },
+    );
+    assert.ifError(result.error);
+    assert.equal(result.status, 0, result.stdout + result.stderr);
+    assert.match(result.stdout, /^# pass 1$/m);
 });
 
 test('serves the QR encoder as a self-contained ES module', async () => {

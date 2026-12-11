@@ -57,6 +57,11 @@ function readLongpipeLivekit(): string {
         );
 }
 
+// For server-selected files, Express should apply its dotfile check within the asset directory.
+function sendAsset(res: Response, file: string, maxAge: string | number): void {
+    res.sendFile(path.basename(file), { root: path.dirname(file), maxAge });
+}
+
 // A page (index.html, landing.html), with the analytics and link preview tags when they're on and any `edit` of
 // its own (the template is cached in production; the Open Graph URLs are filled in per request unless OG_URL is set).
 function createPage(config: Config, file: string, edit?: (html: string) => string) {
@@ -65,7 +70,7 @@ function createPage(config: Config, file: string, edit?: (html: string) => strin
     let template: string | null = null;
     return (req: Request, res: Response, cacheSeconds = 0): void => {
         if (!stats && !openGraph && !edit) {
-            res.sendFile(file, { maxAge: cacheSeconds * 1000 });
+            sendAsset(res, file, cacheSeconds * 1000);
             return;
         }
         const read = () => {
@@ -119,7 +124,7 @@ function mountVendor(
     // The client SDK, and its worker that encrypts and decrypts media and data in end-to-end encrypted meetings.
     for (const file of ['livekit-client.umd.js', 'livekit-client.e2ee.worker.js']) {
         app.get(`/vendor/${file}`, (req, res) =>
-            res.sendFile(path.join(path.dirname(require.resolve('livekit-client')), file), { maxAge: maxAge('7d') }),
+            sendAsset(res, path.join(path.dirname(require.resolve('livekit-client')), file), maxAge('7d')),
         );
     }
     // Video effects & noise suppression (https://github.com/sb2702/longpipe), loaded on demand by the client.
@@ -134,17 +139,17 @@ function mountVendor(
     );
     for (const [file, pkg] of Object.entries(I18NEXT_VENDOR)) {
         const moduleFile = modulePath(pkg);
-        app.get(`/vendor/${file}`, (req, res) => res.sendFile(moduleFile, { maxAge: maxAge('7d') }));
+        app.get(`/vendor/${file}`, (req, res) => sendAsset(res, moduleFile, maxAge('7d')));
     }
     // Self-contained ES module QR encoder for the share card (see public/js/features/invite/share-card.ts).
     const uqrModule = modulePath('uqr');
-    app.get('/vendor/uqr.js', (req, res) => res.sendFile(uqrModule, { maxAge: maxAge('7d') }));
+    app.get('/vendor/uqr.js', (req, res) => sendAsset(res, uqrModule, maxAge('7d')));
     // The chat's emoji picker (https://github.com/missive/emoji-mart), loaded when it's first opened, with its
     // emoji data and translations served from here rather than its CDN.
     const emojiMart = emojiMartModule();
-    app.get('/vendor/emoji-mart.js', (req, res) => res.sendFile(emojiMart, { maxAge: maxAge('7d') }));
+    app.get('/vendor/emoji-mart.js', (req, res) => sendAsset(res, emojiMart, maxAge('7d')));
     app.get('/vendor/emoji-mart/data.json', (req, res) =>
-        res.sendFile(path.join(emojiMartData, 'sets/15/native.json'), { maxAge: maxAge('7d') }),
+        sendAsset(res, path.join(emojiMartData, 'sets/15/native.json'), maxAge('7d')),
     );
     app.use(
         '/vendor/emoji-mart/i18n',
@@ -167,7 +172,7 @@ function mountVendor(
             res.send(contents);
         });
         app.get('/vendor/excalidraw/index.css', (req, res) =>
-            res.sendFile(path.join(excalidrawDist, 'index.css'), { maxAge: maxAge('1h') }),
+            sendAsset(res, path.join(excalidrawDist, 'index.css'), maxAge('1h')),
         );
         app.use(
             '/vendor/excalidraw/fonts',

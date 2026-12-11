@@ -1,6 +1,9 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createHash } from 'node:crypto';
+import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
 import http from 'node:http';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { config, fakeRoomService, sourcePath, startServer } from './helpers.ts';
@@ -40,6 +43,24 @@ test('serves index with security headers', async () => {
     assert.match(csp, /frame-ancestors 'self'(;|$)/);
     assert.equal(res.headers.get('x-frame-options'), 'SAMEORIGIN');
     assert.equal(res.headers.get('x-powered-by'), null);
+});
+
+test('serves the index from a project under a hidden directory', async (t) => {
+    const parent = await mkdtemp(path.join(tmpdir(), '.mirotalk-'));
+    t.after(() => rm(parent, { recursive: true, force: true }));
+    const rootDir = path.join(parent, 'project');
+    const publicDir = path.join(rootDir, 'public');
+    const html = '<!doctype html><title>Fixture lobby</title>';
+    await mkdir(publicDir, { recursive: true });
+    await writeFile(path.join(publicDir, 'index.html'), html);
+
+    const app = await startServer({ ...config, rootDir, isProd: true }, { roomService: fakeRoomService() });
+    t.after(() => app.close());
+    const res = await fetch(`${app.base}/`);
+    assert.equal(res.status, 200);
+    assert.match(res.headers.get('content-type') ?? '', /^text\/html\b/);
+    assert.equal(res.headers.get('cache-control'), 'public, max-age=3600');
+    assert.equal(await res.text(), html);
 });
 
 test('EMBED_ALLOWED_ORIGINS lets those sites show the app in an iframe', async () => {

@@ -9,6 +9,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - An Embed API for sites showing meetings in an iframe (`EMBED_ALLOWED_ORIGINS`): with `postMessage`, the site can join, leave, and turn the microphone and camera on or off, and hears when you join or leave, when others come and go, and when your microphone, camera or screen share changes. Try it with `examples/embed.html`.
 - Prebuilt Docker images on Docker Hub for `amd64` and `arm64`: `mirotalk/lk` and `mirotalk/lk-agent` (live captions), published by CI as `:latest` from `main` and with the version from each release tag. `docker-compose.yml` now names its images after them, so `docker compose pull && docker compose up -d` runs them without building; `up -d --build` still builds from the checkout.
 
+### Changed
+
+- The "Live captions are on" notice now also says that anyone in the meeting can download a transcript, so speakers know their words may be saved. It stays on screen a little longer to be read.
+
 ### Fixed
 
 - On small screens, the connection test's Done button stays on the right when it wraps onto its own line.

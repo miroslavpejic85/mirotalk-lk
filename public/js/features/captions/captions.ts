@@ -125,7 +125,7 @@ export function syncCaptions(): void {
     if (now !== on) {
         on = now;
         if (on) {
-            toast(t('room:captions.onNotice', { context: shown ? '' : 'hidden' }), 'info', 6000);
+            toast(t('room:captions.onNotice', { context: shown ? '' : 'hidden' }), 'info', 8000);
         } else {
             clearLines();
             if (state.room) toast(t('room:captions.off'), 'info');

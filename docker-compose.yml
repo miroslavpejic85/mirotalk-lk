@@ -1,7 +1,7 @@
 services:
     app:
         build: .
-        image: mirotalk-lk:latest
+        image: mirotalk/lk:latest
         container_name: mirotalk-lk
         restart: unless-stopped
         env_file: .env
@@ -75,7 +75,7 @@ services:
     # cloud services (set STT_API_KEY). It joins meetings over the Docker network like egress.
     agent:
         build: ./agent
-        image: mirotalk-lk-agent:latest
+        image: mirotalk/lk-agent:latest
         container_name: mirotalk-lk-agent
         restart: unless-stopped
         profiles: [captions]

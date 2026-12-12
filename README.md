@@ -84,6 +84,41 @@ npm run dev
 Open http://localhost:3030, then open the invite link in another tab or browser.
 
 <details>
+<summary><strong>🐳 Run with Docker</strong></summary>
+
+<br />
+
+Prebuilt images for `amd64` and `arm64` are on Docker Hub: [`mirotalk/lk`](https://hub.docker.com/r/mirotalk/lk) and, for live captions, [`mirotalk/lk-agent`](https://hub.docker.com/r/mirotalk/lk-agent).
+
+**With Docker Compose** (the app plus its own LiveKit server):
+
+```bash
+git clone https://github.com/miroslavpejic85/mirotalk-lk.git
+cd mirotalk-lk
+cp .env.example .env
+
+# put the generated key and secret in .env (LIVEKIT_API_KEY, LIVEKIT_API_SECRET)
+docker run --rm livekit/livekit-server:v1.13.11 generate-keys
+
+docker compose pull
+docker compose up -d
+```
+
+**With `docker run`** (only the app, with [LiveKit Cloud](https://cloud.livekit.io)):
+
+```bash
+docker run -d --name mirotalk-lk -p 3030:3030 \
+    -e LIVEKIT_URL=wss://<your-project>.livekit.cloud \
+    -e LIVEKIT_API_KEY=<your key> \
+    -e LIVEKIT_API_SECRET=<your secret> \
+    mirotalk/lk:latest
+```
+
+Either way, open http://localhost:3030. On a public server, put HTTPS in front: see [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/).
+
+</details>
+
+<details>
 <summary><strong>☁️ Run on a server or LiveKit Cloud</strong></summary>
 
 <br />
@@ -139,6 +174,15 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 ## Contributing
 
 Contributions are welcome! See [CONTRIBUTING.md](CONTRIBUTING.md) and the [Code of Conduct](CODE_OF_CONDUCT.md); what changed in each release is in [CHANGELOG.md](CHANGELOG.md). Please report security problems privately as described in [SECURITY.md](SECURITY.md).
+
+## Acknowledgements
+
+MiroTalk LK stands on the shoulders of great open-source projects:
+
+- [LiveKit](https://livekit.io): the WebRTC media server, SDKs, Egress and Agents behind every meeting, recording and caption.
+- [Longpipe](https://www.npmjs.com/package/longpipe): virtual backgrounds and noise suppression, right in the browser.
+- [Excalidraw](https://excalidraw.com): the shared whiteboard.
+- [Emoji Mart](https://github.com/missive/emoji-mart): the emoji picker.
 
 ## License
 

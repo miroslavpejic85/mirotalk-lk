@@ -147,7 +147,7 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 | [Host controls & room access](https://docs.mirotalk.com/mirotalk-lk/host-controls/) | Host and co-host roles, moderation, passwords, waiting room, webinar mode, sign-in & SSO            |
 | [Configuration](https://docs.mirotalk.com/mirotalk-lk/configuration/)               | All environment variables                                                                           |
 | [Self-hosting](https://docs.mirotalk.com/mirotalk-lk/self-hosting/)                 | Install, update and uninstall scripts for Ubuntu, Nginx + Let's Encrypt                             |
-| [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/)          | Docker Compose, HTTPS, firewall, checklist, monitoring, TURN/TLS                                    |
+| [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/)          | Docker Compose, HTTPS, firewall, checklist, monitoring, TURN (coturn)                               |
 | [Scaling](https://docs.mirotalk.com/mirotalk-lk/scaling/)                           | Several app instances with Redis, LiveKit clusters & regions, Egress / captions workers             |
 | [Recording](https://docs.mirotalk.com/mirotalk-lk/recording/)                       | Recording with LiveKit Egress or in the host's browser, locally or to S3                            |
 | [Live streaming](https://docs.mirotalk.com/mirotalk-lk/streaming/)                  | Stream meetings to YouTube, Twitch, Facebook or any RTMP server                                     |

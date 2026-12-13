@@ -376,9 +376,10 @@ AGENTS.md               the short guide for contributors and AI coding agents: c
 docs/                   development guide and roadmap (the user guides are at docs.mirotalk.com/mirotalk-lk);
                         assets/ has the README hero, screenshots and marketing images
 docker-compose.yml      app + LiveKit + Redis (+ Egress with --profile recording, captions agent with
-                        --profile captions, self-hosted Whisper with --profile whisper)
-docker-compose.turn.yml optional TURN/TLS add-on (Layer-4 Caddy, host networking)
-docker-compose.scale.yml optional add-on: several app replicas sharing Redis, behind a Caddy load balancer
+                        --profile captions, self-hosted Whisper with --profile whisper, coturn TURN relay
+                        with --profile turn)
+docker-compose.scale.yml optional add-on: several app replicas sharing Redis, behind an Nginx load balancer
+nginx.conf.example      example Nginx site (HTTPS for the app and LiveKit), as scripts/lk-install.sh writes it
 LICENSE                 GNU AGPL-3.0 license text
 CONTRIBUTING.md         how to contribute: setup, checks, pull requests
 CODE_OF_CONDUCT.md      the Contributor Covenant, and who to contact

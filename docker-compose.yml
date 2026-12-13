@@ -30,13 +30,28 @@ services:
         image: livekit/livekit-server:v1.13.11
         container_name: mirotalk-lk-livekit
         restart: unless-stopped
-        command: --config /etc/livekit.yaml --node-ip ${LIVEKIT_NODE_IP:-127.0.0.1}
+        # With TURN_DOMAIN set, the TURN server (the coturn service below, or one you already run) is added to
+        # livekit.yaml's `rtc:` settings, so LiveKit hands each participant short-lived credentials for it.
+        entrypoint: ['/bin/sh', '-c']
+        command:
+            - |
+                config=/etc/livekit.yaml
+                if [ -n "$$TURN_DOMAIN" ]; then
+                    sed '/^rtc:/r /etc/livekit-turn.yaml' /etc/livekit.yaml > /tmp/livekit.yaml
+                    config=/tmp/livekit.yaml
+                fi
+                exec /livekit-server --config "$$config" --node-ip "$$LIVEKIT_NODE_IP"
         environment:
             LIVEKIT_KEYS: '${LIVEKIT_API_KEY}: ${LIVEKIT_API_SECRET}'
             # Key that signs the webhooks LiveKit sends to the app (livekit.yaml `webhook:`).
             LIVEKIT_WEBHOOK_API_KEY: ${LIVEKIT_API_KEY}
+            LIVEKIT_NODE_IP: ${LIVEKIT_NODE_IP:-127.0.0.1}
+            TURN_DOMAIN: ${TURN_DOMAIN:-}
         volumes:
             - ./livekit.yaml:/etc/livekit.yaml:ro
+        configs:
+            - source: livekit-turn
+              target: /etc/livekit-turn.yaml
         depends_on:
             - redis
         ports:
@@ -132,5 +147,74 @@ services:
             whisper:
                 condition: service_healthy
 
+    # TURN relay for networks that block WebRTC's own ports (UDP 7882, TCP 7881): it reaches clients over
+    # 3478 (UDP/TCP) and TLS on 5349. Started only with `--profile turn`; also set TURN_DOMAIN and TURN_SECRET.
+    # It runs beside a reverse proxy on 80/443, so it reads the Let's Encrypt certificate for TURN_DOMAIN itself.
+    coturn:
+        image: coturn/coturn:4.19.2-alpine
+        container_name: mirotalk-lk-coturn
+        profiles: [turn]
+        restart: unless-stopped
+        # Host networking: a relay needs a wide range of ports, too many for Docker to publish.
+        network_mode: host
+        # Only root can read the Let's Encrypt private key.
+        user: root
+        command: ['-c', '/etc/coturn/turnserver.conf']
+        configs:
+            - source: turnserver
+              target: /etc/coturn/turnserver.conf
+        volumes:
+            - /etc/letsencrypt:/etc/letsencrypt:ro
+
 volumes:
     whisper-models:
+
+configs:
+    # Inserted under livekit.yaml's `rtc:` when TURN_DOMAIN is set. With TURN_SECRET, LiveKit signs short-lived
+    # credentials (coturn's use-auth-secret); without it, an existing TURN server's TURN_USERNAME / TURN_PASSWORD.
+    livekit-turn:
+        content: |4
+                turn_servers:
+                    - host: '${TURN_DOMAIN:-}'
+                      port: ${TURN_PORT:-3478}
+                      protocol: udp
+                      secret: '${TURN_SECRET:-}'
+                      username: '${TURN_USERNAME:-}'
+                      credential: '${TURN_PASSWORD:-}'
+                    - host: '${TURN_DOMAIN:-}'
+                      port: ${TURN_PORT:-3478}
+                      protocol: tcp
+                      secret: '${TURN_SECRET:-}'
+                      username: '${TURN_USERNAME:-}'
+                      credential: '${TURN_PASSWORD:-}'
+                    - host: '${TURN_DOMAIN:-}'
+                      port: ${TURN_TLS_PORT:-5349}
+                      protocol: tls
+                      secret: '${TURN_SECRET:-}'
+                      username: '${TURN_USERNAME:-}'
+                      credential: '${TURN_PASSWORD:-}'
+
+    turnserver:
+        content: |
+            listening-port=${TURN_PORT:-3478}
+            tls-listening-port=${TURN_TLS_PORT:-5349}
+            relay-ip=${LIVEKIT_NODE_IP:-127.0.0.1}
+            external-ip=${LIVEKIT_NODE_IP:-127.0.0.1}
+            min-port=30000
+            max-port=40000
+            realm=${TURN_DOMAIN:-}
+            server-name=${TURN_DOMAIN:-}
+            fingerprint
+            use-auth-secret
+            static-auth-secret=${TURN_SECRET:-}
+            cert=/etc/letsencrypt/live/${TURN_DOMAIN:-}/fullchain.pem
+            pkey=/etc/letsencrypt/live/${TURN_DOMAIN:-}/privkey.pem
+            # Relay only to this server's LiveKit: an open relay would let anyone reach other hosts through it,
+            # including this machine's private network.
+            denied-peer-ip=0.0.0.0-255.255.255.255
+            denied-peer-ip=::-ffff:ffff:ffff:ffff:ffff:ffff:ffff:ffff
+            allowed-peer-ip=${LIVEKIT_NODE_IP:-127.0.0.1}
+            no-multicast-peers
+            no-tcp-relay
+            log-file=stdout
+            simple-log

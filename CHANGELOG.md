@@ -12,6 +12,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ### Changed
 
+- The lobby's connection test now also tries the TURN relay when media gets through without it, whenever the server has one: a broken relay shows as "Blocked, but not needed on this network" instead of going unnoticed until someone behind a strict firewall needs it. The verdict still depends only on the direct connection.
 - Nginx everywhere, like the other MiroTalk projects: `docker-compose.scale.yml`'s load balancer is now Nginx, and `nginx.conf.example` (the site `lk-install.sh` writes) replaces `Caddyfile.example`.
 - The "Live captions are on" notice now also says that anyone in the meeting can download a transcript, so speakers know their words may be saved. It stays on screen a little longer to be read.
 

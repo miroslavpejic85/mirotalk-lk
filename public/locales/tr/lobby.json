@@ -95,6 +95,7 @@
       "inUse": "Kullanımda",
       "ok": "Çalışıyor",
       "failed": "Engellendi",
+      "blockedNotNeeded": "Engellendi, ancak bu ağda gerekli değil",
       "unavailable": "Bu sunucuda yapılandırılmamış"
     },
     "quality": {

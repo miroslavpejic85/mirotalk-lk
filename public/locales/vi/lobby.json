@@ -95,6 +95,7 @@
       "inUse": "Đang dùng",
       "ok": "Hoạt động",
       "failed": "Bị chặn",
+      "blockedNotNeeded": "Bị chặn, nhưng không cần trên mạng này",
       "unavailable": "Chưa được thiết lập trên máy chủ này"
     },
     "quality": {

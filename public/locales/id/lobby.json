@@ -95,6 +95,7 @@
       "inUse": "Sedang digunakan",
       "ok": "Berfungsi",
       "failed": "Diblokir",
+      "blockedNotNeeded": "Diblokir, tetapi tidak diperlukan di jaringan ini",
       "unavailable": "Belum disiapkan di server ini"
     },
     "quality": {

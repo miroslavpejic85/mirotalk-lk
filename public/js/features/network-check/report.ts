@@ -72,7 +72,7 @@ export interface CheckResult {
     server?: 'ok' | 'failed';
     media?: 'ok' | 'failed';
     path?: MediaPath | null;
-    // undefined: not tested; 'unavailable': there's no TURN server.
+    // undefined: not tested; 'unavailable': there's no TURN server. Tested whenever media doesn't go through it.
     turn?: 'ok' | 'failed' | 'unavailable';
     stats?: CheckStats | null;
 }
@@ -228,10 +228,13 @@ export function mediaDetail(path: MediaPath): [key: string, options?: { protocol
     }
 }
 
+// With media through, the relay is tested anyway but only needed when media goes through it.
 export function turnDetail({ media, path, turn }: CheckResult): string {
-    if (media === 'ok' && path)
-        return path.via === 'relay' ? 'lobby:netcheck.turn.inUse' : 'lobby:netcheck.turn.notNeeded';
-    return turn ? `lobby:netcheck.turn.${turn}` : 'lobby:netcheck.report.skipped';
+    if (media !== 'ok') return turn ? `lobby:netcheck.turn.${turn}` : 'lobby:netcheck.report.skipped';
+    if (path?.via === 'relay') return 'lobby:netcheck.turn.inUse';
+    if (turn === 'ok') return 'lobby:netcheck.turn.ok';
+    if (turn === 'failed') return 'lobby:netcheck.turn.blockedNotNeeded';
+    return turn || path ? 'lobby:netcheck.turn.notNeeded' : 'lobby:netcheck.report.skipped';
 }
 
 // Use the same values in the dialog and the clipboard report, including when a measurement is missing.

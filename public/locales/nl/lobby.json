@@ -95,6 +95,7 @@
       "inUse": "In gebruik",
       "ok": "Werkt",
       "failed": "Geblokkeerd",
+      "blockedNotNeeded": "Geblokkeerd, maar niet nodig op dit netwerk",
       "unavailable": "Niet ingesteld op deze server"
     },
     "quality": {

@@ -234,6 +234,28 @@ test('the diagnostic report uses the displayed labels and measurements in the cu
     }
 });
 
+test('with a direct connection, the relay test result is reported without changing the verdict', () => {
+    const direct: CheckResult = {
+        server: 'ok',
+        media: 'ok',
+        path: { via: 'udp' },
+        stats: { uploadKbps: 2450, rttMs: 42, lossPct: 0 },
+    };
+    for (const [turn, text] of [
+        ['ok', 'Works'],
+        ['failed', 'Blocked, but not needed on this network'],
+        ['unavailable', 'Not needed'],
+    ] as const) {
+        const result: CheckResult = { ...direct, turn };
+        assert.deepEqual(assessCheck(result), { verdict: 'good', hints: [] });
+        assert.ok(
+            formatDiagnosticReport({ result, verdict: 'good' }, clientT(), 'en').includes(
+                `Relay server (TURN): ${text}\n`,
+            ),
+        );
+    }
+});
+
 test('the diagnostic report marks checks skipped after a server failure', () => {
     const result: CheckResult = { server: 'failed' };
     assert.equal(

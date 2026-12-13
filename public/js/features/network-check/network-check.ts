@@ -175,6 +175,12 @@ async function runChecks(
         else setStep('media', 'ok', 'lobby:netcheck.media.ok');
         result.stats = stats;
         if (stats) showQuality(stats, setStep);
+        // Not needed here, but tried anyway: a broken relay would otherwise only show for the people who need it.
+        if (path?.via !== 'relay') {
+            setStep('turn', 'running', 'lobby:netcheck.checking');
+            result.turn = await check.checkTurn();
+            signal.throwIfAborted();
+        }
         finish();
     } finally {
         console.info('Network check', check.results());
@@ -210,9 +216,15 @@ function showQuality(stats: CheckStats, renderStep: CheckView['setStep']): void 
     );
 }
 
+// With media through, a blocked relay is only a warning, and having none is fine.
+function turnStatus({ media, path, turn }: CheckResult): StepStatus {
+    if (media !== 'ok') return turn ? TURN_STATUS[turn] : 'skipped';
+    if (path?.via === 'relay' || turn === 'ok') return 'ok';
+    return turn === 'failed' ? 'warn' : 'skipped';
+}
+
 function showOutcome({ verdict, hints }: Outcome, result: CheckResult): void {
-    const turnStatus = result.path?.via === 'relay' ? 'ok' : 'skipped';
-    setStep('turn', result.turn ? TURN_STATUS[result.turn] : turnStatus, turnDetail(result));
+    setStep('turn', turnStatus(result), turnDetail(result));
     for (const name of STEPS) {
         const status = step(name).dataset.status;
         if (status === 'idle' || status === 'running') {

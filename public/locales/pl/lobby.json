@@ -95,6 +95,7 @@
       "inUse": "W użyciu",
       "ok": "Działa",
       "failed": "Zablokowany",
+      "blockedNotNeeded": "Zablokowany, ale niepotrzebny w tej sieci",
       "unavailable": "Nieskonfigurowany na tym serwerze"
     },
     "quality": {

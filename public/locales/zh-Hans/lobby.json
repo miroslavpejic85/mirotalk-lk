@@ -95,6 +95,7 @@
       "inUse": "正在使用",
       "ok": "可用",
       "failed": "被阻止",
+      "blockedNotNeeded": "被阻止，但在此网络中不需要",
       "unavailable": "此服务器未配置"
     },
     "quality": {

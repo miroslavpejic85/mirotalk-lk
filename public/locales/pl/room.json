@@ -72,6 +72,12 @@
     "text": "Wyłącz wyciszenie, aby inni Cię słyszeli",
     "unmute": "Wyłącz wyciszenie"
   },
+  "dataSaverHint": {
+    "title": "Twoje połączenie jest wolne",
+    "text": "Wyłącz wideo innych, aby dźwięk pozostał wyraźny",
+    "apply": "Wyłącz wideo",
+    "applied": "Wideo innych jest wyłączone. Włącz je ponownie w Ustawieniach."
+  },
   "startAudio": "Kliknij, aby włączyć dźwięk",
   "shareCard": {
     "title": "Twoje spotkanie jest gotowe",
@@ -136,6 +142,8 @@
     "name_youScreen": "{{name}} (Ty) · Ekran",
     "muted": "Wyciszony",
     "handRaised": "Ręka podniesiona",
+    "videoPaused": "Wideo wstrzymane, aby oszczędzać dane",
+    "selfViewHidden": "Podgląd własny ukryty",
     "quality": "Jakość połączenia",
     "qualityLevel": "Jakość połączenia: nieznana",
     "qualityLevel_excellent": "Jakość połączenia: doskonała",

@@ -11,6 +11,7 @@ import {
     updateChatRecipients,
 } from '../features/chat/index.ts';
 import { setMoreMenuOpen, updateControls } from '../features/controls/index.ts';
+import { applyDataSaver, applyDataSaverToRoom, offerDataSaver, resetDataSaver } from '../features/data-saver/index.ts';
 import { resetE2ee, showE2ee, warnEncryptionError } from '../features/e2ee/index.ts';
 import {
     embedJoined,
@@ -133,6 +134,8 @@ register('share card', {
         if (state.isHost && !remotePeople(room).length) showShareCard();
     },
 });
+// Before the tiles: the cameras you chose not to receive show as such.
+register('data saver', { onConnected: applyDataSaverToRoom });
 register('tiles', {
     onConnected: (room) => {
         syncParticipant(room.localParticipant);
@@ -204,6 +207,8 @@ register('audio', {
     onTrackUnsubscribed: stopRemoteAudio,
     onAudioPlaybackChanged: syncAudioPlayback,
 });
+// Before the tiles update: a camera someone just published is received the way you chose.
+register('data saver', { onTrackChanged: applyDataSaver });
 register('person', {
     onTrackSubscribed: (_track, p) => updatePerson(p),
     onTrackUnsubscribed: (_track, p) => updatePerson(p),
@@ -231,6 +236,7 @@ register('connection', {
     onReconnecting: showReconnecting,
     onReconnected: showReconnected,
 });
+register('data saver', { onConnectionQualityChanged: offerDataSaver });
 
 register('stats', {
     onReconnecting: () => setStatsReconnecting(true),
@@ -279,6 +285,7 @@ register('stats', { onLeft: resetStats });
 register('notes', { onLeft: () => resetNotes() });
 register('reactions', { onLeft: () => resetReactions() });
 register('muted hint', { onLeft: () => resetMutedHint() });
+register('data saver', { onLeft: () => resetDataSaver() });
 register('hand', { onLeft: () => updateHandButton() });
 register('settings', { onLeft: () => setSettingsOpen(false) });
 register('more menu', { onLeft: () => setMoreMenuOpen(false) });

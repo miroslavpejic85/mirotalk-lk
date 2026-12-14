@@ -66,6 +66,12 @@
     "text": "解除静音后其他人才能听到您的声音",
     "unmute": "解除静音"
   },
+  "dataSaverHint": {
+    "title": "你的网络连接较慢",
+    "text": "关闭他人的视频以保持声音清晰",
+    "apply": "关闭视频",
+    "applied": "他人的视频已关闭。可在设置中重新开启。"
+  },
   "startAudio": "点击开启音频",
   "shareCard": {
     "title": "会议已准备就绪",
@@ -130,6 +136,8 @@
     "name_youScreen": "{{name}}（我）· 屏幕",
     "muted": "已静音",
     "handRaised": "已举手",
+    "videoPaused": "已暂停视频以节省流量",
+    "selfViewHidden": "已隐藏自己的画面",
     "quality": "网络质量",
     "qualityLevel": "网络质量：未知",
     "qualityLevel_excellent": "网络质量：极佳",

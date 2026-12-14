@@ -70,6 +70,12 @@
     "text": "Activa el micrófono para que los demás te oigan",
     "unmute": "Activar sonido"
   },
+  "dataSaverHint": {
+    "title": "Tu conexión es lenta",
+    "text": "Desactiva el vídeo de los demás para que el sonido siga siendo claro",
+    "apply": "Desactivar vídeo",
+    "applied": "El vídeo de los demás está desactivado. Vuelve a activarlo en Configuración."
+  },
   "startAudio": "Haz clic para activar el audio",
   "shareCard": {
     "title": "Tu reunión está lista",
@@ -134,6 +140,8 @@
     "name_youScreen": "{{name}} (Tú) · Pantalla",
     "muted": "Silenciado",
     "handRaised": "Mano levantada",
+    "videoPaused": "Vídeo en pausa para ahorrar datos",
+    "selfViewHidden": "Vista propia oculta",
     "quality": "Calidad de la conexión",
     "qualityLevel": "Calidad de la conexión: desconocida",
     "qualityLevel_excellent": "Calidad de la conexión: excelente",

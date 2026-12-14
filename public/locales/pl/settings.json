@@ -6,6 +6,7 @@
   "sections": {
     "video": "Wideo",
     "audio": "Dźwięk",
+    "dataSaver": "Oszczędzanie danych",
     "general": "Ogólne"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Powiadomienia dźwiękowe",
     "text": "Sygnał przy wiadomościach na czacie, podniesionych rękach, prośbach o dołączenie oraz gdy ktoś dołącza lub wychodzi"
+  },
+  "dataSaver": {
+    "video": "Wideo innych",
+    "videoHigh": "Najlepsza jakość",
+    "videoLow": "Niska jakość",
+    "videoOff": "Wyłączone",
+    "videoHint": "Zużywa mniej danych przy wolnych lub limitowanych połączeniach. Udostępnione ekrany są zawsze widoczne.",
+    "selfView": "Ukryj moje wideo",
+    "selfViewText": "Inni nadal cię widzą; tylko twój kafelek przestaje je pokazywać"
   },
   "permissionBlocked": "Dostęp do kamery lub mikrofonu jest zablokowany. Zezwól na niego w ustawieniach witryny w przeglądarce (ikona na pasku adresu), a następnie ponownie otwórz Ustawienia."
 }

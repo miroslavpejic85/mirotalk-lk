@@ -66,6 +66,12 @@
     "text": "Bật tiếng để người khác nghe thấy bạn",
     "unmute": "Bật tiếng"
   },
+  "dataSaverHint": {
+    "title": "Kết nối của bạn chậm",
+    "text": "Tắt video từ người khác để giữ âm thanh rõ ràng",
+    "apply": "Tắt video",
+    "applied": "Video từ người khác đã tắt. Bật lại trong Cài đặt."
+  },
   "startAudio": "Nhấp để bật âm thanh",
   "shareCard": {
     "title": "Cuộc họp của bạn đã sẵn sàng",
@@ -130,6 +136,8 @@
     "name_youScreen": "{{name}} (Bạn) · Màn hình",
     "muted": "Đã tắt tiếng",
     "handRaised": "Đang giơ tay",
+    "videoPaused": "Video tạm dừng để tiết kiệm dữ liệu",
+    "selfViewHidden": "Đã ẩn hình của bạn",
     "quality": "Chất lượng kết nối",
     "qualityLevel": "Chất lượng kết nối: không xác định",
     "qualityLevel_excellent": "Chất lượng kết nối: rất tốt",

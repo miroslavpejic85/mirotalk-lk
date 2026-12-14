@@ -6,6 +6,7 @@
   "sections": {
     "video": "Vídeo",
     "audio": "Áudio",
+    "dataSaver": "Economia de dados",
     "general": "Geral"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Notificações sonoras",
     "text": "Som para mensagens do chat, mãos levantadas, pedidos de participação e pessoas entrando ou saindo"
+  },
+  "dataSaver": {
+    "video": "Vídeo dos outros",
+    "videoHigh": "Melhor qualidade",
+    "videoLow": "Baixa qualidade",
+    "videoOff": "Desligado",
+    "videoHint": "Usa menos dados em conexões lentas ou limitadas. Compartilhamentos de tela sempre aparecem.",
+    "selfView": "Ocultar meu próprio vídeo",
+    "selfViewText": "Os outros continuam vendo você; só o seu próprio bloco deixa de mostrá-lo"
   },
   "permissionBlocked": "O acesso à câmera ou ao microfone está bloqueado. Permita-o nas configurações do site no navegador (o ícone na barra de endereço) e abra as Configurações novamente."
 }

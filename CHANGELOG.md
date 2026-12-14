@@ -7,6 +7,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Added
 
 - Hosts who sign in with single sign-on show their profile picture in meetings, like in Google Meet or Zoom: on their tile, in People, in chat and in browser recordings. It's the provider's picture (e.g. the Google account photo), or else the Gravatar of their verified email; everyone else keeps their initials. A picture only ever comes from a sign-in, so nobody can show someone else's face by typing their name or email. `OIDC_AVATARS=false` turns it off.
+- Data saver, for slow or metered connections, in Settings (off by default, remembered in the browser): receive video from others in low quality or not at all (screen shares always show), and hide your own video from yourself while others still see it. When your connection gets poor, a hint offers to turn off video from others in one click, once a meeting.
 
 ### Changed
 

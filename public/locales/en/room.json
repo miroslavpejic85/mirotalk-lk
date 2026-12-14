@@ -68,6 +68,12 @@
     "text": "Unmute so others can hear you",
     "unmute": "Unmute"
   },
+  "dataSaverHint": {
+    "title": "Your connection is slow",
+    "text": "Turn off video from others to keep the sound clear",
+    "apply": "Turn off video",
+    "applied": "Video from others is off. Turn it back on in Settings."
+  },
   "startAudio": "Click to enable audio",
   "shareCard": {
     "title": "Your meeting's ready",
@@ -132,6 +138,8 @@
     "name_youScreen": "{{name}} (You) · Screen",
     "muted": "Muted",
     "handRaised": "Hand raised",
+    "videoPaused": "Video paused to save data",
+    "selfViewHidden": "Self view hidden",
     "quality": "Connection quality",
     "qualityLevel": "Connection quality: unknown",
     "qualityLevel_excellent": "Connection quality: excellent",

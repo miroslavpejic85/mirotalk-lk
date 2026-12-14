@@ -70,6 +70,12 @@
     "text": "Réactivez votre micro pour que les autres vous entendent",
     "unmute": "Réactiver le micro"
   },
+  "dataSaverHint": {
+    "title": "Votre connexion est lente",
+    "text": "Désactivez la vidéo des autres pour garder un son clair",
+    "apply": "Désactiver la vidéo",
+    "applied": "La vidéo des autres est désactivée. Réactivez-la dans les Paramètres."
+  },
   "startAudio": "Cliquez pour activer le son",
   "shareCard": {
     "title": "Votre réunion est prête",
@@ -134,6 +140,8 @@
     "name_youScreen": "{{name}} (Vous) · Écran",
     "muted": "Micro coupé",
     "handRaised": "Main levée",
+    "videoPaused": "Vidéo en pause pour économiser des données",
+    "selfViewHidden": "Vue de soi masquée",
     "quality": "Qualité de la connexion",
     "qualityLevel": "Qualité de la connexion : inconnue",
     "qualityLevel_excellent": "Qualité de la connexion : excellente",

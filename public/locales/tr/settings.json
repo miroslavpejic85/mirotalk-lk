@@ -6,6 +6,7 @@
   "sections": {
     "video": "Video",
     "audio": "Ses",
+    "dataSaver": "Veri tasarrufu",
     "general": "Genel"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Sesli bildirimler",
     "text": "Sohbet mesajları, kaldırılan eller, katılma istekleri ve katılan ya da ayrılan kişiler için uyarı sesi"
+  },
+  "dataSaver": {
+    "video": "Diğerlerinin videosu",
+    "videoHigh": "En iyi kalite",
+    "videoLow": "Düşük kalite",
+    "videoOff": "Kapalı",
+    "videoHint": "Yavaş veya kotalı bağlantılarda daha az veri kullanır. Ekran paylaşımları her zaman gösterilir.",
+    "selfView": "Kendi videomu gizle",
+    "selfViewText": "Diğerleri sizi görmeye devam eder; yalnızca kendi kutucuğunuz göstermez"
   },
   "permissionBlocked": "Kamera veya mikrofon erişimi engellendi. Tarayıcınızın site ayarlarından (adres çubuğundaki simge) izin verin, ardından Ayarlar'ı yeniden açın."
 }

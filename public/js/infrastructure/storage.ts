@@ -2,6 +2,7 @@
 // All persisted client preferences live behind this module (localStorage keys are prefixed).
 import type { ClientRecordingMode } from '../../../shared/constants.ts';
 import type { RoomMeta } from '../../../shared/room-meta.ts';
+import type { CameraReception } from './livekit/index.ts';
 
 const PREFIX = 'mirotalk-lk';
 const key = (...parts: string[]) => [PREFIX, ...parts].join(':');
@@ -78,6 +79,17 @@ export const setLayout = (layout: Layout): void => write(key('layout'), layout =
 
 export const getSoundsOn = (): boolean => read(key('sounds')) !== 'false';
 export const setSoundsOn = (on: boolean): void => write(key('sounds'), on ? '' : 'false');
+
+// Data saver: how you receive other people's cameras, and whether you hide your own video from yourself.
+export function getCameraReception(): CameraReception {
+    const reception = read(key('data-saver', 'video'));
+    return reception === 'low' || reception === 'off' ? reception : 'high';
+}
+export const setCameraReception = (reception: CameraReception): void =>
+    write(key('data-saver', 'video'), reception === 'high' ? '' : reception);
+export const getSelfViewHidden = (): boolean => read(key('data-saver', 'self-view')) === 'hidden';
+export const setSelfViewHidden = (hidden: boolean): void =>
+    write(key('data-saver', 'self-view'), hidden ? 'hidden' : '');
 
 // 'light' or 'dark' once picked with the theme button; empty follows the system setting.
 // js/theme-init.ts reads the same key before the page renders.

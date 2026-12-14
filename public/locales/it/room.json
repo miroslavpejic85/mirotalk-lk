@@ -70,6 +70,12 @@
     "text": "Riattivalo per farti sentire dagli altri",
     "unmute": "Riattiva audio"
   },
+  "dataSaverHint": {
+    "title": "La tua connessione è lenta",
+    "text": "Disattiva il video degli altri per mantenere l'audio chiaro",
+    "apply": "Disattiva video",
+    "applied": "Il video degli altri è disattivato. Riattivalo nelle Impostazioni."
+  },
   "startAudio": "Fai clic per attivare l'audio",
   "shareCard": {
     "title": "La tua riunione è pronta",
@@ -134,6 +140,8 @@
     "name_youScreen": "{{name}} (Tu) · Schermo",
     "muted": "Audio disattivato",
     "handRaised": "Mano alzata",
+    "videoPaused": "Video in pausa per risparmiare dati",
+    "selfViewHidden": "Anteprima personale nascosta",
     "quality": "Qualità della connessione",
     "qualityLevel": "Qualità della connessione: sconosciuta",
     "qualityLevel_excellent": "Qualità della connessione: eccellente",

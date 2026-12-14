@@ -6,6 +6,7 @@
   "sections": {
     "video": "Video",
     "audio": "Audio",
+    "dataSaver": "Databesparing",
     "general": "Algemeen"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Geluidsmeldingen",
     "text": "Geluidje bij chatberichten, opgestoken handen, toegangsverzoeken en mensen die deelnemen of vertrekken"
+  },
+  "dataSaver": {
+    "video": "Video van anderen",
+    "videoHigh": "Beste kwaliteit",
+    "videoLow": "Lage kwaliteit",
+    "videoOff": "Uit",
+    "videoHint": "Gebruikt minder data bij trage of beperkte verbindingen. Schermdelingen worden altijd getoond.",
+    "selfView": "Mijn eigen video verbergen",
+    "selfViewText": "Anderen zien je nog steeds; alleen je eigen tegel toont het niet meer"
   },
   "permissionBlocked": "Toegang tot camera of microfoon is geblokkeerd. Sta dit toe in de site-instellingen van je browser (het pictogram in de adresbalk) en open daarna Instellingen opnieuw."
 }

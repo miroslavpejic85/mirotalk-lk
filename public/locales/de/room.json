@@ -68,6 +68,12 @@
     "text": "Heben Sie die Stummschaltung auf, damit andere Sie hören",
     "unmute": "Stummschaltung aufheben"
   },
+  "dataSaverHint": {
+    "title": "Deine Verbindung ist langsam",
+    "text": "Schalte das Video der anderen aus, damit der Ton klar bleibt",
+    "apply": "Video ausschalten",
+    "applied": "Video von anderen ist aus. Du kannst es in den Einstellungen wieder einschalten."
+  },
   "startAudio": "Klicken, um Audio zu aktivieren",
   "shareCard": {
     "title": "Ihre Besprechung ist bereit",
@@ -132,6 +138,8 @@
     "name_youScreen": "{{name}} (Sie) · Bildschirm",
     "muted": "Stummgeschaltet",
     "handRaised": "Hand gehoben",
+    "videoPaused": "Video pausiert, um Daten zu sparen",
+    "selfViewHidden": "Eigenansicht ausgeblendet",
     "quality": "Verbindungsqualität",
     "qualityLevel": "Verbindungsqualität: unbekannt",
     "qualityLevel_excellent": "Verbindungsqualität: ausgezeichnet",

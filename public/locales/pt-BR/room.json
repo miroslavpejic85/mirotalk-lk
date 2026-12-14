@@ -70,6 +70,12 @@
     "text": "Ative o som para que os outros possam ouvir você",
     "unmute": "Ativar som"
   },
+  "dataSaverHint": {
+    "title": "Sua conexão está lenta",
+    "text": "Desligue o vídeo dos outros para manter o som claro",
+    "apply": "Desligar vídeo",
+    "applied": "O vídeo dos outros está desligado. Ligue-o novamente nas Configurações."
+  },
   "startAudio": "Clique para ativar o áudio",
   "shareCard": {
     "title": "Sua reunião está pronta",
@@ -134,6 +140,8 @@
     "name_youScreen": "{{name}} (Você) · Tela",
     "muted": "Silenciado",
     "handRaised": "Mão levantada",
+    "videoPaused": "Vídeo pausado para economizar dados",
+    "selfViewHidden": "Autovisualização oculta",
     "quality": "Qualidade da conexão",
     "qualityLevel": "Qualidade da conexão: desconhecida",
     "qualityLevel_excellent": "Qualidade da conexão: excelente",

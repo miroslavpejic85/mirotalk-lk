@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // What participants publish: their camera, microphone and screen share, as track publications (LiveKit's objects,
 // passed around as they are: tiles attach their tracks to <video> elements).
-import { RoomEvent, Track } from './sdk.ts';
+import { RoomEvent, Track, VideoQuality } from './sdk.ts';
 import type { Participant, RemoteTrackPublication, Room, TrackPublication } from './sdk.ts';
 
 export const isAudioTrack = (track: Track): boolean => track.kind === Track.Kind.Audio;
@@ -43,6 +43,25 @@ export function stopKeepingReceiving(pub: TrackPublication, track: Track): void 
         Reflect.set(pub, 'requestedDisabled', undefined);
         if (isRemote(pub)) pub.emitTrackUpdate();
     }
+}
+
+// How you receive other people's cameras: as adaptive stream picks for each tile ('high'), never above the
+// smallest simulcast layer ('low'), or not at all ('off').
+export type CameraReception = 'high' | 'low' | 'off';
+
+export function receiveCamera(p: Participant, reception: CameraReception): void {
+    const pub = cameraOf(p);
+    if (!pub || !isRemote(pub)) return;
+    const subscribed = reception !== 'off';
+    if (pub.isDesired !== subscribed) pub.setSubscribed(subscribed);
+    // Only a subscribed track takes a quality (the SDK refuses it otherwise).
+    if (subscribed) pub.setVideoQuality(reception === 'low' ? VideoQuality.LOW : VideoQuality.HIGH);
+}
+
+// Someone's camera that's on, but that you chose not to receive (receiveCamera 'off').
+export function cameraNotReceived(p: Participant): boolean {
+    const pub = cameraOf(p);
+    return Boolean(pub && isRemote(pub) && !pub.isDesired && !pub.isMuted);
 }
 
 // Everything that changes who's in the room and what they show or play.

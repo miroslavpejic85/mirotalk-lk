@@ -288,10 +288,32 @@
     inset: 0;
     display: grid;
     place-items: center;
+    align-content: center;
+    gap: 8px;
 }
 
 .tile.has-video .avatar {
     display: none;
+}
+
+/* Data saver: your own video hidden from you shows your avatar, as if your camera were off (others still see it). */
+.tile.self-hidden video {
+    display: none;
+}
+
+.tile.has-video.self-hidden .avatar {
+    display: grid;
+}
+
+/* Under the avatar: your video is hidden from you, or someone's camera isn't received. */
+.data-saver-note {
+    max-width: calc(100% - 16px);
+    padding: 2px 8px;
+    border-radius: 999px;
+    background: rgb(0 0 0 / 55%);
+    color: #fff;
+    font-size: 12px;
+    text-align: center;
 }
 
 .avatar span {

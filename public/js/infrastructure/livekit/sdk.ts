@@ -12,6 +12,7 @@ export const {
     Room,
     RoomEvent,
     Track,
+    VideoQuality,
     VideoPresets,
     ScreenSharePresets,
     AudioPresets,

@@ -6,6 +6,7 @@
   "sections": {
     "video": "Vídeo",
     "audio": "Audio",
+    "dataSaver": "Ahorro de datos",
     "general": "General"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Notificaciones de sonido",
     "text": "Aviso sonoro para mensajes de chat, manos levantadas, solicitudes para unirse y personas que entran o salen"
+  },
+  "dataSaver": {
+    "video": "Vídeo de los demás",
+    "videoHigh": "Mejor calidad",
+    "videoLow": "Baja calidad",
+    "videoOff": "Desactivado",
+    "videoHint": "Usa menos datos en conexiones lentas o limitadas. Las pantallas compartidas siempre se muestran.",
+    "selfView": "Ocultar mi propio vídeo",
+    "selfViewText": "Los demás te siguen viendo; solo tu propio mosaico deja de mostrarlo"
   },
   "permissionBlocked": "El acceso a la cámara o al micrófono está bloqueado. Permítelo en la configuración del sitio del navegador (el icono de la barra de direcciones) y vuelve a abrir Configuración."
 }

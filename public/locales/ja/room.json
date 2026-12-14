@@ -66,6 +66,12 @@
     "text": "他の参加者に声が聞こえるようにミュートを解除してください",
     "unmute": "ミュート解除"
   },
+  "dataSaverHint": {
+    "title": "接続が遅くなっています",
+    "text": "音声をクリアに保つため、他の参加者のビデオをオフにしましょう",
+    "apply": "ビデオをオフ",
+    "applied": "他の参加者のビデオはオフです。設定で再びオンにできます。"
+  },
   "startAudio": "クリックして音声を有効にする",
   "shareCard": {
     "title": "会議の準備ができました",
@@ -130,6 +136,8 @@
     "name_youScreen": "{{name}}（自分）· 画面",
     "muted": "ミュート中",
     "handRaised": "挙手中",
+    "videoPaused": "データ節約のためビデオを一時停止中",
+    "selfViewHidden": "セルフビューは非表示",
     "quality": "接続品質",
     "qualityLevel": "接続品質：不明",
     "qualityLevel_excellent": "接続品質：非常に良好",

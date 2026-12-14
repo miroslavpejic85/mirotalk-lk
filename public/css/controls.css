@@ -390,6 +390,15 @@
     bottom: calc(var(--controls-h) + 70px);
 }
 
+/* The data saver hint looks the same; it stacks above the muted hint when both are shown. */
+.room:has(#muted-hint:not([hidden])) .data-saver-hint {
+    bottom: calc(var(--controls-h) + 70px);
+}
+
+.muted-hint.data-saver-hint > svg {
+    color: var(--warning-text);
+}
+
 .muted-hint > svg {
     flex-shrink: 0;
     color: var(--danger);

@@ -66,6 +66,12 @@
     "text": "Nyalakan suara agar orang lain dapat mendengar Anda",
     "unmute": "Nyalakan suara"
   },
+  "dataSaverHint": {
+    "title": "Koneksi Anda lambat",
+    "text": "Matikan video dari orang lain agar suara tetap jernih",
+    "apply": "Matikan video",
+    "applied": "Video dari orang lain dimatikan. Nyalakan lagi di Pengaturan."
+  },
   "startAudio": "Klik untuk mengaktifkan audio",
   "shareCard": {
     "title": "Rapat Anda sudah siap",
@@ -130,6 +136,8 @@
     "name_youScreen": "{{name}} (Anda) · Layar",
     "muted": "Dibisukan",
     "handRaised": "Tangan terangkat",
+    "videoPaused": "Video dijeda untuk menghemat data",
+    "selfViewHidden": "Tampilan diri disembunyikan",
     "quality": "Kualitas koneksi",
     "qualityLevel": "Kualitas koneksi: tidak diketahui",
     "qualityLevel_excellent": "Kualitas koneksi: sangat baik",

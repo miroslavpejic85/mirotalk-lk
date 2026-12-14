@@ -68,6 +68,12 @@
     "text": "Hef het dempen op zodat anderen je kunnen horen",
     "unmute": "Dempen opheffen"
   },
+  "dataSaverHint": {
+    "title": "Je verbinding is traag",
+    "text": "Zet video van anderen uit om het geluid helder te houden",
+    "apply": "Video uitzetten",
+    "applied": "Video van anderen staat uit. Zet het weer aan in Instellingen."
+  },
   "startAudio": "Klik om audio in te schakelen",
   "shareCard": {
     "title": "Je vergadering is klaar",
@@ -132,6 +138,8 @@
     "name_youScreen": "{{name}} (Jij) · Scherm",
     "muted": "Gedempt",
     "handRaised": "Hand opgestoken",
+    "videoPaused": "Video gepauzeerd om data te besparen",
+    "selfViewHidden": "Eigen weergave verborgen",
     "quality": "Verbindingskwaliteit",
     "qualityLevel": "Verbindingskwaliteit: onbekend",
     "qualityLevel_excellent": "Verbindingskwaliteit: uitstekend",

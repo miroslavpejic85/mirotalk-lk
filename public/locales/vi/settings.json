@@ -6,6 +6,7 @@
   "sections": {
     "video": "Video",
     "audio": "Âm thanh",
+    "dataSaver": "Tiết kiệm dữ liệu",
     "general": "Chung"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Thông báo âm thanh",
     "text": "Chuông báo khi có tin nhắn trò chuyện, giơ tay, yêu cầu tham gia và khi có người vào hoặc rời"
+  },
+  "dataSaver": {
+    "video": "Video từ người khác",
+    "videoHigh": "Chất lượng tốt nhất",
+    "videoLow": "Chất lượng thấp",
+    "videoOff": "Tắt",
+    "videoHint": "Dùng ít dữ liệu hơn trên kết nối chậm hoặc giới hạn dung lượng. Chia sẻ màn hình luôn hiển thị.",
+    "selfView": "Ẩn video của tôi",
+    "selfViewText": "Người khác vẫn thấy bạn; chỉ ô của chính bạn không hiển thị nữa"
   },
   "permissionBlocked": "Quyền truy cập camera hoặc micrô bị chặn. Hãy cho phép trong cài đặt trang web của trình duyệt (biểu tượng trên thanh địa chỉ), rồi mở lại Cài đặt."
 }

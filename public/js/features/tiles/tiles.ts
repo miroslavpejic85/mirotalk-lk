@@ -156,8 +156,10 @@ function removeTile(key: string) {
     if (pinnedKey === key) pinnedKey = null;
 }
 
+// A track that's on and received. When you stop receiving one (data saver), its publication says so at once, but
+// still holds the track while LiveKit reports it unsubscribed.
 const activeTrack = (pub: TrackPublication | undefined): Track | null =>
-    pub?.track && !pub.isMuted ? pub.track : null;
+    pub?.track && !pub.isMuted && pub.isSubscribed ? pub.track : null;
 
 export function syncParticipant(p: Participant | null | undefined): void {
     if (!state.room || !p || p.isAgent) return;

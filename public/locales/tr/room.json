@@ -68,6 +68,12 @@
     "text": "Başkalarının sizi duyabilmesi için sesinizi açın",
     "unmute": "Sesi aç"
   },
+  "dataSaverHint": {
+    "title": "Bağlantınız yavaş",
+    "text": "Sesin net kalması için diğerlerinin videosunu kapatın",
+    "apply": "Videoyu kapat",
+    "applied": "Diğerlerinin videosu kapalı. Ayarlar'dan yeniden açabilirsiniz."
+  },
   "startAudio": "Sesi etkinleştirmek için tıklayın",
   "shareCard": {
     "title": "Toplantınız hazır",
@@ -132,6 +138,8 @@
     "name_youScreen": "{{name}} (Siz) · Ekran",
     "muted": "Sessizde",
     "handRaised": "El kaldırıldı",
+    "videoPaused": "Veri tasarrufu için video duraklatıldı",
+    "selfViewHidden": "Kendi görüntünüz gizli",
     "quality": "Bağlantı kalitesi",
     "qualityLevel": "Bağlantı kalitesi: bilinmiyor",
     "qualityLevel_excellent": "Bağlantı kalitesi: mükemmel",

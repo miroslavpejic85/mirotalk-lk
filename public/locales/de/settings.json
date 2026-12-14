@@ -6,6 +6,7 @@
   "sections": {
     "video": "Video",
     "audio": "Audio",
+    "dataSaver": "Datensparmodus",
     "general": "Allgemein"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Benachrichtigungstöne",
     "text": "Signalton bei Chatnachrichten, gehobenen Händen, Beitrittsanfragen sowie beitretenden oder gehenden Personen"
+  },
+  "dataSaver": {
+    "video": "Video von anderen",
+    "videoHigh": "Beste Qualität",
+    "videoLow": "Niedrige Qualität",
+    "videoOff": "Aus",
+    "videoHint": "Verbraucht weniger Daten bei langsamen oder getakteten Verbindungen. Bildschirmfreigaben werden immer angezeigt.",
+    "selfView": "Eigenes Video ausblenden",
+    "selfViewText": "Andere sehen dich weiterhin; nur deine eigene Kachel zeigt es nicht mehr"
   },
   "permissionBlocked": "Der Zugriff auf Kamera oder Mikrofon ist blockiert. Erlauben Sie ihn in den Website-Einstellungen Ihres Browsers (Symbol in der Adressleiste) und öffnen Sie dann die Einstellungen erneut."
 }

@@ -1494,6 +1494,41 @@
                 </button>
             </div>
 
+            <!-- Offered once a meeting when your connection gets poor while you receive others' video. -->
+            <div id="data-saver-hint" class="muted-hint data-saver-hint" role="status" hidden>
+                <svg viewBox="0 0 24 24" aria-hidden="true">
+                    <path d="M17 4h3v16h-3V4ZM5 14h3v6H5v-6Zm6-5h3v11h-3V9Z" />
+                </svg>
+                <span class="muted-hint-text">
+                    <strong data-i18n="room:dataSaverHint.title">Your connection is slow</strong>
+                    <small class="muted" data-i18n="room:dataSaverHint.text"
+                        >Turn off video from others to keep the sound clear</small
+                    >
+                </span>
+                <button
+                    id="data-saver-hint-apply"
+                    class="primary-btn"
+                    type="button"
+                    data-i18n="room:dataSaverHint.apply"
+                >
+                    Turn off video
+                </button>
+                <button
+                    id="data-saver-hint-close"
+                    class="ghost-btn"
+                    type="button"
+                    title="Dismiss"
+                    aria-label="Dismiss"
+                    data-i18n="[title]common:dismiss;[aria-label]common:dismiss"
+                >
+                    <svg viewBox="0 0 24 24" aria-hidden="true">
+                        <path
+                            d="M19 6.41 17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12 19 6.41Z"
+                        />
+                    </svg>
+                </button>
+            </div>
+
             <button id="start-audio" class="start-audio primary-btn" type="button" data-i18n="room:startAudio" hidden>
                 Click to enable audio
             </button>
@@ -1685,6 +1720,29 @@
                         <p id="speaker-unsupported" class="muted hint" data-i18n="settings:speaker.unsupported" hidden>
                             Speaker selection isn't supported by this browser. Audio plays on the system default output.
                         </p>
+                    </section>
+                    <section class="settings-section" aria-labelledby="settings-data-saver-title">
+                        <h3 id="settings-data-saver-title" data-i18n="settings:sections.dataSaver">Data saver</h3>
+                        <label>
+                            <span data-i18n="settings:dataSaver.video">Video from others</span>
+                            <select id="data-saver-video">
+                                <option value="high" data-i18n="settings:dataSaver.videoHigh">Best quality</option>
+                                <option value="low" data-i18n="settings:dataSaver.videoLow">Low quality</option>
+                                <option value="off" data-i18n="settings:dataSaver.videoOff">Off</option>
+                            </select>
+                        </label>
+                        <p class="muted hint" data-i18n="settings:dataSaver.videoHint">
+                            Uses less data on slow or metered connections. Screen shares always show.
+                        </p>
+                        <label class="switch-row">
+                            <span class="switch-text">
+                                <strong data-i18n="settings:dataSaver.selfView">Hide my own video</strong>
+                                <small class="muted" data-i18n="settings:dataSaver.selfViewText"
+                                    >Others still see you; only your own tile stops showing it</small
+                                >
+                            </span>
+                            <input id="data-saver-self-view" type="checkbox" role="switch" />
+                        </label>
                     </section>
                     <section class="settings-section" aria-labelledby="settings-general-title">
                         <h3 id="settings-general-title" data-i18n="settings:sections.general">General</h3>

@@ -6,6 +6,7 @@
   "sections": {
     "video": "Vidéo",
     "audio": "Audio",
+    "dataSaver": "Économiseur de données",
     "general": "Général"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Notifications sonores",
     "text": "Son pour les messages du chat, les mains levées, les demandes de participation et les arrivées ou départs de participants"
+  },
+  "dataSaver": {
+    "video": "Vidéo des autres",
+    "videoHigh": "Meilleure qualité",
+    "videoLow": "Qualité réduite",
+    "videoOff": "Désactivée",
+    "videoHint": "Consomme moins de données sur les connexions lentes ou limitées. Les partages d'écran s'affichent toujours.",
+    "selfView": "Masquer ma propre vidéo",
+    "selfViewText": "Les autres vous voient toujours ; seule votre propre vignette ne l'affiche plus"
   },
   "permissionBlocked": "L'accès à la caméra ou au microphone est bloqué. Autorisez-le dans les paramètres du site de votre navigateur (l'icône dans la barre d'adresse), puis rouvrez les Paramètres."
 }

@@ -6,6 +6,7 @@
   "sections": {
     "video": "Video",
     "audio": "Audio",
+    "dataSaver": "Data saver",
     "general": "General"
   },
   "camera": {
@@ -75,6 +76,15 @@
   "sounds": {
     "title": "Sound notifications",
     "text": "Chime for chat messages, raised hands, join requests and people joining or leaving"
+  },
+  "dataSaver": {
+    "video": "Video from others",
+    "videoHigh": "Best quality",
+    "videoLow": "Low quality",
+    "videoOff": "Off",
+    "videoHint": "Uses less data on slow or metered connections. Screen shares always show.",
+    "selfView": "Hide my own video",
+    "selfViewText": "Others still see you; only your own tile stops showing it"
   },
   "permissionBlocked": "Camera or microphone access is blocked. Allow it in your browser's site settings (the icon in the address bar), then reopen Settings."
 }

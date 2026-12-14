@@ -317,6 +317,8 @@ public/                 browser client (TypeScript ES modules, served type-strip
                         other features add to tiles with extendTiles (host buttons, annotations, raised hand)
       controls/         mic (with push-to-talk) / camera / screen share / More menu (small screens), "You're muted"
                         reminder
+      data-saver/       data saver: video from others in low quality or off, your own video hidden from you, the hint
+                        on a poor connection
       chat/             messages, files, join / leave rows, Download chat (chat.ts), the meeting's conversations
                         (conversations.ts), tabs / private chats / message box (view.ts), its rules without the DOM
                         (model.ts), LiveKit side (transport.ts), DOM pieces (render.ts), transcript (export.ts),

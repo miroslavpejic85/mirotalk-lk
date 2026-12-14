@@ -19,6 +19,8 @@ export interface Capabilities {
     // CAPTIONS_ENABLED / WHITEBOARD_ENABLED.
     readonly captions: boolean;
     readonly whiteboard: boolean;
+    // ATTENDANCE_ENABLED: hosts and co-hosts may download the attendance report.
+    readonly attendance: boolean;
 }
 
 export const NO_CAPABILITIES: Capabilities = Object.freeze({
@@ -28,6 +30,7 @@ export const NO_CAPABILITIES: Capabilities = Object.freeze({
     streaming: false,
     captions: false,
     whiteboard: false,
+    attendance: false,
 });
 
 // The session state the features share (see below for who sets what).

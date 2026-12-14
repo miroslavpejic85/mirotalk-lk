@@ -428,5 +428,14 @@
     "send": "Enviar",
     "survey": "Cuéntanos más",
     "thanks": "¡Gracias por tu opinión!"
+  },
+  "attendance": {
+    "download": "Descargar asistencia",
+    "empty": "Aún no se ha registrado ninguna asistencia.",
+    "name": "Nombre",
+    "role": "Rol",
+    "joined": "Entrada",
+    "left": "Salida",
+    "duration": "Duración"
   }
 }

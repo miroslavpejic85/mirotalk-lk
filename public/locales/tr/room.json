@@ -426,5 +426,14 @@
     "send": "Gönder",
     "survey": "Daha fazlasını anlatın",
     "thanks": "Geri bildiriminiz için teşekkürler!"
+  },
+  "attendance": {
+    "download": "Katılımı indir",
+    "empty": "Henüz kimsenin katılımı kaydedilmedi.",
+    "name": "Ad",
+    "role": "Rol",
+    "joined": "Katıldı",
+    "left": "Ayrıldı",
+    "duration": "Süre"
   }
 }

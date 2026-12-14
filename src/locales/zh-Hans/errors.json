@@ -30,6 +30,7 @@
   "hostsStayOnStage": "主持人和联席主持人始终在台上。",
   "webinarOff": "网络研讨会模式已关闭。",
   "meetingNotFound": "未找到会议。",
+  "attendanceNotFound": "此会议没有出席记录。",
   "participantNotFound": "未找到成员。",
   "nameTaken": "会议中已有名为“{{name}}”的成员，请使用其他名称。",
   "roomFull": "此会议人数已满，请稍后再试。",

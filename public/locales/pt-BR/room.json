@@ -428,5 +428,14 @@
     "send": "Enviar",
     "survey": "Conte mais",
     "thanks": "Obrigado pelo seu feedback!"
+  },
+  "attendance": {
+    "download": "Baixar presença",
+    "empty": "Nenhuma presença foi registrada ainda.",
+    "name": "Nome",
+    "role": "Função",
+    "joined": "Entrada",
+    "left": "Saída",
+    "duration": "Duração"
   }
 }

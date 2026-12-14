@@ -424,5 +424,14 @@
     "send": "发送",
     "survey": "告诉我们更多",
     "thanks": "感谢您的反馈！"
+  },
+  "attendance": {
+    "download": "下载出席记录",
+    "empty": "尚未记录任何出席信息。",
+    "name": "姓名",
+    "role": "角色",
+    "joined": "加入时间",
+    "left": "离开时间",
+    "duration": "时长"
   }
 }

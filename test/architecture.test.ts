@@ -221,6 +221,7 @@ const MEETING_HOOK_ORDER = {
         'chat recipients',
         'pip',
         'feedback',
+        'attendance',
         'embed',
     ],
     onMediaPublished: ['controls', 'hand', 'embed'],
@@ -274,6 +275,7 @@ const MEETING_HOOK_ORDER = {
     onLeaving: ['pip', 'pip'],
     onRoomClosed: ['chat', 'whiteboard'],
     onLeft: [
+        'attendance',
         'meeting timer',
         'host',
         'webinar',

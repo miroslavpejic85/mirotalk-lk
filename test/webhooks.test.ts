@@ -1,13 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { createHash } from 'node:crypto';
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { AccessToken } from 'livekit-server-sdk';
 import { configureLogger } from '../src/logger.ts';
 import { createWebhooks, signWebhook } from '../src/services/webhooks.ts';
 import type { AppEvent } from '../src/services/webhooks.ts';
-import { at, config, fakeRoomService, isRecord, roomMeta, withApp } from './helpers.ts';
+import { at, config, fakeRoomService, isRecord, roomMeta, sendLivekitEvent, withApp } from './helpers.ts';
 import type { Config } from '../src/config/load.ts';
 import type { IncomingHttpHeaders, Server } from 'node:http';
 
@@ -64,22 +62,6 @@ const webhookConfig = (overrides: Partial<Config> = {}): Config => {
     };
     return { ...config, webhooks, ...overrides };
 };
-
-// Sends a LiveKit webhook the way LiveKit does: JWT in Authorization with the body's sha256.
-async function sendLivekitEvent(
-    base: string,
-    event: Record<string, unknown>,
-    { apiSecret = config.livekit.apiSecret }: { apiSecret?: string } = {},
-) {
-    const body = JSON.stringify(event);
-    const at = new AccessToken(config.livekit.apiKey, apiSecret);
-    at.sha256 = createHash('sha256').update(body).digest('base64');
-    return fetch(`${base}/api/webhooks/livekit`, {
-        method: 'POST',
-        headers: { 'Content-Type': 'application/webhook+json', Authorization: await at.toJwt() },
-        body,
-    });
-}
 
 const room = { sid: 'RM_abc', name: 'team-sync', creationTime: '1767225600' }; // 2026-01-01T00:00:00Z
 
@@ -260,6 +242,64 @@ test('unsigned or forged LiveKit webhooks are rejected and not forwarded', async
         assert.deepEqual(await unsigned.json(), { error: 'Invalid webhook signature' });
         await new Promise((resolve) => setTimeout(resolve, 50));
         assert.equal(sink.received.length, 0);
+    });
+});
+
+test('participant events are forwarded when asked for, without recorders or agents', async () => {
+    sink.received.length = 0;
+    const cfg = webhookConfig();
+    cfg.webhooks.events = ['participant.joined', 'participant.left'];
+    const alice = { sid: 'PA_1', identity: 'alice-1', name: 'Alice', joinedAtMs: '1767225660000' };
+    await withApp(cfg, {}, async (_post, { base }) => {
+        await sendLivekitEvent(base, {
+            event: 'participant_joined',
+            id: 'EV_P1',
+            createdAt: '1767225660',
+            room,
+            participant: alice,
+        });
+        await sendLivekitEvent(base, {
+            event: 'participant_joined',
+            id: 'EV_P2',
+            room,
+            participant: { sid: 'PA_2', identity: 'captions', kind: 'AGENT' },
+        });
+        await sendLivekitEvent(base, {
+            event: 'participant_left',
+            id: 'EV_P3',
+            createdAt: '1767226260',
+            room,
+            participant: { ...alice, attributes: { role: 'cohost' } },
+        });
+        await waitForDeliveries(2);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        assert.deepEqual(
+            sink.received.map((r) => [r.json.event, r.json.participant]),
+            [
+                [
+                    'participant.joined',
+                    {
+                        sid: 'PA_1',
+                        identity: 'alice-1',
+                        name: 'Alice',
+                        role: null,
+                        joinedAt: '2026-01-01T00:01:00.000Z',
+                    },
+                ],
+                [
+                    'participant.left',
+                    {
+                        sid: 'PA_1',
+                        identity: 'alice-1',
+                        name: 'Alice',
+                        role: 'cohost',
+                        joinedAt: '2026-01-01T00:01:00.000Z',
+                        leftAt: '2026-01-01T00:11:00.000Z',
+                        duration: 600,
+                    },
+                ],
+            ],
+        );
     });
 });
 

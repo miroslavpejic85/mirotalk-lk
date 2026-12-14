@@ -269,6 +269,7 @@ const joinInfo = (joinToken: string): JoinInfo => ({
     captions: false,
     whiteboard: false,
     feedback: null,
+    attendance: false,
 });
 
 test('guests waiting for a meeting everyone has left are told it has ended', async () => {

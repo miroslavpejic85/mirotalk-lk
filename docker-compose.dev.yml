@@ -27,7 +27,7 @@ services:
                     urls:
                         - http://host.docker.internal:${PORT:-3030}/api/webhooks/livekit
                     filter_params:
-                        include_events: [room_started, room_finished, egress_ended]
+                        include_events: [room_started, room_finished, participant_joined, participant_left, egress_ended]
         depends_on:
             - redis
         ports:

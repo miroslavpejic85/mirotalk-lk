@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Hosts and co-hosts are always on stage.",
   "webinarOff": "Webinar mode is off.",
   "meetingNotFound": "Meeting not found.",
+  "attendanceNotFound": "No attendance has been recorded for this meeting.",
   "participantNotFound": "Participant not found.",
   "nameTaken": "Someone named \"{{name}}\" is already in this meeting. Please choose a different name.",
   "roomFull": "This meeting is full. Please try again later.",

@@ -99,7 +99,8 @@ const NO_SERVER_MEDIA: ServerMedia = Object.freeze({ recording: false, streaming
 // Builds the response that lets a browser join a meeting (POST /api/token, or a guest let in from the waiting room).
 // `serverMedia`: what the server can do with the meeting's media (see ServerMedia). `clientRecording`: hosts may
 // record in their browser, and with `recordingUploads` upload the file to the server. `whiteboard`: hosts may open
-// the shared whiteboard. `feedback`: everyone is asked to rate the meeting after leaving it. `attendee`: joined a
+// the shared whiteboard. `feedback`: everyone is asked to rate the meeting after leaving it. `attendance`: hosts
+// and co-hosts may download the attendance report. `attendee`: joined a
 // webinar as a view-only attendee. `e2ee`: the meeting is end-to-end encrypted.
 export function createJoinIssuer({
     livekitUrl,
@@ -108,6 +109,7 @@ export function createJoinIssuer({
     clientRecording = { enabled: false, uploads: false },
     whiteboardEnabled = false,
     feedback = null,
+    attendance = false,
 }: {
     livekitUrl: string;
     issueToken: IssueToken;
@@ -115,6 +117,7 @@ export function createJoinIssuer({
     clientRecording?: { enabled: boolean; uploads: boolean };
     whiteboardEnabled?: boolean;
     feedback?: FeedbackSettings | null;
+    attendance?: boolean;
 }): IssueJoin {
     return async function issueJoin({
         name,
@@ -144,6 +147,7 @@ export function createJoinIssuer({
             recordingUploads: clientRecording.enabled && clientRecording.uploads,
             whiteboard: whiteboardEnabled,
             feedback,
+            attendance,
             ...(hostKey ? { hostKey } : {}),
         };
     };

@@ -1,11 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Shared fixtures for the server tests: in-memory LiveKit fakes and a throwaway HTTP server.
+import { createHash } from 'node:crypto';
 import fs from 'node:fs';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import i18next from 'i18next';
 import type { i18n as I18n, ResourceLanguage } from 'i18next';
 import {
+    AccessToken,
     AgentDispatch,
     EgressInfo,
     EgressStatus,
@@ -546,6 +548,22 @@ export async function startServer(appConfig: Config = config, deps: ServiceOverr
         post: (pathname, body = {}, token) => request('POST', pathname, body, { token }),
         close: () => new Promise<void>((resolve) => server.close(() => resolve())),
     };
+}
+
+// Sends a LiveKit webhook the way LiveKit does: JWT in Authorization with the body's sha256.
+export async function sendLivekitEvent(
+    base: string,
+    event: Record<string, unknown>,
+    { apiSecret = config.livekit.apiSecret }: { apiSecret?: string } = {},
+) {
+    const body = JSON.stringify(event);
+    const at = new AccessToken(config.livekit.apiKey, apiSecret);
+    at.sha256 = createHash('sha256').update(body).digest('base64');
+    return fetch(`${base}/api/webhooks/livekit`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/webhook+json', Authorization: await at.toJwt() },
+        body,
+    });
 }
 
 // Runs `fn(post)` against a server that is closed afterwards.

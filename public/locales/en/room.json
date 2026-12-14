@@ -426,5 +426,14 @@
     "send": "Send",
     "survey": "Tell us more",
     "thanks": "Thanks for your feedback!"
+  },
+  "attendance": {
+    "download": "Download attendance",
+    "empty": "No one's attendance has been recorded yet.",
+    "name": "Name",
+    "role": "Role",
+    "joined": "Joined",
+    "left": "Left",
+    "duration": "Duration"
   }
 }

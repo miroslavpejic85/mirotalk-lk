@@ -25,10 +25,11 @@ room:
     departure_timeout: 20
     max_participants: 100
 
-# Room and recording events for the app, which forwards them to WEBHOOK_URLS (see README "Webhooks").
+# Room, participant and recording events for the app, which forwards them to WEBHOOK_URLS (see README "Webhooks")
+# and keeps the attendance report from the participant ones.
 # The signing key comes from LIVEKIT_WEBHOOK_API_KEY (docker-compose.yml). If you change PORT, change it here too.
 webhook:
     urls:
         - http://app:3030/api/webhooks/livekit
     filter_params:
-        include_events: [room_started, room_finished, egress_ended]
+        include_events: [room_started, room_finished, participant_joined, participant_left, egress_ended]

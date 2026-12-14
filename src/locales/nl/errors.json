@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Hosts en co-hosts staan altijd op het podium.",
   "webinarOff": "Webinarmodus staat uit.",
   "meetingNotFound": "Vergadering niet gevonden.",
+  "attendanceNotFound": "Er is geen aanwezigheid geregistreerd voor deze vergadering.",
   "participantNotFound": "Deelnemer niet gevonden.",
   "nameTaken": "Er is al iemand met de naam \"{{name}}\" in deze vergadering. Kies een andere naam.",
   "roomFull": "Deze vergadering is vol. Probeer het later opnieuw.",

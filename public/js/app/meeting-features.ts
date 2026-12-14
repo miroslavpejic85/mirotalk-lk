@@ -21,6 +21,7 @@ import {
     embedParticipantLeft,
 } from '../features/embed/index.ts';
 import { askFeedback, startFeedback } from '../features/feedback/index.ts';
+import { offerAttendance, startAttendance } from '../features/attendance/index.ts';
 import { applyLocalEffects, stopFileShare } from '../features/media/index.ts';
 import { t } from '../common/i18n.ts';
 import { isCameraPublication } from '../infrastructure/livekit/index.ts';
@@ -148,6 +149,7 @@ register('people', { onConnected: () => refreshPeople() });
 register('chat recipients', { onConnected: () => updateChatRecipients() });
 register('pip', { onConnected: () => enablePip() });
 register('feedback', { onConnected: (_room, { room, feedback }) => startFeedback(room, feedback) });
+register('attendance', { onConnected: (_room, { room }) => startAttendance(room) });
 // Last: the site embedding the meeting hears of it once it's all set up.
 register('embed', { onConnected: embedJoined });
 register('controls', { onMediaPublished: () => updateControls() });
@@ -266,6 +268,8 @@ register('people', { onRoomMetadataChanged: () => refreshPeople() });
 // Leaving. The stage has to be back in the page before the tiles are cleared.
 register('pip', { onLeaving: () => closePip() });
 register('pip', { onLeaving: () => disablePip() });
+// Before the role is reset: hosts and co-hosts can still download the attendance report from the lobby.
+register('attendance', { onLeft: () => offerAttendance() });
 register('meeting timer', { onLeft: () => stopMeetingTimer() });
 register('host', { onLeft: () => resetHost() });
 register('webinar', { onLeft: () => resetWebinar() });

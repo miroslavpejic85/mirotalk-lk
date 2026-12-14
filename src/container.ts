@@ -4,6 +4,7 @@
 import path from 'node:path';
 import { OIDC_CALLBACK_PATH, uploadStaging } from './config.ts';
 import { createLogger } from './logger.ts';
+import { createAttendance } from './services/attendance.ts';
 import { createCaptions } from './services/captions.ts';
 import { createCheckTokenIssuer } from './services/livekit/connection-check.ts';
 import { createMeetingControls } from './services/host/meeting.ts';
@@ -234,6 +235,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         meetingLimit,
     });
     const roomSettings = createRoomSettings({ gateway, store });
+    const attendance = config.attendance?.enabled ? createAttendance({ kv: state.kv }) : null;
     const issueToken = createTokenIssuer({ apiKey, apiSecret, ttl: config.tokenTtl });
     const issueJoin = createJoinIssuer({
         livekitUrl,
@@ -244,6 +246,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         feedback: config.feedback?.enabled
             ? { minSeconds: config.feedback.minSeconds, url: config.feedback.url || null }
             : null,
+        attendance: Boolean(attendance),
     });
     const host = createHostServices({
         state,
@@ -265,9 +268,13 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
     const metrics = config.metrics?.enabled ? createMetrics({ probe, egressEnabled: Boolean(livekit.egress) }) : null;
     const feedback = config.feedback?.enabled ? createFeedback({ webhooks, metrics, kv: state.kv }) : null;
 
-    // LiveKit's own events (routes/webhooks.ts): a recording or live stream that ended is cleared from the room.
+    // LiveKit's own events (routes/webhooks.ts): people joining and leaving are noted for the attendance report, and
+    // a recording or live stream that ended is cleared from the room.
     const egressEnded = createEgressEndedHandler({ gateway, roomSettings });
     const onLivekitEvent = (event: WebhookEvent): void => {
+        attendance
+            ?.record(event)
+            .catch((err: unknown) => log.warn('Could not note attendance', { room: event.room?.name, error: err }));
         const info = event.event === 'egress_ended' ? event.egressInfo : null;
         if (!info?.roomName || !info.egressId) return;
         egressEnded(info).catch((err: unknown) =>
@@ -294,6 +301,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         probe,
         metrics,
         feedback,
+        attendance,
         onLivekitEvent,
         verifier: livekit.verifier,
         // Whether a meeting is end-to-end encrypted, for the host routes that need to see or hear it.

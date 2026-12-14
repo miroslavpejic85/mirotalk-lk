@@ -228,6 +228,7 @@ src/                    Node/Express server
       waiting-room.ts   waiting list, waiting-room switch, admit, admit-all, deny
     hand.ts             POST /api/hand (raise / lower your own hand)
     feedback.ts         POST /api/feedback (rate the meeting you just left, with its token)
+    attendance.ts       GET /api/attendance (the attendance report of the meeting you're in or left, as its host)
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
     webhooks.ts         POST /api/webhooks/livekit (events from LiveKit)
     knock.ts            POST /api/knock{,/cancel} (guests in the waiting room)
@@ -261,7 +262,10 @@ src/                    Node/Express server
     webm.ts             makes a saved WebM file seekable on disk (shared/webm.ts)
     captions.ts         live captions: dispatches the captions agent to a meeting and removes it
     whiteboard-bundle.ts bundles the whiteboard (Excalidraw + React) with esbuild on first use, kept in memory
-    webhooks.ts         outgoing webhooks: room / recording / live stream / feedback events, HMAC signing, retries
+    webhooks.ts         outgoing webhooks: room / participant / recording / live stream / feedback events, HMAC
+                        signing, retries
+    attendance.ts       the attendance report: who joined and left, from LiveKit's participant webhooks, kept a day
+                        in the shared state for the meeting's hosts and co-hosts
     metrics.ts          cached LiveKit reachability probe & Prometheus metrics (prom-client)
     feedback.ts         meeting ratings: once per token, counted in /metrics, sent as the meeting.feedback webhook
     open-graph.ts       link preview tags (Open Graph / Twitter Card, OG_*) injected into the pages
@@ -354,6 +358,8 @@ public/                 browser client (TypeScript ES modules, served type-strip
       meeting-timer/    the meeting's duration and time limit
       feedback/         "How was your meeting?" after leaving (stars, comment); survey-link.ts (FEEDBACK_URL, unit
                         tested)
+      attendance/       Download attendance (People's "More actions" menu, and the lobby after leaving); the CSV
+                        file (report.ts, unit tested)
       network-check/    the lobby's network check (report.ts: pure, unit tested)
       sounds/           speaker test sound & notification chimes
       theme/            theme buttons: switch and remember the theme, follow the system setting until then

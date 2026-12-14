@@ -49,6 +49,8 @@ export interface JoinInfo {
     whiteboard: boolean;
     // Whether people are asked to rate the meeting once they leave it (FEEDBACK_ENABLED), and how.
     feedback: FeedbackSettings | null;
+    // Hosts and co-hosts may download who joined and left, and when (ATTENDANCE_ENABLED).
+    attendance: boolean;
     // A meeting's host key (starting a meeting with a new one).
     hostKey?: string;
 }
@@ -151,6 +153,24 @@ export interface FeedbackRequest {
     rating: number;
     comment?: string;
     duration?: number;
+}
+
+// One visit to a meeting: from joining to leaving (`leftAt` null: still in it). Someone who leaves and comes back
+// has a visit each time. Times are ISO 8601, `duration` in seconds; `role` is 'host', 'cohost' or '' (as they left).
+export interface AttendanceEntry {
+    identity: string;
+    name: string;
+    role: string;
+    joinedAt: string;
+    leftAt: string | null;
+    duration: number | null;
+}
+
+// GET /api/attendance, with the token of the meeting you're in or just left (as its host or co-host): everyone's
+// visits to it, in the order they joined.
+export interface AttendanceReport {
+    room: string;
+    attendees: AttendanceEntry[];
 }
 
 // GET /api/host/waiting: who is in the waiting room, oldest first.

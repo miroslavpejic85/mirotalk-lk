@@ -7,6 +7,7 @@ import { translateFor } from '../i18n.ts';
 import { createRequireHost } from '../middleware/require-host.ts';
 import { createRequireParticipant } from '../middleware/require-participant.ts';
 import { createRequireUnencrypted } from '../middleware/require-unencrypted.ts';
+import { createAttendanceRouter } from './attendance.ts';
 import { createAuthRouter } from './auth.ts';
 import { createConnectionCheckRouter } from './connection-check.ts';
 import { createFeedbackRouter } from './feedback.ts';
@@ -177,6 +178,17 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
                 feedback: services.feedback,
                 requireParticipant,
                 limiter: createLimiter('feedback'),
+            }),
+        );
+    }
+    if (services.attendance) {
+        app.use(
+            '/api/attendance',
+            createAttendanceRouter({
+                attendance: services.attendance,
+                roomAccess,
+                requireParticipant,
+                limiter: createLimiter('attendance'),
             }),
         );
     }

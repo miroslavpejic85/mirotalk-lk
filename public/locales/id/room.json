@@ -424,5 +424,14 @@
     "send": "Kirim",
     "survey": "Ceritakan lebih lanjut",
     "thanks": "Terima kasih atas masukan Anda!"
+  },
+  "attendance": {
+    "download": "Unduh kehadiran",
+    "empty": "Belum ada kehadiran yang tercatat.",
+    "name": "Nama",
+    "role": "Peran",
+    "joined": "Bergabung",
+    "left": "Keluar",
+    "duration": "Durasi"
   }
 }

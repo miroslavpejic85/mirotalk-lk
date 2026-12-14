@@ -430,5 +430,14 @@
     "send": "Wyślij",
     "survey": "Powiedz nam więcej",
     "thanks": "Dziękujemy za opinię!"
+  },
+  "attendance": {
+    "download": "Pobierz listę obecności",
+    "empty": "Nie zarejestrowano jeszcze żadnej obecności.",
+    "name": "Imię",
+    "role": "Rola",
+    "joined": "Dołączenie",
+    "left": "Wyjście",
+    "duration": "Czas trwania"
   }
 }

@@ -30,6 +30,7 @@
   "hostsStayOnStage": "ホストと共同ホストは常に登壇しています。",
   "webinarOff": "ウェビナーモードはオフです。",
   "meetingNotFound": "会議が見つかりません。",
+  "attendanceNotFound": "この会議の出席記録はありません。",
   "participantNotFound": "参加者が見つかりません。",
   "nameTaken": "「{{name}}」という名前の人がすでにこの会議に参加しています。別の名前を選択してください。",
   "roomFull": "この会議は満員です。しばらくしてからもう一度お試しください。",

@@ -3,7 +3,7 @@
 // checked here: see validate.ts.
 import os from 'node:os';
 import path from 'node:path';
-import { WEBHOOK_EVENTS } from './constants.ts';
+import { DEFAULT_WEBHOOK_EVENTS } from './constants.ts';
 import { csv, parseHostUsers, parseTrustProxy, toBool, toFloat, toHttpUrl, toInt } from './parse.ts';
 
 // The environment variables settings are read from (e.g. process.env).
@@ -160,14 +160,20 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
             enabled: toBool(env.WHITEBOARD_ENABLED, true),
         },
         // Outgoing webhooks: LiveKit notifies the app (POST /api/webhooks/livekit), which forwards
-        // room.started / room.ended / recording.finished / stream.finished to these URLs, signed with WEBHOOK_SECRET,
-        // as well as the app's own meeting.feedback.
+        // room.started / room.ended / recording.finished / stream.finished (and participant.joined / participant.left
+        // if WEBHOOK_EVENTS asks for them) to these URLs, signed with WEBHOOK_SECRET, as well as the app's own
+        // meeting.feedback.
         webhooks: {
             urls: csv(env.WEBHOOK_URLS),
             secret: env.WEBHOOK_SECRET || '',
-            events: env.WEBHOOK_EVENTS ? csv(env.WEBHOOK_EVENTS) : WEBHOOK_EVENTS,
+            events: env.WEBHOOK_EVENTS ? csv(env.WEBHOOK_EVENTS) : DEFAULT_WEBHOOK_EVENTS,
         },
         metrics: metricsConfig(env),
+        // Who joined and left each meeting, and when (from LiveKit's participant webhooks), kept for a day for its
+        // hosts and co-hosts to download as a CSV file.
+        attendance: {
+            enabled: toBool(env.ATTENDANCE_ENABLED, true),
+        },
         // Asking people to rate the meeting (1-5 stars and a comment) once they leave it: sent as the
         // meeting.feedback webhook and counted in /metrics. FEEDBACK_URL adds a link to your own survey.
         feedback: {

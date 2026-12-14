@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Toplantı sahipleri ve ortak sahipler her zaman sahnededir.",
   "webinarOff": "Webinar modu kapalı.",
   "meetingNotFound": "Toplantı bulunamadı.",
+  "attendanceNotFound": "Bu toplantı için katılım kaydedilmedi.",
   "participantNotFound": "Katılımcı bulunamadı.",
   "nameTaken": "\"{{name}}\" adlı biri zaten bu toplantıda. Lütfen farklı bir ad seçin.",
   "roomFull": "Bu toplantı dolu. Lütfen daha sonra tekrar deneyin.",

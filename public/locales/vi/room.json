@@ -424,5 +424,14 @@
     "send": "Gửi",
     "survey": "Cho chúng tôi biết thêm",
     "thanks": "Cảm ơn bạn đã góp ý!"
+  },
+  "attendance": {
+    "download": "Tải danh sách tham dự",
+    "empty": "Chưa có dữ liệu tham dự nào được ghi lại.",
+    "name": "Tên",
+    "role": "Vai trò",
+    "joined": "Tham gia",
+    "left": "Rời đi",
+    "duration": "Thời lượng"
   }
 }

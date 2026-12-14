@@ -426,5 +426,14 @@
     "send": "Versturen",
     "survey": "Vertel ons meer",
     "thanks": "Bedankt voor je feedback!"
+  },
+  "attendance": {
+    "download": "Aanwezigheid downloaden",
+    "empty": "Er is nog geen aanwezigheid geregistreerd.",
+    "name": "Naam",
+    "role": "Rol",
+    "joined": "Binnengekomen",
+    "left": "Vertrokken",
+    "duration": "Duur"
   }
 }

@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Les hôtes et co-hôtes sont toujours sur scène.",
   "webinarOff": "Le mode webinaire est désactivé.",
   "meetingNotFound": "Réunion introuvable.",
+  "attendanceNotFound": "Aucune présence n'a été enregistrée pour cette réunion.",
   "participantNotFound": "Participant introuvable.",
   "nameTaken": "Une personne nommée « {{name}} » participe déjà à cette réunion. Veuillez choisir un autre nom.",
   "roomFull": "Cette réunion est complète. Veuillez réessayer plus tard.",

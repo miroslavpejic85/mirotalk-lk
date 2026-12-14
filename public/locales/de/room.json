@@ -426,5 +426,14 @@
     "send": "Senden",
     "survey": "Mehr erzählen",
     "thanks": "Danke für Ihr Feedback!"
+  },
+  "attendance": {
+    "download": "Anwesenheit herunterladen",
+    "empty": "Es wurde noch keine Anwesenheit erfasst.",
+    "name": "Name",
+    "role": "Rolle",
+    "joined": "Beigetreten",
+    "left": "Verlassen",
+    "duration": "Dauer"
   }
 }

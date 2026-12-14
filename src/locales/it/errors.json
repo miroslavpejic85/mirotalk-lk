@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Organizzatori e co-organizzatori sono sempre sul palco.",
   "webinarOff": "La modalità webinar è disattivata.",
   "meetingNotFound": "Riunione non trovata.",
+  "attendanceNotFound": "Non è stata registrata alcuna presenza per questa riunione.",
   "participantNotFound": "Partecipante non trovato.",
   "nameTaken": "Qualcuno di nome \"{{name}}\" è già in questa riunione. Scegli un nome diverso.",
   "roomFull": "Questa riunione è al completo. Riprova più tardi.",

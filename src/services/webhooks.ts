@@ -1,13 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createHmac, randomUUID } from 'node:crypto';
+import { ROLE_ATTRIBUTE } from '../../shared/constants.ts';
 import { EgressStatus } from './livekit/sdk.ts';
 import { createLogger } from '../logger.ts';
 import { httpOrigin, sleep } from '../util.ts';
 import { isCheckRoom } from './livekit/connection-check.ts';
 import { isStreamEgress, withoutUrls } from './livekit/egress.ts';
+import { isServiceParticipant } from './livekit/gateway.ts';
 import { fieldOf } from '../util.ts';
 import type { Logger } from '../logger.ts';
-import type { WebhookEvent } from './livekit/sdk.ts';
+import type { ParticipantInfo, WebhookEvent } from './livekit/sdk.ts';
 import type { SavedRecording } from './recording-uploads/types.ts';
 
 // What the app's webhooks send (https://docs.mirotalk.com/mirotalk-lk/webhooks/).
@@ -54,9 +56,23 @@ export interface WebhookFeedback {
     duration: number | null;
 }
 
+// Someone who joined or left a meeting. `sid` is their session (a new one each time they join), `role` 'host',
+// 'cohost' or null; `leftAt` and `duration` (in seconds) only once they left.
+export interface WebhookParticipant {
+    sid: string;
+    identity: string;
+    name: string;
+    role: string | null;
+    joinedAt: string | null;
+    leftAt?: string | null;
+    duration?: number | null;
+}
+
 export type AppEvent = { id: string; timestamp: string | null; room: WebhookRoom } & (
     | { event: 'room.started' }
     | { event: 'room.ended' }
+    | { event: 'participant.joined'; participant: WebhookParticipant }
+    | { event: 'participant.left'; participant: WebhookParticipant }
     | { event: 'recording.finished'; recording: WebhookRecording }
     | { event: 'stream.finished'; stream: WebhookStream }
     | { event: 'meeting.feedback'; feedback: WebhookFeedback }
@@ -74,6 +90,10 @@ const fromNanos = (ns: LivekitTime): Date | null =>
 const iso = (date: Date | null | undefined): string | null => date?.toISOString() ?? null;
 const secondsBetween = (start: Date | null, end: Date | null): number | null =>
     start && end ? Math.max(0, Math.round((end.getTime() - start.getTime()) / 1000)) : null;
+
+// ParticipantInfo.joinedAtMs is newer than joinedAt (seconds); older LiveKit servers send only the latter.
+const joinedAtOf = (p: ParticipantInfo): Date | null =>
+    Number(p.joinedAtMs) > 0 ? new Date(Number(p.joinedAtMs)) : fromSeconds(p.joinedAt);
 
 // EGRESS_LIMIT_REACHED -> "limit_reached"
 const egressStatus = (status: EgressStatus): string =>
@@ -114,6 +134,27 @@ export function toAppEvent(event: WebhookEvent): AppEvent | null {
                 endedAt: iso(at),
                 duration: secondsBetween(startedAt, at),
             });
+        }
+        case 'participant_joined':
+        case 'participant_left': {
+            const p = event.participant;
+            // Recorders and agents (live captions) aren't people.
+            if (!room?.name || !p?.identity || isServiceParticipant(p)) return null;
+            const joinedAt = joinedAtOf(p);
+            const participant: WebhookParticipant = {
+                sid: p.sid,
+                identity: p.identity,
+                name: p.name || p.identity,
+                role: p.attributes?.[ROLE_ATTRIBUTE] || null,
+                joinedAt: iso(joinedAt),
+            };
+            if (event.event === 'participant_joined') {
+                return { ...base('participant.joined', { name: room.name, sid: room.sid }), participant };
+            }
+            return {
+                ...base('participant.left', { name: room.name, sid: room.sid }),
+                participant: { ...participant, leftAt: iso(at), duration: secondsBetween(joinedAt, at) },
+            };
         }
         case 'egress_ended': {
             const info = event.egressInfo;
@@ -193,7 +234,7 @@ export function feedbackEvent(room: string, feedback: WebhookFeedback): AppEvent
 // Network errors, timeouts, 408, 429 and 5xx are worth another try; other answers won't change.
 const retryable = (status: number): boolean => status === 408 || status === 429 || status >= 500;
 
-// Forwards room, recording, live stream and feedback events to WEBHOOK_URLS. Delivery is best effort: each URL gets
+// Forwards room, participant, recording, live stream and feedback events to WEBHOOK_URLS. Delivery is best effort: each URL gets
 // a few attempts with backoff, failures are only logged. Receivers should dedupe by `id` (LiveKit may resend an
 // event).
 export interface WebhooksOptions {

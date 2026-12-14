@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Host dan co-host selalu berada di panggung.",
   "webinarOff": "Mode webinar nonaktif.",
   "meetingNotFound": "Rapat tidak ditemukan.",
+  "attendanceNotFound": "Belum ada kehadiran yang tercatat untuk rapat ini.",
   "participantNotFound": "Peserta tidak ditemukan.",
   "nameTaken": "Seseorang bernama \"{{name}}\" sudah ada di rapat ini. Silakan pilih nama lain.",
   "roomFull": "Rapat ini penuh. Silakan coba lagi nanti.",

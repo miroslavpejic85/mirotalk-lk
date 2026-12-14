@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Gospodarze i współgospodarze są zawsze na scenie.",
   "webinarOff": "Tryb webinaru jest wyłączony.",
   "meetingNotFound": "Nie znaleziono spotkania.",
+  "attendanceNotFound": "Nie zarejestrowano obecności na tym spotkaniu.",
   "participantNotFound": "Nie znaleziono uczestnika.",
   "nameTaken": "Ktoś o imieniu \"{{name}}\" jest już na tym spotkaniu. Wybierz inną nazwę.",
   "roomFull": "To spotkanie jest pełne. Spróbuj ponownie później.",

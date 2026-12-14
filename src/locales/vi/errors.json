@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Người chủ trì và đồng chủ trì luôn ở trên sân khấu.",
   "webinarOff": "Chế độ hội thảo trực tuyến đang tắt.",
   "meetingNotFound": "Không tìm thấy cuộc họp.",
+  "attendanceNotFound": "Chưa có dữ liệu tham dự nào được ghi lại cho cuộc họp này.",
   "participantNotFound": "Không tìm thấy người tham gia.",
   "nameTaken": "Đã có người tên \"{{name}}\" trong cuộc họp này. Vui lòng chọn tên khác.",
   "roomFull": "Cuộc họp này đã đầy. Vui lòng thử lại sau.",

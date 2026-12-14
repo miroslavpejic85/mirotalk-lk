@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The host controls on people: on their tiles, on their row in the People panel and in its "More options" menu, and
-// the panel's "More actions" menu (moderation settings, remove everyone). Shown to hosts and co-hosts only.
+// the panel's "More actions" menu (moderation settings, the attendance report, remove everyone). Shown to hosts and co-hosts only.
 import { ROLES, isModerator } from '../../../../shared/constants.ts';
 import type { Participant } from '../../infrastructure/livekit/index.ts';
 import { child, currentElement, els, targetElement } from '../../common/dom.ts';
+import { downloadAttendance } from '../attendance/index.ts';
 import { openModerationDialog } from '../moderation/index.ts';
 import { state } from '../../core/state.ts';
 import { activeRoomSpotlight, extendTiles } from '../tiles/index.ts';
@@ -29,7 +30,11 @@ import {
 // ---------- "More actions" menu next to Mute all / Stop all video ----------
 
 // data-action of a menu item -> what it does. Add an item to #people-more-menu and an entry here.
-const moreActions: Record<string, () => unknown> = { moderation: openModerationDialog, 'kick-all': kickAll };
+const moreActions: Record<string, () => unknown> = {
+    moderation: openModerationDialog,
+    attendance: downloadAttendance,
+    'kick-all': kickAll,
+};
 
 export function closePeopleMoreMenu({ focus = false }: { focus?: boolean } = {}): void {
     if (els.peopleMoreMenu.hidden) return;

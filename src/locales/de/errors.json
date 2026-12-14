@@ -30,6 +30,7 @@
   "hostsStayOnStage": "Hosts und Co-Hosts sind immer auf der Bühne.",
   "webinarOff": "Der Webinar-Modus ist aus.",
   "meetingNotFound": "Besprechung nicht gefunden.",
+  "attendanceNotFound": "Für dieses Meeting wurde keine Anwesenheit erfasst.",
   "participantNotFound": "Teilnehmer nicht gefunden.",
   "nameTaken": "Eine Person namens „{{name}}“ ist bereits in dieser Besprechung. Bitte wählen Sie einen anderen Namen.",
   "roomFull": "Diese Besprechung ist voll. Bitte versuchen Sie es später erneut.",

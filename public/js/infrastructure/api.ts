@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { locale, t } from '../common/i18n.ts';
 import type {
+    AttendanceReport,
     AuthStatus,
     AuthUser,
     ConnectionCheckInfo,
@@ -132,6 +133,15 @@ export async function hostGet(token: string, action: 'waiting'): Promise<Waiting
 
 export function setHand(token: string, raised: boolean): Promise<HandResult> {
     return postJson<HandResult>('/api/hand', { raised }, { Authorization: `Bearer ${token}` });
+}
+
+// With the token of the meeting you're in or just left (it stays valid after leaving).
+export async function getAttendance(token: string): Promise<AttendanceReport> {
+    const res = await fetch('/api/attendance', {
+        cache: 'no-store',
+        headers: { ...languageHeader(), Authorization: `Bearer ${token}` },
+    });
+    return parseResponse<AttendanceReport>(res);
 }
 
 // With the token of the meeting just left (it stays valid after leaving).

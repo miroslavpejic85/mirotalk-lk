@@ -30,6 +30,7 @@
   "hostsStayOnStage": "호스트와 공동 호스트는 항상 무대에 있습니다.",
   "webinarOff": "웨비나 모드가 꺼져 있습니다.",
   "meetingNotFound": "회의를 찾을 수 없습니다.",
+  "attendanceNotFound": "이 회의의 출석 기록이 없습니다.",
   "participantNotFound": "참가자를 찾을 수 없습니다.",
   "nameTaken": "\"{{name}}\" 이름을 사용하는 참가자가 이미 회의에 있습니다. 다른 이름을 선택하세요.",
   "roomFull": "회의 인원이 가득 찼습니다. 잠시 후 다시 시도하세요.",

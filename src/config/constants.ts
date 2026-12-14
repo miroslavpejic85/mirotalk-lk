@@ -15,13 +15,15 @@ export const STREAMING_QUALITIES: readonly string[] = ['720p', '1080p'];
 export const LOG_LEVELS: readonly string[] = ['debug', 'info', 'warn', 'error', 'silent'];
 export const LOG_FORMATS: readonly string[] = ['json', 'pretty'];
 
-export const WEBHOOK_EVENTS: readonly string[] = [
+// Without WEBHOOK_EVENTS, every event but the participant ones, which can be many in a big meeting: ask for them.
+export const DEFAULT_WEBHOOK_EVENTS: readonly string[] = [
     'room.started',
     'room.ended',
     'recording.finished',
     'stream.finished',
     'meeting.feedback',
 ];
+export const WEBHOOK_EVENTS: readonly string[] = [...DEFAULT_WEBHOOK_EVENTS, 'participant.joined', 'participant.left'];
 
 export const SCALING_MODES: readonly string[] = ['standalone', 'distributed'];
 export const UPLOAD_STAGINGS: readonly string[] = ['auto', 'disk', 's3'];

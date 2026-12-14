@@ -18,8 +18,9 @@ const cameraTile = (page: Page, name: string) =>
 const remoteCamera = (page: Page) =>
     page.evaluate(async () => {
         const { state } = await import('/js/core/state.ts');
+        const { isCameraPublication } = await import('/js/infrastructure/livekit/index.ts');
         const peer = [...state.room!.remoteParticipants.values()][0];
-        const pub = [...peer.trackPublications.values()].find((p) => p.source === 'camera');
+        const pub = [...peer.trackPublications.values()].find(isCameraPublication);
         if (!pub) throw new Error('No remote camera');
         return { desired: pub.isDesired, quality: pub.videoQuality };
     });

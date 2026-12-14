@@ -29,7 +29,7 @@ import { endedByTimeLimit } from '../meeting-timer/index.ts';
 import { takeLobbyScreen } from '../media/index.ts';
 import { startPreview, startPreviewMic, stopPreview, stopPreviewMic, takePreviewTrack } from '../media/index.ts';
 import { initRoomAudio, syncAudioPlayback } from './audio.ts';
-import { updateCount } from './room-view.ts';
+import { hideLobbyForHome, updateCount } from './room-view.ts';
 import { NO_CAPABILITIES, setState, state } from '../../core/state.ts';
 import { confirmDialog } from '../../common/ui/confirm.ts';
 import { toast } from '../../common/ui/toast.ts';
@@ -198,6 +198,7 @@ function onDisconnected(reason?: DisconnectReason): void {
     cleanupRoom();
     if (!wasInRoom) return;
     if (byChoice && hasHomePage()) {
+        hideLobbyForHome();
         void goHome();
         return;
     }

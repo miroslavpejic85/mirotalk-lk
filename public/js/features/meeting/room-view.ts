@@ -40,6 +40,19 @@ export function hideRoom(): void {
     document.title = appName();
 }
 
+// Leaving for the home page: the lobby stays hidden, so it doesn't flash while that page loads. Back may restore this
+// page as it was (the browser's back/forward cache), so the lobby shows again then.
+export function hideLobbyForHome(): void {
+    els.lobby.hidden = true;
+    window.addEventListener(
+        'pageshow',
+        (e) => {
+            if (e.persisted) els.lobby.hidden = false;
+        },
+        { once: true },
+    );
+}
+
 export const showReconnecting = (): void => setStatus('room:connection.reconnecting');
 
 export function showReconnected(): void {

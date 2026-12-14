@@ -76,11 +76,25 @@ test('the home page follows the language and theme, and the lobby keeps them', a
 
 test('leaving a meeting goes back to the home page, and Back returns to its lobby', async ({ browser }) => {
     const room = uniqueRoom('landing-leave');
-    const page = await openLobby(browser, LANDING_URL, { room });
+    // Notes, frame by frame, whether the lobby is drawn again after the room was: it mustn't flash on the way home.
+    const page = await openLobby(browser, LANDING_URL, {
+        room,
+        initScript: () => {
+            let inRoom = false;
+            const check = () => {
+                const shown = (id: string) => document.getElementById(id)?.hidden === false;
+                if (shown('room')) inRoom = true;
+                else if (inRoom && shown('lobby')) sessionStorage.setItem('lobby-flashed', '1');
+                requestAnimationFrame(check);
+            };
+            requestAnimationFrame(check);
+        },
+    });
     await joinRoom(page, { name: 'Ann' });
     await page.click('#btn-leave');
     await expect(page.locator('#landing-title')).toBeVisible();
     expect(new URL(page.url()).search).toBe('');
+    expect(await page.evaluate(() => sessionStorage.getItem('lobby-flashed'))).toBeNull();
 
     await page.goBack();
     await expect(page.locator('#lobby')).toBeVisible();

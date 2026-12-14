@@ -37,7 +37,7 @@
     "label": "회의 컨트롤",
     "invite": "참가자 초대",
     "mic": "마이크",
-    "micTooltip": "음소거 / 음소거 해제({{shortcut}})",
+    "micTooltip": "음소거 / 음소거 해제({{shortcut}}) · 말하려면 Space 키를 누르고 있으세요",
     "camera": "카메라",
     "cameraTooltip": "카메라 켜기 / 끄기({{shortcut}})",
     "screen": "화면 공유",

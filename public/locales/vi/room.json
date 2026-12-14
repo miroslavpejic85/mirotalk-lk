@@ -37,7 +37,7 @@
     "label": "Điều khiển cuộc họp",
     "invite": "Mời mọi người",
     "mic": "Micrô",
-    "micTooltip": "Tắt / bật tiếng ({{shortcut}})",
+    "micTooltip": "Tắt / bật tiếng ({{shortcut}}) · Giữ phím cách để nói",
     "camera": "Camera",
     "cameraTooltip": "Bật / tắt camera ({{shortcut}})",
     "screen": "Chia sẻ màn hình",

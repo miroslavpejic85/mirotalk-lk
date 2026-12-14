@@ -131,6 +131,33 @@ test('on a phone one button switches between the front and back camera', async (
     await expect(switchCam).toHaveAttribute('aria-disabled', 'true');
 });
 
+test('holding Space while muted talks, and letting go mutes again', async ({ browser }) => {
+    const page = await openLobby(browser, OPEN_URL);
+    await joinRoom(page, { name: 'Talker', room: uniqueRoom('ptt') });
+    const mic = page.locator('#btn-mic');
+    await mic.click();
+    await expect(mic).toHaveAttribute('aria-pressed', 'false');
+
+    // On a focused button Space presses it, as usual.
+    await mic.focus();
+    await page.keyboard.press('Space');
+    await expect(mic).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.press('Space');
+    await expect(mic).toHaveAttribute('aria-pressed', 'false');
+
+    await mic.evaluate((el) => el.blur());
+    await page.keyboard.down('Space');
+    await expect(mic).toHaveAttribute('aria-pressed', 'true');
+    await page.keyboard.up('Space');
+    await expect(mic).toHaveAttribute('aria-pressed', 'false');
+
+    // A quick tap, released before unmuting finishes, still ends muted.
+    await page.keyboard.press('Space');
+    await expect(mic).toHaveAttribute('aria-pressed', 'false');
+    await page.waitForTimeout(500);
+    await expect(mic).toHaveAttribute('aria-pressed', 'false');
+});
+
 test('on desktop there is no switch camera button', async ({ browser }) => {
     const page = await openLobby(browser, OPEN_URL, { initScript: fakeFrontAndBackCamera });
     await expect(page.locator('#preview-video')).toHaveJSProperty('paused', false);

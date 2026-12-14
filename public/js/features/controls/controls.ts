@@ -16,6 +16,7 @@ import {
 import type { Room } from '../../infrastructure/livekit/index.ts';
 import { onModerationChanged } from '../moderation/index.ts';
 import { initMutedHint, syncMutedHint } from './muted-hint.ts';
+import { initPushToTalk } from './push-to-talk.ts';
 import { setState, state } from '../../core/state.ts';
 import * as storage from '../../infrastructure/storage.ts';
 import { syncParticipant } from '../tiles/index.ts';
@@ -237,6 +238,7 @@ export function initControls() {
     initOverflow();
     initClock();
     initMutedHint(toggleMic);
+    initPushToTalk(setMicrophoneOn);
 
     document.addEventListener('keydown', (e) => {
         if (!state.room || !(e.ctrlKey || e.metaKey)) return;

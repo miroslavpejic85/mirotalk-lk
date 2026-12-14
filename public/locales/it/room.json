@@ -39,7 +39,7 @@
     "label": "Controlli della riunione",
     "invite": "Invita persone",
     "mic": "Microfono",
-    "micTooltip": "Disattiva / riattiva audio ({{shortcut}})",
+    "micTooltip": "Disattiva / riattiva audio ({{shortcut}}) · Tieni premuto Spazio per parlare",
     "camera": "Fotocamera",
     "cameraTooltip": "Fotocamera on / off ({{shortcut}})",
     "screen": "Condividi schermo",

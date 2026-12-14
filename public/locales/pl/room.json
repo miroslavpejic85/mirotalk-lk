@@ -40,7 +40,7 @@
     "label": "Sterowanie spotkaniem",
     "invite": "Zaproś osoby",
     "mic": "Mikrofon",
-    "micTooltip": "Wycisz / wyłącz wyciszenie ({{shortcut}})",
+    "micTooltip": "Wycisz / wyłącz wyciszenie ({{shortcut}}) · Przytrzymaj spację, aby mówić",
     "camera": "Kamera",
     "cameraTooltip": "Włącz / wyłącz kamerę ({{shortcut}})",
     "screen": "Udostępnij ekran",

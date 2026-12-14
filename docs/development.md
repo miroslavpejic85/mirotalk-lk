@@ -314,7 +314,8 @@ public/                 browser client (TypeScript ES modules, served type-strip
                         (IndexedDB)
       tiles/            video tiles, pin, spotlight for everyone, grid / speaker layout, a narrow tile's ⋯ menu;
                         other features add to tiles with extendTiles (host buttons, annotations, raised hand)
-      controls/         mic / camera / screen share / More menu (small screens), "You're muted" reminder
+      controls/         mic (with push-to-talk) / camera / screen share / More menu (small screens), "You're muted"
+                        reminder
       chat/             messages, files, join / leave rows, Download chat (chat.ts), the meeting's conversations
                         (conversations.ts), tabs / private chats / message box (view.ts), its rules without the DOM
                         (model.ts), LiveKit side (transport.ts), DOM pieces (render.ts), transcript (export.ts),

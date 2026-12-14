@@ -39,7 +39,7 @@
     "label": "Commandes de la réunion",
     "invite": "Inviter des personnes",
     "mic": "Micro",
-    "micTooltip": "Activer / couper le micro ({{shortcut}})",
+    "micTooltip": "Activer / couper le micro ({{shortcut}}) · Maintenez Espace pour parler",
     "camera": "Caméra",
     "cameraTooltip": "Activer / désactiver la caméra ({{shortcut}})",
     "screen": "Partager l'écran",

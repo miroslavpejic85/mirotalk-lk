@@ -37,7 +37,7 @@
     "label": "会議のコントロール",
     "invite": "ユーザーを招待",
     "mic": "マイク",
-    "micTooltip": "ミュート / ミュート解除（{{shortcut}}）",
+    "micTooltip": "ミュート / ミュート解除（{{shortcut}}） · Space キーを押している間は話せます",
     "camera": "カメラ",
     "cameraTooltip": "カメラのオン / オフ（{{shortcut}}）",
     "screen": "画面を共有",

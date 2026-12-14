@@ -38,7 +38,7 @@
     "label": "Meeting controls",
     "invite": "Invite people",
     "mic": "Mic",
-    "micTooltip": "Mute / unmute ({{shortcut}})",
+    "micTooltip": "Mute / unmute ({{shortcut}}) · Hold Space to talk",
     "camera": "Camera",
     "cameraTooltip": "Camera on / off ({{shortcut}})",
     "screen": "Share screen",

@@ -38,7 +38,7 @@
     "label": "मीटिंग कंट्रोल",
     "invite": "लोगों को आमंत्रित करें",
     "mic": "माइक",
-    "micTooltip": "म्यूट / अनम्यूट ({{shortcut}})",
+    "micTooltip": "म्यूट / अनम्यूट ({{shortcut}}) · बोलने के लिए Space दबाकर रखें",
     "camera": "कैमरा",
     "cameraTooltip": "कैमरा चालू / बंद ({{shortcut}})",
     "screen": "स्क्रीन शेयर करें",

@@ -37,7 +37,7 @@
     "label": "会议控制",
     "invite": "邀请他人",
     "mic": "麦克风",
-    "micTooltip": "静音/解除静音（{{shortcut}}）",
+    "micTooltip": "静音/解除静音（{{shortcut}}） · 按住空格键说话",
     "camera": "摄像头",
     "cameraTooltip": "开启/关闭摄像头（{{shortcut}}）",
     "screen": "共享屏幕",

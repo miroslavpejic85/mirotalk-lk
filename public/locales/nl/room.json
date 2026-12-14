@@ -38,7 +38,7 @@
     "label": "Vergaderknoppen",
     "invite": "Mensen uitnodigen",
     "mic": "Microfoon",
-    "micTooltip": "Dempen / dempen opheffen ({{shortcut}})",
+    "micTooltip": "Dempen / dempen opheffen ({{shortcut}}) · Houd de spatiebalk ingedrukt om te praten",
     "camera": "Camera",
     "cameraTooltip": "Camera aan / uit ({{shortcut}})",
     "screen": "Scherm delen",

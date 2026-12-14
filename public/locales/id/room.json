@@ -37,7 +37,7 @@
     "label": "Kontrol rapat",
     "invite": "Undang orang",
     "mic": "Mikrofon",
-    "micTooltip": "Bisukan / nyalakan suara ({{shortcut}})",
+    "micTooltip": "Bisukan / nyalakan suara ({{shortcut}}) · Tahan Spasi untuk berbicara",
     "camera": "Kamera",
     "cameraTooltip": "Kamera nyala / mati ({{shortcut}})",
     "screen": "Bagikan layar",

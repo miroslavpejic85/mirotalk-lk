@@ -39,7 +39,7 @@
     "label": "Controles da reunião",
     "invite": "Convidar pessoas",
     "mic": "Microfone",
-    "micTooltip": "Silenciar / ativar som ({{shortcut}})",
+    "micTooltip": "Silenciar / ativar som ({{shortcut}}) · Segure Espaço para falar",
     "camera": "Câmera",
     "cameraTooltip": "Ligar / desligar câmera ({{shortcut}})",
     "screen": "Compartilhar tela",

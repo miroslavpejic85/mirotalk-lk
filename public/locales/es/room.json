@@ -39,7 +39,7 @@
     "label": "Controles de la reunión",
     "invite": "Invitar a personas",
     "mic": "Micrófono",
-    "micTooltip": "Silenciar / activar sonido ({{shortcut}})",
+    "micTooltip": "Silenciar / activar sonido ({{shortcut}}) · Mantén pulsada la barra espaciadora para hablar",
     "camera": "Cámara",
     "cameraTooltip": "Activar / desactivar cámara ({{shortcut}})",
     "screen": "Compartir pantalla",

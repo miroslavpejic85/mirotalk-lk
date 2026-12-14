@@ -38,7 +38,7 @@
     "label": "Toplantı kontrolleri",
     "invite": "Kişi davet et",
     "mic": "Mikrofon",
-    "micTooltip": "Sessize al / sesi aç ({{shortcut}})",
+    "micTooltip": "Sessize al / sesi aç ({{shortcut}}) · Konuşmak için Boşluk tuşunu basılı tutun",
     "camera": "Kamera",
     "cameraTooltip": "Kamera aç / kapat ({{shortcut}})",
     "screen": "Ekran paylaş",

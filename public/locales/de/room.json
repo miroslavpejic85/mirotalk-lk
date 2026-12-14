@@ -38,7 +38,7 @@
     "label": "Besprechungssteuerung",
     "invite": "Personen einladen",
     "mic": "Mikrofon",
-    "micTooltip": "Stummschalten / Stummschaltung aufheben ({{shortcut}})",
+    "micTooltip": "Stummschalten / Stummschaltung aufheben ({{shortcut}}) · Leertaste gedrückt halten, um zu sprechen",
     "camera": "Kamera",
     "cameraTooltip": "Kamera ein / aus ({{shortcut}})",
     "screen": "Bildschirm teilen",

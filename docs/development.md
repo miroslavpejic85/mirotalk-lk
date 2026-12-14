@@ -379,6 +379,7 @@ docker-compose.yml      app + LiveKit + Redis (+ Egress with --profile recording
                         --profile captions, self-hosted Whisper with --profile whisper, coturn TURN relay
                         with --profile turn)
 docker-compose.scale.yml optional add-on: several app replicas sharing Redis, behind an Nginx load balancer
+docker-compose.livekit-turn.yml optional add-on: LiveKit's own TURN server (alone or beside coturn)
 nginx.conf.example      example Nginx site (HTTPS for the app and LiveKit), as scripts/lk-install.sh writes it
 LICENSE                 GNU AGPL-3.0 license text
 CONTRIBUTING.md         how to contribute: setup, checks, pull requests

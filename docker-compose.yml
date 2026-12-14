@@ -32,6 +32,7 @@ services:
         restart: unless-stopped
         # With TURN_DOMAIN set, the TURN server (the coturn service below, or one you already run) is added to
         # livekit.yaml's `rtc:` settings, so LiveKit hands each participant short-lived credentials for it.
+        # docker-compose.livekit-turn.yml adds LiveKit's own TURN server (a `turn:` section), alone or beside it.
         entrypoint: ['/bin/sh', '-c']
         command:
             - |
@@ -39,6 +40,10 @@ services:
                 if [ -n "$$TURN_DOMAIN" ]; then
                     sed '/^rtc:/r /etc/livekit-turn.yaml' /etc/livekit.yaml > /tmp/livekit.yaml
                     config=/tmp/livekit.yaml
+                fi
+                if [ -f /etc/livekit-builtin-turn.yaml ]; then
+                    cat "$$config" /etc/livekit-builtin-turn.yaml > /tmp/livekit-builtin-turn.yaml
+                    config=/tmp/livekit-builtin-turn.yaml
                 fi
                 exec /livekit-server --config "$$config" --node-ip "$$LIVEKIT_NODE_IP"
         environment:

@@ -4,6 +4,8 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [2.0.0] - 2026-12-14
+
 ### Added
 
 - An Embed API for sites showing meetings in an iframe (`EMBED_ALLOWED_ORIGINS`): with `postMessage`, the site can join, leave, and turn the microphone and camera on or off, and hears when you join or leave, when others come and go, and when your microphone, camera or screen share changes. Try it with `examples/embed.html`.
@@ -112,7 +114,8 @@ First public release. The full list is in [Features](https://docs.mirotalk.com/m
 - Strict TypeScript everywhere with no build step: Node runs the server's `.ts` files directly, and the browser's modules are served type-stripped. See [Development](docs/development.md).
 - A layered client (`common` → `infrastructure` → `core` → `features` → `app`) whose rules are checked by tests, with unit, API and Playwright end-to-end tests in CI.
 
-[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.4.0...HEAD
+[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.0.0...HEAD
+[2.0.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.2.0...v1.3.0
 [1.2.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.0.4...v1.2.0

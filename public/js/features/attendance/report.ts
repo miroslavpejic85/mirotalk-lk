@@ -8,9 +8,15 @@ import type { Translate } from '../../common/utils.ts';
 // Spreadsheet apps run a cell starting with one of these as a formula, and anyone can pick their name.
 const FORMULA_START = /^[=+\-@\t\r]/;
 
-export function csvCell(value: string): string {
+// Excel splits a CSV file at the list separator of the computer's region: "," where the decimal mark is a point,
+// ";" where it's a comma (e.g. Italy, Germany, Brazil). Other spreadsheet apps find either on their own.
+export function csvSeparator(locale: string): ',' | ';' {
+    return new Intl.NumberFormat(locale).format(1.5).includes(',') ? ';' : ',';
+}
+
+export function csvCell(value: string, separator = ','): string {
     const text = FORMULA_START.test(value) ? `'${value}` : value;
-    return /[",\r\n]/.test(text) ? `"${text.replaceAll('"', '""')}"` : text;
+    return /["\r\n]/.test(text) || text.includes(separator) ? `"${text.replaceAll('"', '""')}"` : text;
 }
 
 export const pad = (n: number): string => String(n).padStart(2, '0');
@@ -31,7 +37,7 @@ function roleLabel(role: string, t: Translate): string {
 }
 
 // Someone still in the meeting has no time they left, nor a duration.
-export function attendanceCsv(attendees: readonly AttendanceEntry[], t: Translate): string {
+export function attendanceCsv(attendees: readonly AttendanceEntry[], t: Translate, separator = ','): string {
     const header = ['name', 'role', 'joined', 'left', 'duration'].map((column) => t(`room:attendance.${column}`));
     const rows = attendees.map((a) => [
         a.name,
@@ -40,5 +46,7 @@ export function attendanceCsv(attendees: readonly AttendanceEntry[], t: Translat
         a.leftAt ? localTime(a.leftAt) : '',
         a.duration === null ? '' : hms(a.duration),
     ]);
-    return [header, ...rows].map((row) => `${row.map(csvCell).join(',')}\r\n`).join('');
+    return [header, ...rows]
+        .map((row) => `${row.map((cell) => csvCell(cell, separator)).join(separator)}\r\n`)
+        .join('');
 }

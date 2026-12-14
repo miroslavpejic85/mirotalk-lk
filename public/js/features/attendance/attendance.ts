@@ -8,7 +8,7 @@ import { t } from '../../common/i18n.ts';
 import { toast } from '../../common/ui/toast.ts';
 import { errorMessage, fireAndForget, guarded } from '../../common/utils.ts';
 import { state } from '../../core/state.ts';
-import { attendanceCsv, pad } from './report.ts';
+import { attendanceCsv, csvSeparator, pad } from './report.ts';
 
 // A meeting's report is asked for with its token, which stays valid after leaving.
 interface Meeting {
@@ -26,7 +26,9 @@ const fileStamp = (d: Date): string =>
 
 function save({ room, attendees }: AttendanceReport): void {
     // The byte order mark tells spreadsheet apps it's UTF-8, so names in any script show as they are.
-    const blob = new Blob(['\uFEFF', attendanceCsv(attendees, t)], { type: 'text/csv;charset=utf-8' });
+    const blob = new Blob(['\uFEFF', attendanceCsv(attendees, t, csvSeparator(navigator.language))], {
+        type: 'text/csv;charset=utf-8',
+    });
     const a = document.createElement('a');
     a.href = URL.createObjectURL(blob);
     a.download = `attendance-${room}-${fileStamp(new Date())}.csv`;

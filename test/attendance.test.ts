@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { attendanceCsv, csvCell } from '../public/js/features/attendance/report.ts';
+import { attendanceCsv, csvCell, csvSeparator } from '../public/js/features/attendance/report.ts';
 import { clientT, config, fakeRoomService, sendLivekitEvent, startServer } from './helpers.ts';
 import type { TestServer } from './helpers.ts';
 
@@ -167,4 +167,19 @@ test('the CSV has a row per visit, in local time, and names that are safe to ope
     }
     assert.equal(csvCell('Smith, Ann'), '"Smith, Ann"');
     assert.equal(csvCell('-1'), "'-1");
+    // Where Excel expects ";" (the decimal mark is a comma).
+    assert.equal(csvSeparator('en-US'), ',');
+    assert.equal(csvSeparator('it-IT'), ';');
+    assert.equal(csvSeparator('de'), ';');
+    assert.equal(csvCell('Smith; Ann', ';'), '"Smith; Ann"');
+    assert.equal(csvCell('Smith, Ann', ';'), 'Smith, Ann');
+    const row = {
+        identity: 'a',
+        name: 'Ann',
+        role: '',
+        joinedAt: '2026-01-01T00:00:00.000Z',
+        leftAt: null,
+        duration: null,
+    };
+    assert.match(attendanceCsv([row], clientT(), ';'), /^Name;Role;Joined;Left;Duration\r\nAnn;;[\d-]+ [\d:]+;;\r\n$/);
 });

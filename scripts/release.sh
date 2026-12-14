@@ -84,8 +84,8 @@ read -r -p "Commit, tag $TAG, push to origin and publish the GitHub release? [y/
 if git diff --quiet HEAD -- "${RELEASE_FILES[@]}"; then
     info "The release files are already committed."
 else
-    git commit --quiet -m "docs(changelog): release $VERSION" -- "${RELEASE_FILES[@]}"
-    info "Committed: docs(changelog): release $VERSION"
+    git commit --quiet -m "[mirotalk-lk] - docs(changelog): release $VERSION" -- "${RELEASE_FILES[@]}"
+    info "Committed: [mirotalk-lk] - docs(changelog): release $VERSION"
 fi
 
 git tag "$TAG"

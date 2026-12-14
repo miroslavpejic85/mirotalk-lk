@@ -7,7 +7,7 @@ import express from 'express';
 import { parseHostUsers } from '../src/config.ts';
 import { hashHostKey } from '../src/services/rooms.ts';
 import { HASHED_PASSWORD_RE } from '../src/services/host-auth.ts';
-import { createAllowlist, safeReturnTo, userFromClaims } from '../src/services/oidc.ts';
+import { createAllowlist, pictureFromClaims, safeReturnTo, userFromClaims } from '../src/services/oidc.ts';
 import { authConfig, config, fakeRoomService, roomMeta, roomOf, startServer } from './helpers.ts';
 import type { Config } from '../src/config/load.ts';
 import type { FakeRoomService, TestServer } from './helpers.ts';
@@ -290,6 +290,7 @@ async function fakeOidcProvider({
             name: 'Acme',
             scopes: 'openid email profile',
             redirectUrl: '',
+            avatars: true,
             ...overrides,
         }),
         approve(authUrl: string, claims: Claims): string {
@@ -431,6 +432,37 @@ test('single sign-on only lets in allowed users, and sessions end when they are 
     }
 });
 
+test('single sign-on gives signed-in hosts their picture in meetings, never guests', async () => {
+    const provider = await fakeOidcProvider();
+    const server = await startServer(ssoConfig(provider.oidc()), { roomService: svc });
+    const noAvatars = await startServer(ssoConfig(provider.oidc({ avatars: false })), { roomService: svc });
+    // Joins like LiveKit does, and returns the attributes the token gave the participant.
+    const join = async (srv: TestServer, room: string, { cookie = '', name = 'Ann' } = {}) => {
+        const res = await srv.request('POST', '/api/token', { name, room }, cookie ? { cookie } : {});
+        assert.equal(res.status, 200);
+        const joined = await res.json();
+        svc.connect(joined);
+        return roomOf(svc, room).participants.get(joined.identity)?.attributes ?? {};
+    };
+    try {
+        const picture = 'https://lh3.example.com/a/photo=s96-c';
+        const signIn = async (srv: TestServer) =>
+            cookieNamed(await ssoSignIn(srv, provider, { sub: 'u1', email: 'ann@example.com', picture }), 'mtlk_host');
+        assert.equal((await join(server, 'pic-room', { cookie: await signIn(server) })).avatar, picture);
+        // A guest joining the same meeting gets none, whatever name they type.
+        assert.equal((await join(server, 'pic-room', { name: 'ann@example.com' })).avatar, undefined);
+        // OIDC_AVATARS=false: no picture, and the page may not load images from other sites.
+        assert.equal((await join(noAvatars, 'other-room', { cookie: await signIn(noAvatars) })).avatar, undefined);
+        const csp = async (srv: TestServer) => (await fetch(`${srv.base}/`)).headers.get('content-security-policy');
+        assert.match((await csp(server)) ?? '', /img-src 'self' data: blob: https:/);
+        assert.doesNotMatch((await csp(noAvatars)) ?? '', /img-src[^;]*https:/);
+    } finally {
+        await server.close();
+        await noAvatars.close();
+        await provider.close();
+    }
+});
+
 test('single sign-on reports an unreachable provider back to the lobby', async () => {
     const provider = await fakeOidcProvider();
     const oidc = provider.oidc();
@@ -470,6 +502,23 @@ test('single sign-on helpers: return paths, user names and the allowlist', () =>
     );
     assert.equal(userFromClaims({ sub: 'S1' }), 's1');
     assert.equal(userFromClaims({}), null);
+
+    assert.equal(pictureFromClaims({ picture: 'https://idp.example/me.png' }), 'https://idp.example/me.png');
+    // Without an https:// picture, the verified email's Gravatar (none for an unverified email).
+    const gravatar = createHash('sha256').update('ann@example.com').digest('hex');
+    for (const picture of [
+        undefined,
+        'http://idp.example/me.png',
+        'javascript:alert(1)',
+        `https://x.y/${'a'.repeat(1100)}`,
+    ]) {
+        assert.equal(
+            pictureFromClaims({ picture, email: ' Ann@Example.com ' }),
+            `https://gravatar.com/avatar/${gravatar}?s=160&d=404`,
+        );
+    }
+    assert.equal(pictureFromClaims({ email: 'ann@example.com', email_verified: false }), '');
+    assert.equal(pictureFromClaims({ sub: 'S1' }), '');
 
     const allows = createAllowlist(['@example.com', 'Bob@Other.org']);
     assert.equal(allows('ann@example.com'), true);

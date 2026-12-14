@@ -1,4 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
+import { createHash } from 'node:crypto';
 import * as client from 'openid-client';
 import { cookieHeader, createSigner, readCookie } from './host-auth.ts';
 import type { Config } from '../config.ts';
@@ -19,15 +20,18 @@ interface PendingSignIn {
     ru: string;
 }
 
+// `picture`: the host's picture (see pictureFromClaims), '' without one or with OIDC_AVATARS off.
 export type SignInResult =
-    | { user: string; returnTo: string; error?: undefined; reason?: undefined }
-    | { user?: undefined; error: SsoErrorCode; returnTo: string; reason: Error };
+    | { user: string; picture: string; returnTo: string; error?: undefined; reason?: undefined }
+    | { user?: undefined; picture?: undefined; error: SsoErrorCode; returnTo: string; reason: Error };
 
 export const OIDC_STATE_COOKIE = 'mtlk_oidc';
 const STATE_PATH = '/api/auth/oidc';
 // Time the host has to sign in at the provider.
 const STATE_MAX_AGE_SEC = 600;
 const MAX_USER_LENGTH = 254;
+// Keeps the session cookie well within browsers' 4 KB limit.
+const MAX_PICTURE_LENGTH = 1024;
 
 // Where to go after signing in: a path on this site (never another origin), "/" otherwise.
 export function safeReturnTo(value: unknown): string {
@@ -48,9 +52,22 @@ export function withSsoError(returnTo: string, code: string): string {
 
 // The host's name: a verified email, else the provider's username, else its user id.
 export function userFromClaims(claims: Record<string, unknown> = {}): string | null {
-    const email = typeof claims.email === 'string' && claims.email_verified !== false ? claims.email : '';
-    const user = email || claims.preferred_username || claims.sub;
+    const user = verifiedEmail(claims) || claims.preferred_username || claims.sub;
     return typeof user === 'string' && user ? user.toLowerCase().slice(0, MAX_USER_LENGTH) : null;
+}
+
+const verifiedEmail = (claims: Record<string, unknown>): string =>
+    typeof claims.email === 'string' && claims.email_verified !== false ? claims.email.trim().toLowerCase() : '';
+
+// The host's picture, like an account photo in Google Meet or Zoom: the provider's `picture` (an https:// link), else
+// the Gravatar of their verified email (?d=404: no image when they have none, so the initials stay). '' if neither.
+// Only signed-in people get one, so nobody can show someone else's face by typing their email as a name.
+export function pictureFromClaims(claims: Record<string, unknown> = {}): string {
+    const picture = typeof claims.picture === 'string' ? URL.parse(claims.picture) : null;
+    if (picture?.protocol === 'https:' && picture.href.length <= MAX_PICTURE_LENGTH) return picture.href;
+    const email = verifiedEmail(claims);
+    if (!email) return '';
+    return `https://gravatar.com/avatar/${createHash('sha256').update(email).digest('hex')}?s=160&d=404`;
 }
 
 // "alice@example.com" (or a username) allows exactly that user, "@example.com" a whole domain and "*" anyone.
@@ -78,7 +95,7 @@ class SsoError extends Error {
 // a failure), so a provider that's down doesn't stop the app from starting. `callbackPath` is where the provider
 // sends the host back to on this site (unless `redirectUrl` is set).
 export function createOidc(
-    { issuer, clientId, clientSecret, allowedUsers, name, scopes, redirectUrl }: OidcSettings,
+    { issuer, clientId, clientSecret, allowedUsers, name, scopes, redirectUrl, avatars }: OidcSettings,
     { secret, callbackPath }: { secret: string; callbackPath: string },
 ) {
     const allows = createAllowlist(allowedUsers);
@@ -132,7 +149,8 @@ export function createOidc(
         return { url: url.href, cookie: stateCookie(sealed, STATE_MAX_AGE_SEC, req.secure) };
     }
 
-    // Handles the provider's redirect back: `{ user, returnTo }` or `{ error, returnTo }` (error: failed / notAllowed).
+    // Handles the provider's redirect back: `{ user, picture, returnTo }` or `{ error, returnTo }` (error: failed /
+    // notAllowed).
     async function complete(req: Request): Promise<SignInResult> {
         const pending = stateSigner.open(readCookie(req.headers.cookie, OIDC_STATE_COOKIE));
         const returnTo = safeReturnTo(pending?.r);
@@ -155,9 +173,10 @@ export function createOidc(
             } catch (err) {
                 throw new SsoError('failed', 'OIDC code exchange failed', err);
             }
-            const user = userFromClaims(tokens.claims());
+            const claims = tokens.claims();
+            const user = userFromClaims(claims);
             if (!user || !allows(user)) throw new SsoError('notAllowed', `OIDC user "${user}" is not allowed`);
-            return { user, returnTo };
+            return { user, picture: avatars ? pictureFromClaims(claims) : '', returnTo };
         } catch (err) {
             if (!(err instanceof SsoError)) throw err;
             return { error: err.code, returnTo, reason: err };

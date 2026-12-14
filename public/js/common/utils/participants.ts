@@ -1,7 +1,13 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Who is in the meeting: names, avatars, roles (set by the server as participant attributes) and the order of the
 // People list. No DOM access (unit tested in Node).
-import { ATTENDEE_ATTRIBUTE, HAND_ATTRIBUTE, ROLE_ATTRIBUTE, ROLES } from '../../../../shared/constants.ts';
+import {
+    ATTENDEE_ATTRIBUTE,
+    AVATAR_ATTRIBUTE,
+    HAND_ATTRIBUTE,
+    ROLE_ATTRIBUTE,
+    ROLES,
+} from '../../../../shared/constants.ts';
 
 // A LiveKit participant, as far as these helpers use it (common/ comes before the LiveKit adapter, so it describes
 // the shape rather than naming LiveKit's class; real participants fit it).
@@ -33,6 +39,12 @@ export const handRaisedAt = (p: ParticipantLike | null | undefined): number =>
 // A webinar attendee (set by the server): they watch and have no tile until a host brings them on stage.
 export const isAttendee = (p: ParticipantLike | null | undefined): boolean =>
     Boolean(p?.attributes?.[ATTENDEE_ATTRIBUTE]);
+
+// A signed-in host's picture (set by the server from their single sign-on), or '' to show their initials.
+export function pictureOf(p: ParticipantLike | null | undefined): string {
+    const picture = p?.attributes?.[AVATAR_ATTRIBUTE] || '';
+    return picture.startsWith('https://') ? picture : '';
+}
 
 // The people in the meeting besides you: remote participants without agents (the captions agent).
 export const remotePeople = <P extends ParticipantLike>(room: RoomLike<P> | null | undefined): P[] =>

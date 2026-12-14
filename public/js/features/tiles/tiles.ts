@@ -12,7 +12,16 @@ import * as storage from '../../infrastructure/storage.ts';
 import { closeTileMenu, wireTileMenu } from './tile-menu.ts';
 import { toast } from '../../common/ui/toast.ts';
 import { setStageLayout } from '../../common/ui/stage-layout.ts';
-import { colorFor, displayName, gridColumns, initials, isAttendee, pickSpotlight, roleOf } from '../../common/utils.ts';
+import { renderAvatar } from '../../common/ui/avatar.ts';
+import {
+    colorFor,
+    displayName,
+    gridColumns,
+    isAttendee,
+    pickSpotlight,
+    pictureOf,
+    roleOf,
+} from '../../common/utils.ts';
 import { createLifecycle } from '../../core/lifecycle.ts';
 import type { FeatureHooks } from '../../core/lifecycle.ts';
 
@@ -114,7 +123,7 @@ function getTile(p: Participant, type: TileType): Tile {
         tiles.set(key, tile);
     }
     const name = displayName(p);
-    child(tile.el, '.avatar span').textContent = initials(name);
+    renderAvatar(child(tile.el, '.avatar span'), name, type === 'screen' ? '' : pictureOf(p));
     const context = p.isLocal ? (type === 'screen' ? 'youScreen' : 'you') : type === 'screen' ? 'screen' : '';
     setI18n(child(tile.el, '.tile-name'), 'room:tile.name', { name, context });
     // Screen readers announce whose tile they're in (it's a group).

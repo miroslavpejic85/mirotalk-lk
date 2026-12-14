@@ -11,7 +11,7 @@ import {
     stopKeepingReceiving,
 } from '../../infrastructure/livekit/index.ts';
 import type { Participant, Room, Track, TrackPublication } from '../../infrastructure/livekit/index.ts';
-import { colorFor, displayName, initials, remotePeople } from '../../common/utils.ts';
+import { colorFor, displayName, initials, pictureOf, remotePeople } from '../../common/utils.ts';
 import type { Rect } from '../../common/utils.ts';
 import { recordingLayout } from './media.ts';
 import type { Compositor } from './browser-recording.ts';
@@ -172,17 +172,56 @@ export function createCompositor(
         return true;
     }
 
+    // Signed-in hosts' pictures (see pictureOf), by link, once loaded. They're asked for with CORS: a picture from
+    // another site drawn without it would stop the canvas from being recorded. One that fails stays null (initials).
+    const pictures = new Map<string, HTMLImageElement | null>();
+    function loadedPicture(url: string): HTMLImageElement | null {
+        if (!url) return null;
+        if (pictures.has(url)) {
+            const known = pictures.get(url);
+            return known?.complete && known.naturalWidth ? known : null;
+        }
+        const img = new Image();
+        img.crossOrigin = 'anonymous';
+        img.referrerPolicy = 'no-referrer';
+        img.addEventListener('error', () => pictures.set(url, null));
+        img.src = url;
+        pictures.set(url, img);
+        return null;
+    }
+
     function drawAvatar(p: Participant, r: Rect): void {
         const radius = Math.min(r.w, r.h) * 0.2;
+        const cx = r.x + r.w / 2;
+        const cy = r.y + r.h / 2;
         ctx.fillStyle = colorFor(p.identity);
         ctx.beginPath();
-        ctx.arc(r.x + r.w / 2, r.y + r.h / 2, radius, 0, Math.PI * 2);
+        ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();
+        const picture = loadedPicture(pictureOf(p));
+        if (picture) {
+            const side = Math.min(picture.naturalWidth, picture.naturalHeight);
+            ctx.save();
+            ctx.clip();
+            ctx.drawImage(
+                picture,
+                (picture.naturalWidth - side) / 2,
+                (picture.naturalHeight - side) / 2,
+                side,
+                side,
+                cx - radius,
+                cy - radius,
+                radius * 2,
+                radius * 2,
+            );
+            ctx.restore();
+            return;
+        }
         ctx.fillStyle = '#fff';
         ctx.font = `600 ${Math.round(radius * 0.8)}px system-ui, sans-serif`;
         ctx.textAlign = 'center';
         ctx.textBaseline = 'middle';
-        ctx.fillText(initials(displayName(p)), r.x + r.w / 2, r.y + r.h / 2);
+        ctx.fillText(initials(displayName(p)), cx, cy);
     }
 
     function drawLabel(text: string, r: Rect): void {

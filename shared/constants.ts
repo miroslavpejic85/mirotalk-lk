@@ -42,6 +42,10 @@ export type Role = (typeof ROLES)[keyof typeof ROLES];
 // can't publish and have no tile. Bringing them on stage removes it; moving someone to the audience sets it again.
 export const ATTENDEE_ATTRIBUTE = 'attendee';
 
+// Participant attribute set (by the server only) to a signed-in host's picture: an https:// link from their single
+// sign-on provider (or their email's Gravatar). Guests type any name, so they never get one: a face is never faked.
+export const AVATAR_ATTRIBUTE = 'avatar';
+
 // Live captions: the captions agent (agent/main.py) sets this attribute on itself (to its speech-to-text provider)
 // once it's in the room, and sends what people say on CAPTION_TOPIC. Both names must match the agent's.
 export const CAPTIONS_ATTRIBUTE = 'captions';

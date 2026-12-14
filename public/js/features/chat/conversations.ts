@@ -8,7 +8,7 @@ import type { PresenceRow } from './render.ts';
 import { els } from '../../common/dom.ts';
 import { setI18n } from '../../common/i18n.ts';
 import { state } from '../../core/state.ts';
-import { displayName } from '../../common/utils.ts';
+import { displayName, pictureOf } from '../../common/utils.ts';
 
 // A group of consecutive messages from one sender (see continuesGroup).
 export interface MessageGroup {
@@ -63,6 +63,9 @@ export const nameOf = (identity: string): string => {
     const p = state.room?.remoteParticipants.get(identity);
     return p ? displayName(p) : session.conversations.get(identity)?.name || identity;
 };
+
+// Their picture while they're in the meeting (see pictureOf).
+export const pictureFor = (identity: string): string => pictureOf(state.room?.remoteParticipants.get(identity));
 
 export function renderEmpty(conv: Conversation): void {
     if (conv.list.children.length) return;

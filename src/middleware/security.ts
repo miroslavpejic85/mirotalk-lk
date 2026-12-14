@@ -19,14 +19,16 @@ const LONGPIPE_CDN = 'https://cdn.longpipe.dev';
 // `extraOrigins` (e.g. the analytics server) may load scripts and receive beacons; `styleHashes` are the
 // hashes of inline stylesheets that may be applied (emoji-mart's, see readEmojiMartStyleHash in static.ts).
 // `embedOrigins` may show the app in an <iframe>; X-Frame-Options can't list them, so it's dropped then
-// (browsers that know frame-ancestors ignore it anyway).
+// (browsers that know frame-ancestors ignore it anyway). `remoteImages` allows images from any https:// site: signed-in
+// hosts' pictures, hosted by their single sign-on provider (whichever that is) or Gravatar.
 export function securityHeaders(
     livekitUrl: string,
     {
         extraOrigins = [],
         styleHashes = [],
         embedOrigins = [],
-    }: { extraOrigins?: string[]; styleHashes?: string[]; embedOrigins?: string[] } = {},
+        remoteImages = false,
+    }: { extraOrigins?: string[]; styleHashes?: string[]; embedOrigins?: string[]; remoteImages?: boolean } = {},
 ): RequestHandler[] {
     const csp = helmet({
         contentSecurityPolicy: {
@@ -35,7 +37,7 @@ export function securityHeaders(
                 defaultSrc: ["'self'"],
                 scriptSrc: ["'self'", 'blob:', "'wasm-unsafe-eval'", ...extraOrigins],
                 styleSrc: ["'self'", ...styleHashes],
-                imgSrc: ["'self'", 'data:', 'blob:'],
+                imgSrc: ["'self'", 'data:', 'blob:', ...(remoteImages ? ['https:'] : [])],
                 mediaSrc: ["'self'", 'blob:', 'mediastream:'],
                 connectSrc: ["'self'", ...origins(livekitUrl), LONGPIPE_CDN, 'blob:', ...extraOrigins],
                 workerSrc: ["'self'", 'blob:'],

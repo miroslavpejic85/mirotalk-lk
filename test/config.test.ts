@@ -142,6 +142,7 @@ test('validateConfig checks the single sign-on settings', () => {
         name: 'Google',
         scopes: 'openid email profile',
         redirectUrl: '',
+        avatars: true,
     };
     const check = (overrides: Partial<typeof oidc>, isProd = false) =>
         validateConfig({

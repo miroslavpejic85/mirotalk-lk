@@ -39,7 +39,8 @@ export function createTokenRouter({
             moderation,
             e2ee,
         } = parseTokenRequest(req.body);
-        const canStart = !hostAuth.enabled || Boolean(hostAuth.userFrom(req));
+        const host = hostAuth.signedIn(req);
+        const canStart = !hostAuth.enabled || Boolean(host);
         const access = await roomAccess.admit(room, {
             name,
             password,
@@ -70,6 +71,7 @@ export function createTokenRouter({
             shareScreen: access.shareScreen,
             attendee: Boolean(access.attendee),
             e2ee: access.e2ee,
+            picture: host?.picture,
         });
         // Joined with the host key of a meeting whose host role was handed over (see roomAccess.handOver).
         if (access.isHost && !access.hostKey) await roomAccess.addHost(room, joined.identity);

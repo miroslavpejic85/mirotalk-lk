@@ -98,6 +98,8 @@ function oidcConfig(env: Env) {
         scopes: env.OIDC_SCOPES || 'openid email profile',
         // Defaults to <the page's origin>/api/auth/oidc/callback.
         redirectUrl: env.OIDC_REDIRECT_URL || '',
+        // Show signed-in hosts' pictures (the provider's, else their email's Gravatar) in meetings.
+        avatars: toBool(env.OIDC_AVATARS, true),
     };
 }
 

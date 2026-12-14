@@ -10,6 +10,7 @@ import { requestLayout } from '../../common/ui/stage-layout.ts';
 import { focusPanel, returnFocusFrom } from '../../common/ui/focus.ts';
 import { MENU_GAP, closeOnClickOutside, menuTop, onMenuKeydown } from '../../common/ui/menu.ts';
 import { closeOtherPanels, registerPanel } from '../../common/ui/panels.ts';
+import { renderAvatar } from '../../common/ui/avatar.ts';
 import {
     colorFor,
     compareParticipants,
@@ -17,8 +18,8 @@ import {
     fold,
     formatNumber,
     handRaisedAt,
-    initials,
     isAttendee,
+    pictureOf,
     remotePeople,
     roleOf,
 } from '../../common/utils.ts';
@@ -78,7 +79,7 @@ function updateRow(li: HTMLElement, p: Participant): void {
     const role = roleOf(p);
 
     li.classList.toggle('speaking', speaking.has(p.identity));
-    child(li, '.person-avatar').textContent = initials(name);
+    renderAvatar(child(li, '.person-avatar'), name, pictureOf(p));
     const label = child(li, '.person-label');
     label.textContent = name;
     label.title = name;

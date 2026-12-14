@@ -13,8 +13,9 @@ import { state } from '../../core/state.ts';
 import { requestLayout } from '../../common/ui/stage-layout.ts';
 import { focusFirst, returnFocusFrom } from '../../common/ui/focus.ts';
 import { closeOtherPanels } from '../../common/ui/panels.ts';
-import { displayName, fold, initials, colorFor, remotePeople, roleOf, sortConversations } from '../../common/utils.ts';
-import { conversation, isPresent, nameOf, renderEmpty, scrollToBottom, session } from './conversations.ts';
+import { renderAvatar } from '../../common/ui/avatar.ts';
+import { displayName, fold, colorFor, remotePeople, roleOf, sortConversations } from '../../common/utils.ts';
+import { conversation, isPresent, nameOf, pictureFor, renderEmpty, scrollToBottom, session } from './conversations.ts';
 import type { Conversation } from './conversations.ts';
 
 export type Tab = 'public' | 'private';
@@ -72,7 +73,7 @@ function markSeen(): void {
 function renderThreadHeader(identity: string): void {
     const name = nameOf(identity);
     els.chatDmAvatar.style.setProperty('--avatar-bg', colorFor(identity));
-    els.chatDmAvatar.textContent = initials(name);
+    renderAvatar(els.chatDmAvatar, name, pictureFor(identity));
     els.chatDmName.textContent = name;
     const gone = !isPresent(identity);
     els.chatDmStatus.hidden = !gone;
@@ -159,7 +160,9 @@ export function renderDmList(): void {
     const focused = document.activeElement?.closest<HTMLElement>('.chat-dm-item')?.dataset.identity;
     const all = dmItems();
     const shown = view.dmQuery ? all.filter((item) => fold(item.name).includes(view.dmQuery)) : all;
-    els.chatDmList.replaceChildren(...shown.map((item) => createDmRow(item, session.conversations.get(item.identity))));
+    els.chatDmList.replaceChildren(
+        ...shown.map((item) => createDmRow(item, session.conversations.get(item.identity), pictureFor(item.identity))),
+    );
     if (focused) els.chatDmList.querySelector<HTMLElement>(`[data-identity="${CSS.escape(focused)}"]`)?.focus();
     els.chatDmEmpty.hidden = shown.length > 0;
     if (shown.length) els.chatDmEmpty.textContent = '';

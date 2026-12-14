@@ -44,7 +44,7 @@ import {
     truncate,
 } from '../../common/utils.ts';
 import { addPersonMenuItem } from '../people/index.ts';
-import { conversation, fileUrl, renderEmpty, resetSession, session, updateChat } from './conversations.ts';
+import { conversation, fileUrl, pictureFor, renderEmpty, resetSession, session, updateChat } from './conversations.ts';
 import type { Conversation, FileMessage, TextMessage } from './conversations.ts';
 import {
     canMessagePrivately,
@@ -83,7 +83,7 @@ function appendBubble(conv: Conversation, bubble: HTMLElement, msg: ChatMessage)
     updateChat(conv, (list) => {
         let group = conv.last?.type === 'msg' && continuesGroup(conv.last, msg) ? conv.last : null;
         if (!group) {
-            const created = createMessageGroup(msg, privateMessageButton(msg.identity));
+            const created = createMessageGroup(msg, privateMessageButton(msg.identity), pictureFor(msg.identity));
             list.append(created.li);
             group = { type: 'msg', identity, bubbles: created.bubbles, ts };
             conv.last = group;

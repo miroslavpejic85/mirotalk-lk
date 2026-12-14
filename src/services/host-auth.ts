@@ -20,10 +20,17 @@ export interface Signer<T extends object> {
     open(sealed: string | null | undefined): (T & { exp: number }) | null;
 }
 
-// A host session's cookie value: the username, and whether they signed in with single sign-on.
+// A host session's cookie value: the username, whether they signed in with single sign-on, and then their picture.
 interface HostSession {
     u: string;
     sso?: 1;
+    p?: string;
+}
+
+// Who is signed in: their username, and their picture (an https:// link) or ''.
+export interface SignedInHost {
+    user: string;
+    picture: string;
 }
 
 export { HASHED_PASSWORD_RE, isHashedPassword } from '../config/host-passwords.ts';
@@ -125,20 +132,28 @@ export function createHostAuth({
         return match && ok ? match.username : null;
     }
 
-    // `viaSso` marks users who signed in with single sign-on, who are checked against its allowlist instead.
-    const sessionCookie = (username: string, secure: boolean, { viaSso = false } = {}): string =>
-        cookie(signer.seal({ u: username, ...(viaSso ? { sso: 1 } : {}) }, maxAgeSec), maxAgeSec, secure);
+    // `viaSso` marks users who signed in with single sign-on, who are checked against its allowlist instead;
+    // `picture` is theirs, from the provider (see pictureFromClaims).
+    const sessionCookie = (username: string, secure: boolean, { viaSso = false, picture = '' } = {}): string =>
+        cookie(
+            signer.seal({ u: username, ...(viaSso ? { sso: 1 } : {}), ...(picture ? { p: picture } : {}) }, maxAgeSec),
+            maxAgeSec,
+            secure,
+        );
 
     const clearCookie = (secure: boolean): string => cookie('', 0, secure);
 
-    // Returns the signed-in username, or null.
-    function userFrom(req: Request): string | null {
+    // Returns who is signed in, or null.
+    function signedIn(req: Request): SignedInHost | null {
         if (!enabled) return null;
         const session = signer.open(readCookie(req.headers.cookie, SESSION_COOKIE));
         if (typeof session?.u !== 'string') return null;
         const known = session.sso ? Boolean(sso?.allows(session.u)) : users.some((user) => user.username === session.u);
-        return known ? session.u : null;
+        return known ? { user: session.u, picture: typeof session.p === 'string' ? session.p : '' } : null;
     }
+
+    // Returns the signed-in username, or null.
+    const userFrom = (req: Request): string | null => signedIn(req)?.user ?? null;
 
     return {
         enabled,
@@ -147,6 +162,7 @@ export function createHostAuth({
         verifyCredentials,
         sessionCookie,
         clearCookie,
+        signedIn,
         userFrom,
     };
 }

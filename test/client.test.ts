@@ -32,6 +32,7 @@ import {
     parseAnnotation,
     parseCaption,
     pickSpotlight,
+    pictureOf,
     randomRoom,
     remotePeople,
     rmsLevel,
@@ -47,7 +48,7 @@ import { isRoomLocked, parseRoomMeta } from '../shared/room-meta.ts';
 import { coverCrop } from '../public/js/features/media/background-store.ts';
 import { isAppleMobile } from '../public/js/features/pwa/platform.ts';
 import { clientT } from './helpers.ts';
-import type { NodeLike, TileSlot } from '../public/js/common/utils.ts';
+import type { NodeLike, ParticipantLike, TileSlot } from '../public/js/common/utils.ts';
 
 const t = clientT('en');
 
@@ -97,6 +98,18 @@ test('initials and colorFor', () => {
     assert.equal(initials('Émile'), 'É');
     assert.equal(colorFor('alex'), colorFor('alex'));
     assert.match(colorFor('alex'), /^hsl\(\d+ 55% 45%\)$/);
+});
+
+test('pictureOf only shows https:// pictures the server set', () => {
+    const p = (avatar?: string): ParticipantLike => ({
+        identity: 'a',
+        attributes: avatar === undefined ? {} : { avatar },
+    });
+    assert.equal(pictureOf(p('https://idp.example/me.png')), 'https://idp.example/me.png');
+    for (const avatar of [undefined, '', 'http://idp.example/me.png', 'javascript:alert(1)']) {
+        assert.equal(pictureOf(p(avatar)), '');
+    }
+    assert.equal(pictureOf(null), '');
 });
 
 test('formatDuration', () => {

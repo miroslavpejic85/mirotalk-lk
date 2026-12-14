@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { randomBytes } from 'node:crypto';
 import { AccessToken } from 'livekit-server-sdk';
-import { ATTENDEE_ATTRIBUTE, ROLE_ATTRIBUTE, ROLES } from '../../../shared/constants.ts';
+import { ATTENDEE_ATTRIBUTE, AVATAR_ATTRIBUTE, ROLE_ATTRIBUTE, ROLES } from '../../../shared/constants.ts';
 import { publishSources } from './gateway.ts';
 import type { FeedbackSettings, JoinInfo } from '../../../shared/api.ts';
 
@@ -15,6 +15,8 @@ export interface TokenRequest {
     shareScreen?: boolean;
     // A webinar attendee: may only watch and send data until a host brings them on stage.
     attendee?: boolean;
+    // A signed-in host's picture (an https:// link from single sign-on), shown instead of their initials.
+    picture?: string;
 }
 
 export type IssueToken = (request: TokenRequest) => Promise<{ identity: string; token: string }>;
@@ -57,10 +59,12 @@ export function createTokenIssuer({
         identity = makeIdentity(name),
         shareScreen = true,
         attendee = false,
+        picture = '',
     }) {
         const attributes: Record<string, string> = {
             ...(isHost ? { [ROLE_ATTRIBUTE]: ROLES.HOST } : {}),
             ...(attendee ? { [ATTENDEE_ATTRIBUTE]: '1' } : {}),
+            ...(picture ? { [AVATAR_ATTRIBUTE]: picture } : {}),
         };
         const at = new AccessToken(apiKey, apiSecret, {
             identity,
@@ -122,8 +126,9 @@ export function createJoinIssuer({
         shareScreen,
         attendee = false,
         e2ee = false,
+        picture,
     }) {
-        const issued = await issueToken({ name, room, isHost, identity, shareScreen, attendee });
+        const issued = await issueToken({ name, room, isHost, identity, shareScreen, attendee, picture });
         return {
             token: issued.token,
             url: livekitUrl,

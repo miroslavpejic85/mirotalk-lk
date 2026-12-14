@@ -42,6 +42,7 @@ export function createApp(config: Config, overrides: ServiceOverrides = {}): Exp
             extraOrigins: stats ? [statsOrigin(stats.src)].filter((origin): origin is string => origin !== null) : [],
             styleHashes: [readEmojiMartStyleHash()],
             embedOrigins: toOrigins(config.embed.allowedOrigins),
+            remoteImages: Boolean(config.hostAuth.oidc?.avatars),
         }),
     );
     app.use(compression());

@@ -287,8 +287,9 @@ public/                 browser client (TypeScript ES modules, served type-strip
     offline.ts          the offline page (offline.html)
     widget.ts           the support widget other sites add (served at /widget.js as a classic script)
     common/             helpers without app state: dom.ts (element references), i18n.ts (i18next: detection,
-                        language selector, data-i18n, RTL), ui/ (toast, confirm, focus, menu, panels, stage-layout, snow),
-                        utils.ts (pure helpers, unit tested, re-exported from utils/ by area; createEmitter)
+                        language selector, data-i18n, RTL), ui/ (toast, confirm, focus, menu, panels, stage-layout, snow,
+                        avatar), utils.ts (pure helpers, unit tested, re-exported from utils/ by area;
+                        createEmitter)
     infrastructure/     the outside world: api.ts (HTTP client for /api), storage.ts (preferences in localStorage),
                         and livekit/, the LiveKit adapter, used only through its index.ts: room.ts (create, connect,
                         disconnect), local-media.ts (your camera, microphone and screen), tracks.ts (what

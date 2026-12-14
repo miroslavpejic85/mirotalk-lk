@@ -71,10 +71,10 @@ export function createAuthRouter({
 
     router.get('/oidc/callback', ssoLimiter, async (req, res) => {
         if (!sso) throw new HttpError(404, 'notFound');
-        const { user, error, reason, returnTo } = await sso.complete(req);
+        const { user, picture, error, reason, returnTo } = await sso.complete(req);
         const cookies = [sso.clearStateCookie(req.secure)];
         if (user) {
-            cookies.push(hostAuth.sessionCookie(user, req.secure, { viaSso: true }));
+            cookies.push(hostAuth.sessionCookie(user, req.secure, { viaSso: true, picture }));
             log.info('Host signed in with single sign-on', { user });
         } else {
             log.warn('Single sign-on failed', { reason: reason?.message, error: reason?.cause });

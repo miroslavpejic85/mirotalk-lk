@@ -42,7 +42,7 @@
 
 <p align="center">
     <a href="https://lk.miro.talk">
-        <img src="docs/assets/hero.gif" alt="MiroTalk LK: joining a meeting from the lobby, five people joining, a raised hand, reactions and a chat message" width="100%" />
+        <img src="docs/assets/hero.png" alt="MiroTalk LK on a laptop and a phone: a six-person meeting in grid view with host controls" width="900" />
     </a>
 </p>
 

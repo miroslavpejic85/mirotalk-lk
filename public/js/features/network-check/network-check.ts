@@ -26,7 +26,7 @@ import { openModal } from '../../common/ui/focus.ts';
 const TEST_SECONDS = 6;
 const TEST_VIDEO = { width: 960, height: 540, block: 8, fps: 30, maxBitrate: 2_500_000 };
 // The checks, in the order they run (and are listed in the dialog).
-const STEPS = ['server', 'media', 'turn', 'quality'] as const;
+const STEPS = ['server', 'media', 'quality', 'turn'] as const;
 type StepName = (typeof STEPS)[number];
 // A step's data-status, which picks its icon.
 type StepStatus = 'idle' | 'running' | 'ok' | 'warn' | 'failed' | 'skipped';

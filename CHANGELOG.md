@@ -4,6 +4,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- The lobby's connection test lists the TURN relay last, after connection quality, matching the order the checks run in (and the copied report follows the same order).
+
 ## [2.0.0] - 2026-12-14
 
 ### Added

@@ -103,8 +103,8 @@ test('an early failure can be copied and clipboard denial gets localized feedbac
             'Verbindungstest',
             'Meeting-Server: Nicht geprüft',
             'Audio- und Videoverbindung: Nicht geprüft',
-            'Relay-Server (TURN): Nicht geprüft',
             'Verbindungsqualität: Nicht geprüft',
+            'Relay-Server (TURN): Nicht geprüft',
             'Der Test konnte nicht ausgeführt werden.',
         ].join('\n'),
     );

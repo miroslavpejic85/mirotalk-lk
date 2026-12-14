@@ -273,8 +273,8 @@ export function formatDiagnosticReport({ result, verdict }: DiagnosticReport, t:
         t('lobby:netcheck.title'),
         `${t('lobby:netcheck.server.title')}: ${serverText}`,
         `${t('lobby:netcheck.media.title')}: ${mediaText}`,
-        `${t('lobby:netcheck.turn.title')}: ${t(turnDetail(result))}`,
         `${t('lobby:netcheck.quality.title')}: ${quality}`,
+        `${t('lobby:netcheck.turn.title')}: ${t(turnDetail(result))}`,
         t(`lobby:netcheck.verdict.${verdict}`),
     ].join('\n');
 }

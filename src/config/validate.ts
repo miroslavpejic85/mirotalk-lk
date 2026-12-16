@@ -60,7 +60,7 @@ function embedErrors(cfg: Config): string[] {
     const embedOrigins = cfg.embed?.allowedOrigins || [];
     if (embedOrigins.some((o) => !toOrigin(o))) {
         return [
-            'EMBED_ALLOWED_ORIGINS must be origins like https://app.example.com separated by commas (no paths or *)',
+            'EMBED_ALLOWED_ORIGINS must be origins like https://app.example.com separated by commas (no paths; * only as https://*.example.com)',
         ];
     }
     if (cfg.isProd && embedOrigins.some((o) => !toOrigin(o)?.startsWith('https://'))) {

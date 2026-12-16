@@ -5,6 +5,7 @@ import { configWarnings, parseHostUsers, parseTrustProxy, validateConfig } from 
 import { isValidRoom, sanitizeName } from '../src/validation.ts';
 import { authConfig, config } from './helpers.ts';
 import { loadConfig } from '../src/config/load.ts';
+import { matchesOrigin } from '../src/config/parse.ts';
 import type { Config } from '../src/config/load.ts';
 
 test('sanitizeName strips control chars and trims', () => {
@@ -49,10 +50,14 @@ test("TRUST_PROXY: on/off, a number of proxies, or the proxies' addresses", () =
 
 test('validateConfig checks EMBED_ALLOWED_ORIGINS', () => {
     const embed = (...allowedOrigins: string[]) => ({ ...config, embed: { allowedOrigins } });
-    assert.deepEqual(validateConfig(embed('https://app.example.com', 'http://localhost:8080/')), []);
+    assert.deepEqual(
+        validateConfig(embed('https://app.example.com', 'http://localhost:8080/', 'https://*.codepen.dev')),
+        [],
+    );
     for (const bad of [
         '*',
-        'https://*.example.com',
+        'https://*',
+        'https://app.*.example.com',
         'https://app.example.com/meet',
         'app.example.com',
         'ftp://x.com',
@@ -64,6 +69,24 @@ test('validateConfig checks EMBED_ALLOWED_ORIGINS', () => {
     assert.deepEqual(validateConfig({ ...prod, embed: { allowedOrigins: ['http://app.example.com'] } }), [
         'EMBED_ALLOWED_ORIGINS must use https:// in production',
     ]);
+});
+
+test('matchesOrigin takes "https://*.example.com" for any of its subdomains', () => {
+    const allowed = ['https://app.example.com', 'https://*.codepen.dev'];
+    for (const ok of ['https://app.example.com', 'https://es-d-1a2b.codepen.dev', 'https://a.b.codepen.dev']) {
+        assert.equal(matchesOrigin(allowed, ok), true, ok);
+    }
+    for (const bad of [
+        'https://codepen.dev',
+        'https://evilcodepen.dev',
+        'http://x.codepen.dev',
+        'https://x.codepen.dev:8443',
+        'https://x.codepen.dev/path',
+        'https://x.codepen.dev.evil.com',
+        '',
+    ]) {
+        assert.equal(matchesOrigin(allowed, bad), false, bad);
+    }
 });
 
 test('validateConfig checks WIDGET_ONLINE_ROOMS', () => {

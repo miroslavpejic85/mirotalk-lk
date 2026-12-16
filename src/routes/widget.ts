@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { Router } from 'express';
+import { matchesOrigin } from '../config/parse.ts';
 import { HttpError } from '../errors.ts';
 import { noStore } from '../util.ts';
 import { isValidRoom } from '../validation.ts';
@@ -21,7 +22,6 @@ export function createWidgetRouter({
     limiter: RequestHandler;
 }) {
     const router = Router();
-    const embeds = new Set(embedOrigins);
     const online = new Set(onlineRooms);
 
     router.get('/', limiter, noStore, async (req, res) => {
@@ -29,7 +29,7 @@ export function createWidgetRouter({
         res.set('Access-Control-Allow-Origin', '*');
         const { room } = req.query;
         if (room !== undefined && !isValidRoom(room)) throw new HttpError(400, 'invalidRoomName');
-        const info: WidgetInfo = { embed: embeds.has(req.get('origin') ?? '') };
+        const info: WidgetInfo = { embed: matchesOrigin(embedOrigins, req.get('origin') ?? '') };
         if (room !== undefined && online.has(room)) info.online = await roomAccess.isHostPresent(room);
         res.json(info);
     });

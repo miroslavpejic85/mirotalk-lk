@@ -65,14 +65,14 @@ test('serves the index from a project under a hidden directory', async (t) => {
 });
 
 test('EMBED_ALLOWED_ORIGINS lets those sites show the app in an iframe', async () => {
-    const embed = { allowedOrigins: ['https://app.example.com/', 'http://localhost:8080'] };
+    const embed = { allowedOrigins: ['https://app.example.com/', 'http://localhost:8080', 'https://*.codepen.dev'] };
     const embedServer = await startServer({ ...config, embed }, { roomService: fakeRoomService() });
     try {
         const res = await fetch(`${embedServer.base}/`);
         await res.arrayBuffer();
         assert.match(
             res.headers.get('content-security-policy') ?? '',
-            /frame-ancestors 'self' https:\/\/app\.example\.com http:\/\/localhost:8080(;|$)/,
+            /frame-ancestors 'self' https:\/\/app\.example\.com http:\/\/localhost:8080 https:\/\/\*\.codepen\.dev(;|$)/,
         );
         assert.equal(res.headers.get('x-frame-options'), null);
     } finally {

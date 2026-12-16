@@ -27,15 +27,29 @@ export const csv = (value: EnvValue): string[] =>
 
 export const toHttpUrl = (wsUrl: EnvValue): string => String(wsUrl || '').replace(/^ws(s?):\/\//, 'http$1://');
 
-// "https://app.example.com" (a trailing "/" is fine) → its origin; null for paths, wildcards and other schemes.
+// "https://app.example.com" (a trailing "/" is fine) → its origin; null for paths, other schemes and wildcards
+// other than a leading "*." ("https://*.example.com", any subdomain, as CSP reads it).
 export function toOrigin(value: string): string | null {
     const url = URL.parse(value);
     const exact = url && /^https?:$/.test(url.protocol) && url.pathname === '/' && !url.search && !url.hash;
-    return exact && !url.username && !url.password && !url.hostname.includes('*') ? url.origin : null;
+    const wildcard = url?.hostname.replace(/^\*\./, '') ?? '*';
+    return exact && !url.username && !url.password && !wildcard.includes('*') ? url.origin : null;
 }
 
 // The valid origins in `values` (`https://app.example.com/` -> `https://app.example.com`).
 export const toOrigins = (values: readonly string[]): string[] => values.flatMap((value) => toOrigin(value) ?? []);
+
+// Whether `origin` is one of `allowed` (from toOrigins), "https://*.example.com" matching any of its subdomains.
+export function matchesOrigin(allowed: readonly string[], origin: string): boolean {
+    const url = URL.parse(origin);
+    if (!url || url.origin !== origin) return false;
+    return allowed.some((pattern) => {
+        if (pattern === origin) return true;
+        // "https://*.example.com" → the same origin with "x.example.com" as host: anything before the dot.
+        const [scheme, rest] = pattern.split('://*.');
+        return rest !== undefined && `${url.protocol}//` === `${scheme}://` && url.host.endsWith(`.${rest}`);
+    });
+}
 
 // TRUST_PROXY: "true" trusts one proxy in front of the app, whatever its address; a number trusts that many.
 // Addresses ("loopback, uniquelocal", IPs or CIDRs, as Express's `trust proxy` takes them) trust only proxies

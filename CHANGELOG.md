@@ -10,6 +10,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - Attendance report: hosts and co-hosts download who joined and left, and when, as a CSV file, from the People panel's "More actions" menu during the meeting, or from the lobby once they've left it. It comes from LiveKit's participant webhooks and is kept for a day (in Redis with `SCALING_MODE=distributed`); `ATTENDANCE_ENABLED=false` turns it off. If you run your own `livekit.yaml`, add `participant_joined` and `participant_left` to its webhook's `include_events`.
 - `participant.joined` and `participant.left` webhooks, with the participant's name, identity, role and when they joined and left. They're not sent unless `WEBHOOK_EVENTS` lists them.
 - Data saver, for slow or metered connections, in Settings (off by default, remembered in the browser): receive video from others in low quality or not at all (screen shares always show), and hide your own video from yourself while others still see it. When your connection gets poor, a hint offers to turn off video from others in one click, once a meeting.
+- `EMBED_ALLOWED_ORIGINS` takes subdomain wildcards like `https://*.codepen.dev`, for sites that show the iframe from changing subdomains (CodePen's previews run on a new `*.codepen.dev` host each time).
 
 ### Changed
 

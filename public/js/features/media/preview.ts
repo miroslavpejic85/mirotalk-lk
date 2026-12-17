@@ -13,8 +13,7 @@ let previewTrack: LocalVideoTrack | null = null;
 let previewSeq = 0;
 
 function showPlaceholder(key: string) {
-    const label = els.previewPlaceholder.firstElementChild;
-    if (label) setI18n(label, key);
+    setI18n(els.previewPlaceholderText, key);
     els.previewPlaceholder.hidden = false;
 }
 

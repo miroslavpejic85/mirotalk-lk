@@ -94,7 +94,8 @@
                 <div id="lobby-preview" class="preview">
                     <video id="preview-video" autoplay playsinline muted></video>
                     <div id="preview-placeholder" class="preview-placeholder">
-                        <span data-i18n="common:camera.off">Camera is off</span>
+                        <span id="preview-avatar" class="preview-avatar" aria-hidden="true" hidden></span>
+                        <span id="preview-placeholder-text" data-i18n="common:camera.off">Camera is off</span>
                     </div>
                     <video id="preview-screen-video" class="preview-screen" autoplay playsinline muted hidden></video>
                     <div class="preview-controls">
@@ -1676,7 +1677,10 @@
                         <div class="preview settings-preview">
                             <video id="settings-video" autoplay playsinline muted></video>
                             <div id="settings-video-placeholder" class="preview-placeholder">
-                                <span data-i18n="settings:camera.loading">Loading camera...</span>
+                                <span id="settings-avatar" class="preview-avatar" aria-hidden="true" hidden></span>
+                                <span id="settings-video-placeholder-text" data-i18n="settings:camera.loading"
+                                    >Loading camera...</span
+                                >
                             </div>
                         </div>
                         <label>

@@ -12,7 +12,6 @@ import { MENU_GAP, closeOnClickOutside, menuTop, onMenuKeydown } from '../../com
 import { closeOtherPanels, registerPanel } from '../../common/ui/panels.ts';
 import { renderAvatar } from '../../common/ui/avatar.ts';
 import {
-    colorFor,
     compareParticipants,
     displayName,
     fold,
@@ -47,7 +46,6 @@ function createRow(identity: string): HTMLElement {
     const li = cloneTemplate(els.personTemplate);
     localize(li);
     li.dataset.identity = identity;
-    child(li, '.person-avatar').style.setProperty('--avatar-bg', colorFor(identity));
     const more = child<HTMLButtonElement>(li, '.person-more');
     more.addEventListener('click', () => toggleMenu(identity, more));
     runRowHook('onRowCreated', li, identity);

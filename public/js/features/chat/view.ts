@@ -14,7 +14,7 @@ import { requestLayout } from '../../common/ui/stage-layout.ts';
 import { focusFirst, returnFocusFrom } from '../../common/ui/focus.ts';
 import { closeOtherPanels } from '../../common/ui/panels.ts';
 import { renderAvatar } from '../../common/ui/avatar.ts';
-import { displayName, fold, colorFor, remotePeople, roleOf, sortConversations } from '../../common/utils.ts';
+import { displayName, fold, remotePeople, roleOf, sortConversations } from '../../common/utils.ts';
 import { conversation, isPresent, nameOf, pictureFor, renderEmpty, scrollToBottom, session } from './conversations.ts';
 import type { Conversation } from './conversations.ts';
 
@@ -72,7 +72,6 @@ function markSeen(): void {
 
 function renderThreadHeader(identity: string): void {
     const name = nameOf(identity);
-    els.chatDmAvatar.style.setProperty('--avatar-bg', colorFor(identity));
     renderAvatar(els.chatDmAvatar, name, pictureFor(identity));
     els.chatDmName.textContent = name;
     const gone = !isPresent(identity);

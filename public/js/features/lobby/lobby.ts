@@ -14,6 +14,7 @@ import { cleanupRoom, connect } from '../meeting/index.ts';
 import { setState, state } from '../../core/state.ts';
 import * as storage from '../../infrastructure/storage.ts';
 import { toast } from '../../common/ui/toast.ts';
+import { renderOwnAvatar } from '../../common/ui/avatar.ts';
 import { fieldOf, fireAndForget, joinErrorMessage, randomRoom, sleep } from '../../common/utils.ts';
 import type { JoinInfo, TokenRequest, TokenResponse } from '../../../../shared/api.ts';
 
@@ -251,6 +252,9 @@ function toggleMediaPref(pref: 'micOn' | 'camOn') {
     storage.setMediaPrefs(state);
 }
 
+// The preview shows you as the others will see you with your camera off.
+const renderPreviewAvatar = () => renderOwnAvatar(els.previewAvatar, els.nameInput.value.trim());
+
 export function initLobby(): void {
     els.nameInput.maxLength = NAME_MAX;
     els.roomInput.maxLength = ROOM_NAME_MAX;
@@ -270,6 +274,8 @@ export function initLobby(): void {
     els.roomInput.value = isValidRoomName(urlRoom) ? urlRoom : randomRoom();
     const launch = launchOptions(location.search, { framed: window.self !== window.top });
     els.nameInput.value = launch.name ?? storage.getName();
+    renderPreviewAvatar();
+    els.nameInput.addEventListener('input', renderPreviewAvatar);
     if (launch.micOn !== undefined) setState({ micOn: launch.micOn });
     if (launch.camOn !== undefined) setState({ camOn: launch.camOn });
 

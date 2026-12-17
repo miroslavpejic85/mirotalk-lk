@@ -13,15 +13,7 @@ import { closeTileMenu, wireTileMenu } from './tile-menu.ts';
 import { toast } from '../../common/ui/toast.ts';
 import { setStageLayout } from '../../common/ui/stage-layout.ts';
 import { renderAvatar } from '../../common/ui/avatar.ts';
-import {
-    colorFor,
-    displayName,
-    gridColumns,
-    isAttendee,
-    pickSpotlight,
-    pictureOf,
-    roleOf,
-} from '../../common/utils.ts';
+import { displayName, gridColumns, isAttendee, pickSpotlight, pictureOf, roleOf } from '../../common/utils.ts';
 import { createLifecycle } from '../../core/lifecycle.ts';
 import type { FeatureHooks } from '../../core/lifecycle.ts';
 
@@ -93,7 +85,6 @@ function createTile(p: Participant, type: TileType): Tile {
     el.dataset.identity = identity;
     el.classList.toggle('screen', type === 'screen');
     el.classList.toggle('local', p.isLocal);
-    child(el, '.avatar span').style.setProperty('--avatar-bg', colorFor(identity));
     child(el, '.fullscreen-btn').addEventListener('click', () => toggleFullscreen(el));
     child(el, '.pin-btn').addEventListener('click', () => togglePin(tileKey(identity, type)));
     wireTileMenu(el);

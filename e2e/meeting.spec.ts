@@ -102,6 +102,35 @@ test('Settings keeps the camera off when it is turned off in the lobby', async (
     expect(await page.locator('#settings-video').evaluate((v: HTMLVideoElement) => v.srcObject)).toBeNull();
 });
 
+test('with the camera off, the lobby and Settings show your initials, in your tile’s colour', async ({ browser }) => {
+    const page = await openLobby(browser, OPEN_URL);
+    await page.click('#preview-cam');
+    const avatar = page.locator('#preview-avatar');
+    await page.fill('#name-input', '');
+    await expect(avatar).toBeHidden();
+    await page.fill('#name-input', 'Ada Lovelace');
+    await expect(avatar).toHaveText('AL');
+    await expect(page.locator('#preview-placeholder')).toContainText('Camera is off');
+
+    await page.click('#preview-settings');
+    await expect(page.locator('#settings-avatar')).toHaveText('AL');
+    await page.click('#settings-dialog .primary-btn');
+
+    await page.fill('#name-input', 'Grace Hopper');
+    await expect(avatar).toHaveText('GH');
+    const background = (el: HTMLElement) => getComputedStyle(el).backgroundColor;
+    const lobbyColor = await avatar.evaluate(background);
+
+    await joinRoom(page, { name: 'Grace Hopper', room: uniqueRoom('avatar') });
+    await expect(page.locator('.tile.local .avatar span')).toHaveText('GH');
+    expect(await page.locator('.tile.local .avatar span').evaluate(background)).toBe(lobbyColor);
+    await page.click('#btn-more');
+    await page.click('#btn-settings');
+    await expect(page.locator('#settings-video-placeholder')).toContainText('Camera is off');
+    await expect(page.locator('#settings-avatar')).toHaveText('GH');
+    expect(await page.locator('#settings-avatar').evaluate(background)).toBe(lobbyColor);
+});
+
 test('the lobby shows the microphone off when the browser blocks it', async ({ browser }) => {
     const page = await openLobby(browser, OPEN_URL, {
         initScript: () => {

@@ -194,7 +194,7 @@ export function createCompositor(
         const radius = Math.min(r.w, r.h) * 0.2;
         const cx = r.x + r.w / 2;
         const cy = r.y + r.h / 2;
-        ctx.fillStyle = colorFor(p.identity);
+        ctx.fillStyle = colorFor(displayName(p));
         ctx.beginPath();
         ctx.arc(cx, cy, radius, 0, Math.PI * 2);
         ctx.fill();

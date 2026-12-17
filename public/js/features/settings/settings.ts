@@ -1,5 +1,5 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { child, els, setPressed, targetElement } from '../../common/dom.ts';
+import { els, setPressed, targetElement } from '../../common/dom.ts';
 import {
     ALL_KINDS,
     DEVICE_KINDS,
@@ -46,10 +46,11 @@ import { state } from '../../core/state.ts';
 import { requestLayout } from '../../common/ui/stage-layout.ts';
 import { getToneUrl, setSoundsEnabled, soundsEnabled } from '../sounds/index.ts';
 import { confirmDialog } from '../../common/ui/confirm.ts';
+import { renderOwnAvatar } from '../../common/ui/avatar.ts';
 import { focusPanel, openModal, returnFocusFrom } from '../../common/ui/focus.ts';
 import { closeOtherPanels, registerPanel } from '../../common/ui/panels.ts';
 import { toast } from '../../common/ui/toast.ts';
-import { fireAndForget, formatBytes, mediaErrorMessage } from '../../common/utils.ts';
+import { displayName, fireAndForget, formatBytes, mediaErrorMessage, pictureOf } from '../../common/utils.ts';
 
 let refreshSeq = 0;
 let camPreviewSeq = 0;
@@ -69,13 +70,21 @@ const activeCameraTrack = (): MediaStreamTrack | null => liveMediaTrack(localCam
 
 // `key` names the message; anything else (an error message) is shown as is.
 function showCameraPlaceholder({ key, text }: { key?: string; text?: string }): void {
-    const el = child(els.settingsVideoPlaceholder, ':scope > :first-child');
+    const el = els.settingsVideoPlaceholderText;
     if (key) setI18n(el, key);
     else {
         el.removeAttribute('data-i18n');
         el.textContent = text ?? '';
     }
+    renderSettingsAvatar();
     els.settingsVideoPlaceholder.hidden = false;
+}
+
+// In a meeting, as on your tile; in the lobby, from the name typed there.
+function renderSettingsAvatar(): void {
+    const me = state.room?.localParticipant;
+    if (!me) return renderOwnAvatar(els.settingsAvatar, els.nameInput.value.trim());
+    renderOwnAvatar(els.settingsAvatar, displayName(me), pictureOf(me));
 }
 
 // `camera` is the track the stream shows, to tell whether it's the back camera.

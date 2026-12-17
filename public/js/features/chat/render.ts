@@ -3,7 +3,7 @@
 // Nothing here keeps state; chat.ts decides what goes where.
 import { setBadge } from '../../common/dom.ts';
 import { locale, setI18n, t } from '../../common/i18n.ts';
-import { colorFor, formatBytes, formatNumber, formatTime, splitLinks, summarizeNames } from '../../common/utils.ts';
+import { formatBytes, formatNumber, formatTime, splitLinks, summarizeNames } from '../../common/utils.ts';
 import { renderAvatar } from '../../common/ui/avatar.ts';
 import type { ChatMessage, ConversationState, PrivateChatItem } from './model.ts';
 
@@ -41,11 +41,10 @@ const DM_ICON =
     '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 2H4a2 2 0 0 0-2 2v18l4-4h14a2 2 0 0 0 2-2V4a2 2 0 0 0-2-2Zm0 14H5.2L4 17.2V4h16v12Z"/></svg>';
 
 // `picture`: theirs, if they're a signed-in host (see pictureOf).
-function avatarEl(identity: string, name: string, picture: string): HTMLSpanElement {
+function avatarEl(name: string, picture: string): HTMLSpanElement {
     const avatar = document.createElement('span');
     avatar.className = 'msg-avatar';
     avatar.setAttribute('aria-hidden', 'true');
-    avatar.style.setProperty('--avatar-bg', colorFor(identity));
     renderAvatar(avatar, name, picture);
     return avatar;
 }
@@ -95,7 +94,7 @@ export function createMessageGroup(
     const meta = document.createElement('div');
     meta.className = 'msg-meta';
     if (!mine && !partner) {
-        li.append(avatarEl(identity, name, picture));
+        li.append(avatarEl(name, picture));
         const author = document.createElement('span');
         author.className = 'msg-author';
         author.textContent = name;
@@ -265,7 +264,7 @@ export function createDmRow(item: PrivateChatItem, conv: ConversationState | und
         setBadge(badge, conv.unread);
         side.append(badge);
     }
-    btn.append(avatarEl(item.identity, item.name, picture), text, side);
+    btn.append(avatarEl(item.name, picture), text, side);
     li.append(btn);
     return li;
 }

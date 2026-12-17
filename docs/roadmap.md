@@ -6,6 +6,7 @@ For a production meeting app this already covers the essentials, and it's more c
 
 - [ ] **AI meeting summary** (optional): when captions are turned off or the meeting ends, the agent sends the transcript to an OpenAI-compatible LLM (cloud or self-hosted, e.g. Ollama) and posts a summary with action items in chat, plus a `transcript.ready` webhook
 - [ ] **Translated captions**: everyone reads captions in their own UI language, the agent translates each finished line once per language in use
+- [ ] **Voice commands** (optional): control the meeting by voice ("open chat", "camera off", "raise hand"), with a spoken confirmation. The browser matches your own finished caption lines against a translated list of commands, started with a hotkey so it can also unmute you. Helps people who can't see the screen or use a mouse, and anyone whose hands are busy
 
 **Later** (bigger, but expected by larger teams):
 
@@ -14,6 +15,7 @@ For a production meeting app this already covers the essentials, and it's more c
 - [ ] **Admin dashboard**: live rooms, participants and recordings, with the option to end a meeting
 - [ ] **Webinar Q&A**: attendees ask questions, everyone can upvote them, and the host answers them live or dismisses them, part of webinar mode
 - [ ] **Polls**: the host asks a question with several answers, everyone votes (optionally anonymous) and sees the live results, with export afterwards. Needs the results kept somewhere so they survive the host reconnecting (shares that store with Webinar Q&A)
+- [ ] **Voice assistant ("Talk to MiroTalk")**: a LiveKit agent that understands plain speech ("turn off my camera and read me the last messages"), runs app actions in your browser through LiveKit RPC and answers out loud. Works with an OpenAI-compatible LLM (cloud or self-hosted, e.g. Ollama) and self-hosted text-to-speech. Builds on Voice commands and the AI meeting summary's LLM setup
 - [ ] **Breakout rooms**: the host splits people into smaller rooms (by hand or at random), can visit them, broadcast a message and bring everyone back after a timer. Needs moving participants between LiveKit rooms and keeping host roles, waiting room and recording in sync
 
 **Skip unless you're asked:**

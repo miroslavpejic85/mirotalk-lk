@@ -4,6 +4,8 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [2.1.0] - 2026-12-17
+
 ### Added
 
 - Hosts who sign in with single sign-on show their profile picture in meetings, like in Google Meet or Zoom: on their tile, in People, in chat and in browser recordings. It's the provider's picture (e.g. the Google account photo), or else the Gravatar of their verified email; everyone else keeps their initials. A picture only ever comes from a sign-in, so nobody can show someone else's face by typing their name or email. `OIDC_AVATARS=false` turns it off.
@@ -132,7 +134,8 @@ First public release. The full list is in [Features](https://docs.mirotalk.com/m
 - Strict TypeScript everywhere with no build step: Node runs the server's `.ts` files directly, and the browser's modules are served type-stripped. See [Development](docs/development.md).
 - A layered client (`common` → `infrastructure` → `core` → `features` → `app`) whose rules are checked by tests, with unit, API and Playwright end-to-end tests in CI.
 
-[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.0.0...HEAD
+[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.1.0...HEAD
+[2.1.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.3.0...v1.4.0
 [1.3.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.2.0...v1.3.0

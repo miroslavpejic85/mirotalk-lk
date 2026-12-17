@@ -12,7 +12,8 @@
   "camera": {
     "label": "Kamera",
     "loading": "Memuat kamera...",
-    "none": "Tidak ada kamera"
+    "none": "Tidak ada kamera",
+    "turnOn": "Nyalakan kamera"
   },
   "microphone": {
     "label": "Mikrofon"

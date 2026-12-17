@@ -12,7 +12,8 @@
   "camera": {
     "label": "摄像头",
     "loading": "正在加载摄像头…",
-    "none": "没有可用的摄像头"
+    "none": "没有可用的摄像头",
+    "turnOn": "打开摄像头"
   },
   "microphone": {
     "label": "麦克风"

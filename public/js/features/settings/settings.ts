@@ -41,7 +41,8 @@ import {
     localCameraTrack as publishedCameraTrack,
     switchDevice,
 } from '../../infrastructure/livekit/index.ts';
-import { getPreviewTrack, restartPreviewIfOn, startPreviewMic } from '../media/index.ts';
+import { getPreviewTrack, restartPreviewIfOn, startPreviewMic, turnOnPreviewCamera } from '../media/index.ts';
+import { setCameraOn } from '../controls/index.ts';
 import { state } from '../../core/state.ts';
 import { requestLayout } from '../../common/ui/stage-layout.ts';
 import { getToneUrl, setSoundsEnabled, soundsEnabled } from '../sounds/index.ts';
@@ -68,8 +69,17 @@ const localCameraTrack = (): LocalVideoTrack | null | undefined =>
 // Reuse the camera that's already running (lobby preview or published track) instead of opening it twice.
 const activeCameraTrack = (): MediaStreamTrack | null => liveMediaTrack(localCameraTrack());
 
-// `key` names the message; anything else (an error message) is shown as is.
-function showCameraPlaceholder({ key, text }: { key?: string; text?: string }): void {
+// `key` names the message; anything else (an error message) is shown as is. `canTurnOn` offers to turn the camera
+// on (it's off), so its preview and background can be checked without leaving Settings.
+function showCameraPlaceholder({
+    key,
+    text,
+    canTurnOn = false,
+}: {
+    key?: string;
+    text?: string;
+    canTurnOn?: boolean;
+}): void {
     const el = els.settingsVideoPlaceholderText;
     if (key) setI18n(el, key);
     else {
@@ -77,7 +87,21 @@ function showCameraPlaceholder({ key, text }: { key?: string; text?: string }): 
         el.textContent = text ?? '';
     }
     renderSettingsAvatar();
+    els.settingsCameraOn.hidden = !canTurnOn;
+    els.settingsCameraOn.disabled = false;
     els.settingsVideoPlaceholder.hidden = false;
+}
+
+// As the camera buttons would: in the meeting, it's published; before it, the lobby preview starts.
+async function turnCameraOn(): Promise<void> {
+    els.settingsCameraOn.disabled = true;
+    try {
+        if (state.room) await setCameraOn(true);
+        else await turnOnPreviewCamera();
+    } finally {
+        els.settingsCameraOn.disabled = false;
+    }
+    void updateCameraPreview();
 }
 
 // In a meeting, as on your tile; in the lobby, from the name typed there.
@@ -115,7 +139,8 @@ export async function updateCameraPreview(): Promise<void> {
     stopCameraPreview();
     camPreviewKey = key;
     if (shared) return showCameraStream(new MediaStream([shared]), localCameraTrack());
-    if (camOff) return showCameraPlaceholder({ key: 'common:camera.off' });
+    // Webinar attendees can't turn their camera on.
+    if (camOff) return showCameraPlaceholder({ key: 'common:camera.off', canTurnOn: !state.attendee });
     if (select.disabled || !select.value) return showCameraPlaceholder({ key: 'settings:camera.none' });
 
     const seq = camPreviewSeq;
@@ -446,6 +471,7 @@ export function initSettings(): void {
     els.btnSettings.addEventListener('click', () => setSettingsOpen(!panelOpen));
     els.settingsClose.addEventListener('click', () => setSettingsOpen(false));
     els.testSpeaker.addEventListener('click', fireAndForget(testSpeaker));
+    els.settingsCameraOn.addEventListener('click', fireAndForget(turnCameraOn));
     els.soundsToggle.checked = soundsEnabled();
     els.soundsToggle.addEventListener('change', () => setSoundsEnabled(els.soundsToggle.checked));
     els.settingsDialog.addEventListener('close', stopCameraPreview);

@@ -12,7 +12,8 @@
   "camera": {
     "label": "카메라",
     "loading": "카메라를 불러오는 중...",
-    "none": "사용 가능한 카메라 없음"
+    "none": "사용 가능한 카메라 없음",
+    "turnOn": "카메라 켜기"
   },
   "microphone": {
     "label": "마이크"

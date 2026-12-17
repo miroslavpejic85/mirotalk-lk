@@ -12,7 +12,8 @@
   "camera": {
     "label": "Videocamera",
     "loading": "Caricamento videocamera...",
-    "none": "Nessuna videocamera disponibile"
+    "none": "Nessuna videocamera disponibile",
+    "turnOn": "Attiva fotocamera"
   },
   "microphone": {
     "label": "Microfono"

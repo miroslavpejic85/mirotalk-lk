@@ -6,6 +6,7 @@ import { els, setPressed } from '../../common/dom.ts';
 import { applyCameraEffect } from './effects.ts';
 import { setI18n, t } from '../../common/i18n.ts';
 import { setState, state } from '../../core/state.ts';
+import * as storage from '../../infrastructure/storage.ts';
 import { toast } from '../../common/ui/toast.ts';
 import { fieldOf, guarded, mediaErrorMessage } from '../../common/utils.ts';
 
@@ -77,6 +78,13 @@ export function takePreviewTrack(): LocalVideoTrack | null {
 
 export function restartPreviewIfOn(): Promise<void> | undefined {
     if (state.camOn) return startPreview();
+}
+
+// Turns the camera on before joining, as the lobby's camera button would (and remembers it).
+export function turnOnPreviewCamera(): Promise<void> {
+    setState({ camOn: true });
+    storage.setMediaPrefs(state);
+    return startPreview();
 }
 
 export const switchPreviewCamera = (): Promise<void> =>

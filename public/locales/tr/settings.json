@@ -12,7 +12,8 @@
   "camera": {
     "label": "Kamera",
     "loading": "Kamera yükleniyor...",
-    "none": "Kullanılabilir kamera yok"
+    "none": "Kullanılabilir kamera yok",
+    "turnOn": "Kamerayı aç"
   },
   "microphone": {
     "label": "Mikrofon"

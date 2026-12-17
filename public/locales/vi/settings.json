@@ -12,7 +12,8 @@
   "camera": {
     "label": "Camera",
     "loading": "Đang tải camera...",
-    "none": "Không có camera"
+    "none": "Không có camera",
+    "turnOn": "Bật camera"
   },
   "microphone": {
     "label": "Micrô"

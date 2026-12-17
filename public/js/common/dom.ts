@@ -248,6 +248,7 @@ export const els = {
     settingsVideoPlaceholder: $('settings-video-placeholder'),
     settingsVideoPlaceholderText: $('settings-video-placeholder-text'),
     settingsAvatar: $('settings-avatar'),
+    settingsCameraOn: $<HTMLButtonElement>('settings-camera-on'),
     confirmDialog: $<HTMLDialogElement>('confirm-dialog'),
     confirmTitle: $('confirm-title'),
     confirmMessage: $('confirm-message'),

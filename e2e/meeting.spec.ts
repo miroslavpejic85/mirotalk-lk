@@ -131,6 +131,27 @@ test('with the camera off, the lobby and Settings show your initials, in your ti
     expect(await page.locator('#settings-avatar').evaluate(background)).toBe(lobbyColor);
 });
 
+test('Settings turns the camera on, in the lobby and in the meeting', async ({ browser }) => {
+    const page = await openLobby(browser, OPEN_URL);
+    await expect.poll(() => isPlaying(page.locator('#preview-video'))).toBe(true);
+    await page.click('#preview-cam');
+    await page.click('#preview-settings');
+    await page.click('#settings-camera-on');
+    await expect(page.locator('#settings-camera-on')).toBeHidden();
+    await expect.poll(() => isPlaying(page.locator('#settings-video'))).toBe(true);
+    await expect(page.locator('#preview-cam')).toHaveAttribute('aria-pressed', 'true');
+    await page.click('#settings-dialog .primary-btn');
+
+    await page.click('#preview-cam');
+    await joinRoom(page, { name: 'Camera', room: uniqueRoom('camera-on') });
+    await page.click('#btn-more');
+    await page.click('#btn-settings');
+    await page.click('#settings-camera-on');
+    await expect(page.locator('#btn-cam')).toHaveAttribute('aria-pressed', 'true');
+    await expect.poll(() => isPlaying(page.locator('#settings-video'))).toBe(true);
+    await expect(page.locator('#settings-camera-on')).toBeHidden();
+});
+
 test('the lobby shows the microphone off when the browser blocks it', async ({ browser }) => {
     const page = await openLobby(browser, OPEN_URL, {
         initScript: () => {

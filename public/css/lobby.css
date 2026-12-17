@@ -153,6 +153,16 @@
     display: none;
 }
 
+/* Settings' smaller preview also fits the "Turn on camera" button. */
+.settings-preview .preview-avatar {
+    height: min(42%, 96px);
+}
+
+#settings-camera-on {
+    padding: 4px 14px;
+    font-size: 13px;
+}
+
 .preview-controls {
     position: absolute;
     left: 0;

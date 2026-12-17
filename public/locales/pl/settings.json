@@ -12,7 +12,8 @@
   "camera": {
     "label": "Kamera",
     "loading": "Ładowanie kamery...",
-    "none": "Brak dostępnej kamery"
+    "none": "Brak dostępnej kamery",
+    "turnOn": "Włącz kamerę"
   },
   "microphone": {
     "label": "Mikrofon"

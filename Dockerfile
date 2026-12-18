@@ -4,6 +4,9 @@ FROM node:22-alpine@sha256:4e5e4d771c83a7427bf92fa7706b43a3bb0e0374ff2583319a4af
 ENV NODE_ENV=production
 WORKDIR /app
 
+# Alpine's security fixes often land before a new node image does (the CI Trivy scan fails on them).
+RUN apk upgrade --no-cache
+
 COPY package.json package-lock.json LICENSE ./
 # The server runs with plain `node`, so npm and corepack go once installed: less to patch in the image.
 # typescript stays after --omit=dev only because it's also an optional peer of i18next; nothing runs it.

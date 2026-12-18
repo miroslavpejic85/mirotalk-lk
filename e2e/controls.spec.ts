@@ -135,6 +135,8 @@ test('holding Space while muted talks, and letting go mutes again', async ({ bro
     const page = await openLobby(browser, OPEN_URL);
     await joinRoom(page, { name: 'Talker', room: uniqueRoom('ptt') });
     const mic = page.locator('#btn-mic');
+    // The microphone turns on just after the meeting shows: muting before that would turn it on instead.
+    await expect(mic).toHaveAttribute('aria-pressed', 'true');
     await mic.click();
     await expect(mic).toHaveAttribute('aria-pressed', 'false');
 

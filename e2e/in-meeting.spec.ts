@@ -252,9 +252,9 @@ test('picture-in-picture moves the meeting into a floating window and back', asy
 
     // The window's buttons work the real controls and follow their state.
     await pip(() =>
-        window
-            .documentPictureInPicture!.window!.document.querySelector<HTMLButtonElement>('.pip-controls .ctrl-btn')!
-            .click(),
+        window.documentPictureInPicture?.window?.document
+            .querySelector<HTMLButtonElement>('.pip-controls .ctrl-btn')
+            ?.click(),
     );
     await expect(host.locator('#btn-mic')).toHaveAttribute('aria-pressed', 'false');
     await expect

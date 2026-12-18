@@ -11,11 +11,9 @@ import {
 } from '../../infrastructure/livekit/index.ts';
 import type { Room } from '../../infrastructure/livekit/index.ts';
 
-// Chrome and Edge capture a <video> itself (HTMLMediaElement.captureStream, missing from TypeScript's DOM types).
-interface CapturingVideo extends HTMLVideoElement {
-    captureStream(): MediaStream;
-}
-const canCapture = (video: HTMLVideoElement): video is CapturingVideo => 'captureStream' in video;
+// Chrome and Edge capture a <video> itself (HTMLMediaElement.captureStream). Checked on the prototype: a type guard
+// on the video would narrow it to `never` in the canvas fallback.
+const canCapture = (): boolean => 'captureStream' in HTMLMediaElement.prototype;
 
 export const fileShareSupported = (): boolean =>
     typeof AudioContext === 'function' &&
@@ -31,7 +29,7 @@ export function stopFileShare(): void {
 // The picture of the playing video. Elsewhere (Safari, Firefox) it's drawn on a canvas at each new frame, which
 // the browser may slow down while the tab is in the background.
 function capturePicture(video: HTMLVideoElement): { track: MediaStreamTrack; stop: () => void } {
-    if (canCapture(video)) {
+    if (canCapture()) {
         const stream = video.captureStream();
         // Its sound goes out through Web Audio instead (see shareVideoFile).
         stream.getAudioTracks().forEach((track) => track.stop());

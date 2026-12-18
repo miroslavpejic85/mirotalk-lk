@@ -12,6 +12,11 @@ interface DocumentPictureInPicture extends EventTarget {
     requestWindow(options?: { width?: number; height?: number }): Promise<Window>;
 }
 
+// Chrome and Edge capture a <video> itself. In TypeScript 7.1's DOM library, not in the older one editors may use.
+interface HTMLMediaElement {
+    captureStream(): MediaStream;
+}
+
 interface Window {
     // Where Excalidraw loads its fonts from (set by public/js/features/whiteboard/whiteboard.ts).
     EXCALIDRAW_ASSET_PATH?: string;

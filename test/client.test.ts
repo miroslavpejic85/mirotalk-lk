@@ -353,6 +353,10 @@ test('parseCaption accepts only well-formed captions and keeps the end of long o
         final: true,
     });
     assert.equal(parseCaption(msg({ text: 'partial' }))?.final, false);
+    assert.equal(parseCaption(msg({ text: 'Hallo', final: true, language: 'de' }))?.language, 'de');
+    for (const language of ['', 42, undefined]) {
+        assert.ok(!('language' in (parseCaption(msg({ text: 'hi', language })) ?? {})), String(language));
+    }
     for (const bad of ['not json', 'null', msg({ text: '   ' }), msg({ text: 42 }), msg({ id: '', text: 'x' })]) {
         assert.equal(parseCaption(bad), null, bad);
     }

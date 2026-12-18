@@ -71,6 +71,7 @@ services:
             LLM_BASE_URL: ${LLM_BASE_URL:-}
             LLM_API_KEY: ${LLM_API_KEY:-}
             LLM_MODEL: ${LLM_MODEL:-}
+            TRANSLATION_ENABLED: ${TRANSLATION_ENABLED:-false}
             # The app runs on the host (npm run dev).
             APP_URL: http://host.docker.internal:${PORT:-3030}
         extra_hosts:

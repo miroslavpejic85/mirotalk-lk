@@ -93,7 +93,8 @@ services:
     # STT_PROVIDER picks the speech-to-text service: `whisper` (default) is the self-hosted Whisper server below
     # (add `--profile whisper`) or any OpenAI-compatible endpoint in STT_BASE_URL; `openai` and `deepgram` are
     # cloud services (set STT_API_KEY). It joins meetings over the Docker network like egress. With
-    # SUMMARY_ENABLED=true it also summarizes meetings through the LLM_* OpenAI-compatible API (cloud or Ollama).
+    # SUMMARY_ENABLED=true it also summarizes meetings through the LLM_* OpenAI-compatible API (cloud or Ollama), and
+    # with TRANSLATION_ENABLED=true translates captions into everyone's language through it.
     agent:
         build: ./agent
         image: mirotalk/lk-agent:latest
@@ -120,6 +121,8 @@ services:
             LLM_MODEL: ${LLM_MODEL:-}
             SUMMARY_TIMEOUT_S: ${SUMMARY_TIMEOUT_S:-120}
             SUMMARY_MAX_CHARS: ${SUMMARY_MAX_CHARS:-32000}
+            TRANSLATION_ENABLED: ${TRANSLATION_ENABLED:-false}
+            TRANSLATION_TIMEOUT_S: ${TRANSLATION_TIMEOUT_S:-15}
             # Where it sends the transcript for the transcript.ready webhook.
             APP_URL: ${APP_URL:-http://app:${PORT:-3030}}
         depends_on:

@@ -371,9 +371,9 @@ test/                   unit & API tests (node --test), one file per feature
                         hooks' order, pages' files exist
 e2e/                    browser end-to-end tests (Playwright, fake camera/mic); helpers.ts fails a test on any
                         uncaught error in the page, or a feature's hook or listener that threw
-agent/                  live captions worker (LiveKit Agents, Python), which also writes the AI meeting summary
-                        (OpenAI-compatible LLM): main.py, test_main.py, requirements.txt, Dockerfile, ruff.toml
-                        (lint and format rules)
+agent/                  live captions worker (LiveKit Agents, Python), which also writes the AI meeting summary and
+                        translates captions (OpenAI-compatible LLM): main.py, test_main.py, requirements.txt,
+                        Dockerfile, ruff.toml (lint and format rules)
 tsconfig.base.json      strict TypeScript settings every part shares (erasable syntax only, `.ts` imports)
 tsconfig.json           type checking of src/ and shared/ (`npm run typecheck`)
 tsconfig.client.json    type checking of the browser code in public/js (`npm run typecheck`)

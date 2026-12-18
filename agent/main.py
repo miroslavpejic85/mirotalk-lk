@@ -13,6 +13,10 @@ for a summary with action items and posts it in the chat before leaving. When th
 there's no one left to read it, so the summary only goes to the transcript.ready webhook: if the app asks for it
 (the job's metadata), the agent sends it the transcript and summary at APP_URL, signed with the LiveKit API key.
 
+Translated captions (optional, TRANSLATION_ENABLED): browsers send the agent their UI language on the
+`mirotalk-lk.captions.language` topic. Each finished line is translated by the same LLM once per language in use
+(other than the one spoken) and sent, as `{identity, id, text, final, language}`, only to the people using it.
+
 Speech-to-text (STT_PROVIDER):
   whisper   any OpenAI-compatible /v1/audio/transcriptions endpoint: self-hosted Whisper (Speaches,
             whisper.cpp, LocalAI, vLLM...) or hosted Whisper (Groq, OpenAI whisper-1). Whisper isn't
@@ -31,6 +35,7 @@ import hashlib
 import json
 import logging
 import os
+import re
 import time
 from collections.abc import Callable
 from dataclasses import dataclass, field
@@ -45,14 +50,20 @@ from livekit.plugins import silero
 # Local development: the app's .env (one level up). Variables already set in the environment win.
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-# Must match CAPTIONS_ATTRIBUTE / CAPTION_TOPIC / SUMMARY_ATTRIBUTE / CAPTIONS_STOP_TOPIC / CHAT_TOPIC in
-# shared/constants.ts.
+# Must match CAPTIONS_ATTRIBUTE / CAPTION_TOPIC / SUMMARY_ATTRIBUTE / CAPTIONS_STOP_TOPIC / CHAT_TOPIC /
+# TRANSLATION_ATTRIBUTE / CAPTIONS_LANGUAGE_TOPIC in shared/constants.ts.
 CAPTIONS_ATTRIBUTE = "captions"
 CAPTION_TOPIC = "mirotalk-lk.caption"
 SUMMARY_ATTRIBUTE = "summary"
 STOP_TOPIC = "mirotalk-lk.captions.stop"
 CHAT_TOPIC = "lk.chat"
+TRANSLATION_ATTRIBUTE = "translation"
+LANGUAGE_TOPIC = "mirotalk-lk.captions.language"
 TEXT_MAX = 1000
+# A BCP 47 tag such as "de" or "pt-BR", as browsers send them (shared/languages.ts).
+LANGUAGE_RE = re.compile(r"^[A-Za-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$")
+# LLM requests running at once for translations, so a busy meeting doesn't flood the LLM.
+TRANSLATION_CONCURRENCY = 8
 # The chat shows messages up to this long (MAX_MESSAGE in public/js/features/chat/transport.ts).
 CHAT_MAX = 2000
 # What the app accepts in a transcript report (TRANSCRIPT_LIMITS in src/validation.ts).
@@ -134,6 +145,9 @@ class Settings:
     # The longest transcript sent to the LLM; longer ones keep their start and end. Keep it within the model's
     # context (about 4 characters a token; Ollama's default context is small, see OLLAMA_CONTEXT_LENGTH).
     summary_max_chars: int = 32_000
+    # Translated captions through the same LLM: each finished line, once per language in use.
+    translation: bool = False
+    translation_timeout_s: float = 15.0
     # The app, as the agent reaches it, for the transcript.ready webhook. Empty: no transcript is sent.
     app_url: str = ""
 
@@ -167,6 +181,10 @@ class Settings:
             summary_timeout_s=env_number("SUMMARY_TIMEOUT_S", cls.summary_timeout_s, minimum=5, maximum=600),
             summary_max_chars=int(
                 env_number("SUMMARY_MAX_CHARS", cls.summary_max_chars, minimum=2000, maximum=1_000_000, integer=True)
+            ),
+            translation=env_bool("TRANSLATION_ENABLED", cls.translation),
+            translation_timeout_s=env_number(
+                "TRANSLATION_TIMEOUT_S", cls.translation_timeout_s, minimum=1, maximum=120
             ),
             app_url=env("APP_URL").rstrip("/"),
         )
@@ -273,14 +291,22 @@ class Transcript:
 
 
 class Captions:
-    """Sends one speaker's captions to the room; finished lines also go to the transcript."""
+    """Sends one speaker's captions to the room; finished lines also go to the transcript and the translator."""
 
-    def __init__(self, room: rtc.Room, identity: str, transcript: Transcript | None = None):
+    def __init__(
+        self,
+        room: rtc.Room,
+        identity: str,
+        transcript: Transcript | None = None,
+        translator: "Translator | None" = None,
+    ):
         self.room = room
         self.identity = identity
         self.transcript = transcript
+        self.translator = translator
 
-    async def send(self, segment: str, text: str, final: bool) -> None:
+    async def send(self, segment: str, text: str, final: bool, language: str = "") -> None:
+        """`language` is the one the speech-to-text service heard, when it says (empty: unknown)."""
         text = " ".join(text.split())[-TEXT_MAX:]
         if not text:
             return
@@ -292,6 +318,14 @@ class Captions:
             await self.room.local_participant.publish_data(json.dumps(caption), reliable=True, topic=CAPTION_TOPIC)
         except Exception as err:  # the room is closing
             logger.debug("could not send a caption: %s", err)
+        if final and self.translator is not None:
+            self.translator.translate(self.identity, segment, text, language)
+
+
+def heard_language(alternative: stt.SpeechData) -> str:
+    """The language a transcript is in, as a BCP 47 tag, when the speech-to-text service says (else empty)."""
+    language = str(getattr(alternative, "language", "") or "")
+    return language if LANGUAGE_RE.match(language) else ""
 
 
 async def stream_captions(engine: stt.STT, audio: rtc.AudioStream, captions: Captions) -> None:
@@ -311,7 +345,7 @@ async def stream_captions(engine: stt.STT, audio: rtc.AudioStream, captions: Cap
             final = event.type == stt.SpeechEventType.FINAL_TRANSCRIPT
             if not (final or event.type == stt.SpeechEventType.INTERIM_TRANSCRIPT) or not event.alternatives:
                 continue
-            await captions.send(segment, event.alternatives[0].text, final)
+            await captions.send(segment, event.alternatives[0].text, final, heard_language(event.alternatives[0]))
             if final:
                 segment = utils.shortuuid()
 
@@ -431,7 +465,8 @@ async def utterance_captions(
             return
         # A partial transcript that comes back after the finished one would replace it.
         if event.alternatives and (utterance.final or utterance.segment not in finished):
-            await captions.send(utterance.segment, event.alternatives[0].text, utterance.final)
+            alternative = event.alternatives[0]
+            await captions.send(utterance.segment, alternative.text, utterance.final, heard_language(alternative))
 
     def run(utterance: Utterance | None) -> None:
         if utterance is None:
@@ -488,16 +523,21 @@ tables), in at most {CHAT_MAX - 200} characters:
 Only use what is in the transcript: never invent names, numbers, dates or decisions."""
 
 
-def create_llm(settings: Settings):
+def create_llm(settings: Settings, timeout: float | None = None):
     from openai import AsyncOpenAI
 
     # Self-hosted servers usually ignore the API key, but the OpenAI client needs one.
     return AsyncOpenAI(
         api_key=settings.llm_api_key or ("not-needed" if settings.llm_base_url else None),
         base_url=settings.llm_base_url or None,
-        timeout=settings.summary_timeout_s,
+        timeout=timeout or settings.summary_timeout_s,
         max_retries=1,
     )
+
+
+def without_thinking(text: str) -> str:
+    # Reasoning models (e.g. DeepSeek-R1 on Ollama) may think out loud first.
+    return text.split("</think>", 1)[1].strip() if "</think>" in text else text
 
 
 def worth_summarizing(settings: Settings, transcript: Transcript) -> bool:
@@ -525,10 +565,7 @@ async def summarize(settings: Settings, transcript: Transcript, llm=None) -> str
     finally:
         if llm is None:
             await client.close()
-    # Reasoning models (e.g. DeepSeek-R1 on Ollama) may think out loud first.
-    if "</think>" in text:
-        text = text.split("</think>", 1)[1].strip()
-    return text[:CHAT_MAX] or None
+    return without_thinking(text)[:CHAT_MAX] or None
 
 
 async def post_summary(room: rtc.Room, summary: str) -> None:
@@ -538,6 +575,101 @@ async def post_summary(room: rtc.Room, summary: str) -> None:
         await asyncio.sleep(CHAT_LINGER_S)
     except Exception as err:  # the room is closing
         logger.warning("could not post the meeting summary: %s", err)
+
+
+TRANSLATION_PROMPT = """You translate live meeting captions, made by speech recognition, into the language with the
+BCP 47 tag {language}. Reply with the translation only: no quotes, notes or explanations. Keep people's names as they
+are. If the text is already in that language, reply with it unchanged."""
+
+
+def same_language(a: str, b: str) -> bool:
+    """Whether two BCP 47 tags name the same language (e.g. "pt" and "pt-BR"): a reader doesn't need it translated."""
+    return a.split("-")[0].lower() == b.split("-")[0].lower()
+
+
+class Translator:
+    """Translates finished lines into the UI languages of the people in the meeting, once per language, and sends
+    each translation only to the people who read that language. Browsers tell it their language (set_language)."""
+
+    def __init__(self, room: rtc.Room, settings: Settings, *, spoken: str = "", llm=None):
+        self.room = room
+        self.settings = settings
+        # The language people speak, when STT_LANGUAGE sets it; else the one the speech-to-text service heard.
+        self.spoken = spoken
+        self.languages: dict[str, str] = {}
+        self._llm = llm
+        self._own_llm = llm is None
+        self._running: set[asyncio.Task] = set()
+        self._limit = asyncio.Semaphore(TRANSLATION_CONCURRENCY)
+
+    def set_language(self, identity: str, payload: bytes) -> None:
+        """A browser's `{"language": "de"}`; the sender is who LiveKit says sent it, so nobody speaks for others."""
+        try:
+            data = json.loads(payload)
+        except ValueError:
+            return
+        language = data.get("language") if isinstance(data, dict) else None
+        if isinstance(language, str) and LANGUAGE_RE.match(language):
+            self.languages[identity] = language
+
+    def forget(self, identity: str) -> None:
+        self.languages.pop(identity, None)
+
+    def readers(self, heard: str = "") -> dict[str, list[str]]:
+        """Who needs a line translated, by language: everyone whose language isn't the one spoken."""
+        spoken = heard or self.spoken
+        groups: dict[str, list[str]] = {}
+        for identity, language in self.languages.items():
+            if not (spoken and same_language(language, spoken)):
+                groups.setdefault(language, []).append(identity)
+        return groups
+
+    def translate(self, identity: str, segment: str, text: str, heard: str = "") -> None:
+        """Starts translating a finished line; captions keep flowing meanwhile."""
+        for language, readers in self.readers(heard).items():
+            task = asyncio.create_task(self._send(identity, segment, text, language, readers))
+            self._running.add(task)
+            task.add_done_callback(self._running.discard)
+
+    async def _send(self, identity: str, segment: str, text: str, language: str, readers: list[str]) -> None:
+        translated = await self.translation(text, language)
+        if not translated:
+            return
+        caption = {"identity": identity, "id": segment, "text": translated, "final": True, "language": language}
+        try:
+            await self.room.local_participant.publish_data(
+                json.dumps(caption), reliable=True, destination_identities=readers, topic=CAPTION_TOPIC
+            )
+        except Exception as err:  # the room is closing
+            logger.debug("could not send a translated caption: %s", err)
+
+    async def translation(self, text: str, language: str) -> str | None:
+        """`text` in `language`, or None when the LLM failed (people then keep reading the original)."""
+        async with self._limit:
+            if self._llm is None:
+                self._llm = create_llm(self.settings, self.settings.translation_timeout_s)
+            try:
+                response = await self._llm.chat.completions.create(
+                    model=self.settings.llm_model,
+                    messages=[
+                        {"role": "system", "content": TRANSLATION_PROMPT.format(language=language)},
+                        {"role": "user", "content": text},
+                    ],
+                    temperature=0,
+                )
+                answer = response.choices[0].message.content or ""
+            except Exception as err:
+                logger.warning("translating a caption into %s failed (%s): %s", language, self.settings.llm_model, err)
+                return None
+        return " ".join(without_thinking(answer).split())[-TEXT_MAX:] or None
+
+    async def aclose(self) -> None:
+        running = list(self._running)
+        for task in running:
+            task.cancel()
+        await asyncio.gather(*running, return_exceptions=True)
+        if self._own_llm and self._llm is not None:
+            await self._llm.close()
 
 
 def signed_headers(body: bytes) -> dict[str, str]:
@@ -623,6 +755,11 @@ async def entrypoint(ctx: JobContext) -> None:
     vad_model = ctx.proc.userdata.get("vad")
     options = JobOptions.from_metadata(ctx.job.metadata)
     transcript = Transcript()
+    translator = (
+        Translator(ctx.room, settings, spoken="" if settings.auto_language else settings.language)
+        if settings.translation
+        else None
+    )
     tasks: dict[str, asyncio.Task] = {}
     finishing: asyncio.Task | None = None
     turning_off: asyncio.Task | None = None
@@ -637,7 +774,7 @@ async def entrypoint(ctx: JobContext) -> None:
             or finishing
         ):
             return
-        captions = Captions(ctx.room, participant.identity, transcript)
+        captions = Captions(ctx.room, participant.identity, transcript, translator)
         task = asyncio.create_task(transcribe(engine, vad_model, track, captions, settings))
         tasks[publication.sid] = task
 
@@ -692,8 +829,12 @@ async def entrypoint(ctx: JobContext) -> None:
         # Only the app's server sends this (a participant's packet has its sender).
         if packet.topic == STOP_TOPIC and packet.participant is None and not (turning_off or finishing):
             turning_off = asyncio.create_task(turn_off())
+        elif packet.topic == LANGUAGE_TOPIC and packet.participant is not None and translator:
+            translator.set_language(packet.participant.identity, packet.data)
 
-    def on_participant_disconnected(_participant: rtc.RemoteParticipant):
+    def on_participant_disconnected(participant: rtc.RemoteParticipant):
+        if translator:
+            translator.forget(participant.identity)
         if finishing is None and all(is_agent(p) for p in ctx.room.remote_participants.values()):
             finish("meeting_ended", post_in_chat=False).add_done_callback(lambda _: ctx.shutdown("everyone left"))
 
@@ -703,6 +844,8 @@ async def entrypoint(ctx: JobContext) -> None:
             await finish("meeting_ended", post_in_chat=False)
         except Exception as err:
             logger.warning("could not wrap up the captions: %s", err)
+        if translator:
+            await translator.aclose()
         await engine.aclose()
 
     ctx.room.on("track_subscribed", start)
@@ -721,14 +864,18 @@ async def entrypoint(ctx: JobContext) -> None:
     attributes = {CAPTIONS_ATTRIBUTE: settings.provider}
     if settings.summary:
         attributes[SUMMARY_ATTRIBUTE] = "on"
+    # Browsers send their language from here, to have captions translated into it.
+    if settings.translation:
+        attributes[TRANSLATION_ATTRIBUTE] = "on"
     await ctx.room.local_participant.set_attributes(attributes)
     logger.info(
-        "captions on in %s (%s, %s, language %s, summary %s)",
+        "captions on in %s (%s, %s, language %s, summary %s, translation %s)",
         ctx.room.name,
         settings.provider,
         settings.model,
         settings.language,
         settings.llm_model if settings.summary else "off",
+        settings.llm_model if settings.translation else "off",
     )
 
 

@@ -238,6 +238,8 @@ class SharedConstantsTest(unittest.TestCase):
         self.assertEqual(main.SUMMARY_ATTRIBUTE, constant("SUMMARY_ATTRIBUTE"))
         self.assertEqual(main.STOP_TOPIC, constant("CAPTIONS_STOP_TOPIC"))
         self.assertEqual(main.CHAT_TOPIC, constant("CHAT_TOPIC"))
+        self.assertEqual(main.TRANSLATION_ATTRIBUTE, constant("TRANSLATION_ATTRIBUTE"))
+        self.assertEqual(main.LANGUAGE_TOPIC, constant("CAPTIONS_LANGUAGE_TOPIC"))
 
 
 def speaker(name):
@@ -406,6 +408,89 @@ class SummarySettingsTest(unittest.TestCase):
         )
         with mock.patch.dict(os.environ, {"SUMMARY_ENABLED": "yes"}, clear=True), self.assertRaises(SystemExit):
             main.Settings.from_env()
+
+
+class TranslatorTest(unittest.TestCase):
+    settings = main.Settings(translation=True, llm_model="llama3.1")
+
+    def setUp(self):
+        self.room = mock.MagicMock()
+        self.room.local_participant.publish_data = mock.AsyncMock()
+
+    def translator(self, llm=None, spoken="en"):
+        translator = main.Translator(self.room, self.settings, spoken=spoken, llm=llm or fake_llm("Hallo zusammen"))
+        for identity, language in (("ana-1", "en"), ("ben-1", "de"), ("eva-1", "de"), ("rui-1", "pt-BR")):
+            translator.set_language(identity, json.dumps({"language": language}).encode())
+        return translator
+
+    def test_learns_each_persons_language_and_ignores_anything_else(self):
+        translator = self.translator()
+        for payload in (b"not json", b"[]", b'{"language": 3}', b'{"language": "de; drop"}'):
+            translator.set_language("ana-1", payload)
+        translator.forget("eva-1")
+        self.assertEqual(translator.languages, {"ana-1": "en", "ben-1": "de", "rui-1": "pt-BR"})
+
+    def test_only_people_reading_another_language_than_the_one_spoken_need_a_translation(self):
+        translator = self.translator()
+        self.assertEqual(translator.readers(), {"de": ["ben-1", "eva-1"], "pt-BR": ["rui-1"]})
+        self.assertEqual(translator.readers("pt"), {"en": ["ana-1"], "de": ["ben-1", "eva-1"]})
+        self.assertEqual(len(self.translator(spoken="").readers()), 3)
+
+    def test_each_language_is_translated_once_and_sent_only_to_its_readers(self):
+        llm = fake_llm("<think>hmm</think> Hallo   zusammen")
+
+        async def run():
+            translator = self.translator(llm)
+            translator.translate("ana-1", "s1", "Hello everyone", "")
+            await asyncio.gather(*translator._running)
+            await translator.aclose()
+
+        asyncio.run(run())
+        self.assertEqual(llm.chat.completions.create.await_count, 2)
+        sent = {
+            tuple(call.kwargs["destination_identities"]): (call.kwargs["topic"], json.loads(call.args[0]))
+            for call in self.room.local_participant.publish_data.await_args_list
+        }
+        self.assertEqual(set(sent), {("ben-1", "eva-1"), ("rui-1",)})
+        self.assertEqual(
+            sent[("ben-1", "eva-1")],
+            (
+                main.CAPTION_TOPIC,
+                {"identity": "ana-1", "id": "s1", "text": "Hallo zusammen", "final": True, "language": "de"},
+            ),
+        )
+        self.assertEqual(sent[("rui-1",)][1]["language"], "pt-BR")
+
+    def test_a_failing_llm_sends_nothing(self):
+        async def run():
+            translator = self.translator(fake_llm(error=RuntimeError("timeout")))
+            with self.assertLogs("mirotalk-lk-captions", "WARNING"):
+                translator.translate("ana-1", "s1", "Hello", "")
+                await asyncio.gather(*translator._running)
+            await translator.aclose()
+
+        asyncio.run(run())
+        self.room.local_participant.publish_data.assert_not_awaited()
+
+    def test_captions_hand_finished_lines_to_the_translator_with_the_language_heard(self):
+        translator = mock.MagicMock()
+        captions = main.Captions(self.room, "ana-1", translator=translator)
+        asyncio.run(captions.send("s1", "Hola", final=False, language="es"))
+        translator.translate.assert_not_called()
+        asyncio.run(captions.send("s1", "Hola a todos", final=True, language="es"))
+        translator.translate.assert_called_once_with("ana-1", "s1", "Hola a todos", "es")
+
+    def test_the_language_heard_is_kept_only_when_it_is_a_language_tag(self):
+        self.assertEqual(main.heard_language(types.SimpleNamespace(language="es")), "es")
+        self.assertEqual(main.heard_language(types.SimpleNamespace(language="english")), "")
+        self.assertEqual(main.heard_language(types.SimpleNamespace()), "")
+
+    def test_translation_is_off_unless_enabled(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(main.Settings.from_env().translation)
+        with mock.patch.dict(os.environ, {"TRANSLATION_ENABLED": "true", "TRANSLATION_TIMEOUT_S": "5"}, clear=True):
+            settings = main.Settings.from_env()
+        self.assertEqual((settings.translation, settings.translation_timeout_s), (True, 5))
 
 
 if __name__ == "__main__":

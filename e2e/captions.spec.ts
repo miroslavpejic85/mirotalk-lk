@@ -4,7 +4,14 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { AccessToken } from 'livekit-server-sdk';
 import type { JoinInfo } from '../shared/api.ts';
-import { CAPTIONS_ATTRIBUTE, CAPTION_TOPIC, CHAT_TOPIC, SUMMARY_ATTRIBUTE } from '../shared/constants.ts';
+import {
+    CAPTIONS_ATTRIBUTE,
+    CAPTIONS_LANGUAGE_TOPIC,
+    CAPTION_TOPIC,
+    CHAT_TOPIC,
+    SUMMARY_ATTRIBUTE,
+    TRANSLATION_ATTRIBUTE,
+} from '../shared/constants.ts';
 import { OPEN_URL, closeContexts, joinRoom, openLobby, uniqueRoom } from './helpers.ts';
 
 test.afterEach(closeContexts);
@@ -102,6 +109,72 @@ test('host and guest download final captions in order, even while hidden, until 
     await agent.evaluate((connection) => connection.disconnect());
     await expect(guest.locator('#btn-captions')).toBeHidden();
     expect(await downloadTranscript(guest, room)).toEqual(Buffer.from(`Zoë: ${longLine}\n`));
+});
+
+test('everyone tells a translating agent their language and reads its translations in place of the line', async ({
+    browser,
+}) => {
+    const room = uniqueRoom('translate');
+    const host = await openLobby(browser, OPEN_URL);
+    await enableCaptions(host);
+    await joinRoom(host, { name: 'Zoë', room });
+    const guest = await openLobby(browser, OPEN_URL, { room, locale: 'de-DE' });
+    await enableCaptions(guest);
+    await joinRoom(guest, { name: 'René' });
+
+    // A data-only LiveKit participant stands in for the captions agent of a server with TRANSLATION_ENABLED.
+    const token = new AccessToken('devkey', 'secret', {
+        identity: 'test-translator',
+        attributes: { [CAPTIONS_ATTRIBUTE]: 'test', [TRANSLATION_ATTRIBUTE]: 'on' },
+    });
+    token.kind = 'agent';
+    token.addGrant({ room, roomJoin: true, agent: true, canPublishData: true });
+    const agent = await host.evaluateHandle(
+        async ({ jwt, topic }) => {
+            if (!window.LivekitClient) throw new Error('LiveKit has not loaded');
+            const connection = new window.LivekitClient.Room();
+            const languages: Record<string, string> = {};
+            connection.on('dataReceived', (payload, participant, _kind, received) => {
+                if (received !== topic || !participant) return;
+                const { language } = JSON.parse(new TextDecoder().decode(payload)) as { language: string };
+                languages[participant.name ?? ''] = language;
+            });
+            await connection.connect('ws://localhost:7880', jwt, { autoSubscribe: false });
+            return { connection, languages };
+        },
+        { jwt: await token.toJwt(), topic: CAPTIONS_LANGUAGE_TOPIC },
+    );
+    await expect.poll(() => agent.evaluate(({ languages }) => languages)).toEqual({ Zoë: 'en', René: 'de' });
+
+    const send = (packet: { id: string; text: string; language?: string }) =>
+        agent.evaluate(
+            async ({ connection }, { packet, topic }) => {
+                const people = [...connection.remoteParticipants.values()];
+                const speaker = people.find((p) => p.name === 'Zoë');
+                const reader = people.find((p) => p.name === 'René');
+                if (!speaker || !reader) throw new Error('Missing participants');
+                const caption = { identity: speaker.identity, final: true, ...packet };
+                const data = new TextEncoder().encode(JSON.stringify(caption));
+                const destinationIdentities = packet.language ? [reader.identity] : undefined;
+                await connection.localParticipant.publishData(data, { reliable: true, topic, destinationIdentities });
+            },
+            { packet, topic: CAPTION_TOPIC },
+        );
+
+    await send({ id: '1', text: 'Good morning' });
+    await expect(guest.locator('#captions .caption-text')).toHaveText('Good morning');
+    await send({ id: '1', text: 'Guten Morgen', language: 'de' });
+    await expect(guest.locator('#captions .caption-text')).toHaveText('Guten Morgen');
+    await expect(guest.locator('#captions .caption-text')).toHaveAttribute('lang', 'de');
+    await expect(guest.locator('#captions-live p').last()).toHaveText('Zoë: Guten Morgen');
+    await expect(host.locator('#captions .caption-text')).toHaveText('Good morning');
+
+    // A translation of a line that's no longer shown doesn't bring it back; the transcript keeps what was said.
+    await send({ id: '2', text: 'Bis bald', language: 'de' });
+    await send({ id: '3', text: 'See you' });
+    await expect(guest.locator('#captions .caption-text')).toHaveText(['Guten Morgen', 'See you']);
+    expect(await downloadTranscript(guest, room)).toEqual(Buffer.from('Zoë: Good morning\nZoë: See you\n'));
+    await agent.evaluate(({ connection }) => connection.disconnect());
 });
 
 test('the AI summary is announced and posted in the chat when captions are turned off, even with chat off', async ({

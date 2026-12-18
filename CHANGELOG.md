@@ -8,6 +8,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 - AI meeting summary (optional, `SUMMARY_ENABLED=true` on the captions agent): when a host turns live captions off, the agent sends what was said to an OpenAI-compatible LLM (OpenAI, Groq, or self-hosted with Ollama or vLLM: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) and posts a summary with action items in the chat, shown as "AI summary" even when the host turned chat off. Everyone is told when captions turn on that the meeting will be summarized.
 - `transcript.ready` webhook: everything said while captions were on (who said what, and when) and the AI summary, when captions are turned off or the meeting ends. It's not sent unless `WEBHOOK_EVENTS` lists it. The captions agent sends it to the app at `APP_URL` (set in `docker-compose.yml`), signed with the LiveKit API key.
+- Translated captions (optional, `TRANSLATION_ENABLED=true` on the captions agent): everyone reads captions in their own UI language. Each browser tells the agent its language, and the agent translates every finished line once per language in use (through the same OpenAI-compatible LLM as the summary, `LLM_*`) and sends it only to the people reading that language, where it replaces the original a moment later. Lines still being spoken, and the downloaded transcript, stay in the language spoken.
 
 ### Changed
 

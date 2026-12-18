@@ -56,6 +56,11 @@ export const SUMMARY_ATTRIBUTE = 'summary';
 // Sent by the server (never by participants) to the captions agent to turn captions off: it stops transcribing,
 // posts the meeting summary and leaves on its own.
 export const CAPTIONS_STOP_TOPIC = 'mirotalk-lk.captions.stop';
+// Translated captions: the captions agent sets this attribute to 'on' when it translates them. Browsers then send it
+// their UI language ({ language }) on CAPTIONS_LANGUAGE_TOPIC, and it sends each of them the finished lines translated
+// into it, as captions with a `language`. Both names must match the agent's.
+export const TRANSLATION_ATTRIBUTE = 'translation';
+export const CAPTIONS_LANGUAGE_TOPIC = 'mirotalk-lk.captions.language';
 
 // Hosts and co-hosts moderate the meeting; only the host can end it for everyone or change roles.
 export function isModerator(role: unknown): role is Role {

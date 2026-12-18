@@ -5,12 +5,14 @@ import { HOST_TOPIC } from '../../../../shared/constants.ts';
 import { decodeJson } from '../../../../shared/protocol.ts';
 import type { HostMessage } from '../../../../shared/protocol.ts';
 
-// A caption from the captions agent: `id` names the utterance, whose text is updated until `final`.
+// A caption from the captions agent: `id` names the utterance, whose text is updated until `final`. A caption with a
+// `language` is a finished line translated into it, sent only to people reading that language.
 export interface Caption {
     identity: string;
     id: string;
     text: string;
     final: boolean;
+    language?: string;
 }
 
 // 'p' moves the sender's pointer, 'd' adds points to their stroke `id` and 'x' hides their pointer.
@@ -49,11 +51,12 @@ const fieldsOf = (value: unknown): Partial<Record<string, unknown>> =>
 // Match TEXT_MAX in agent/main.py so downloads retain every character sent by the captioner.
 export const CAPTION_MAX = 1000;
 
-// A caption from the captions agent: { identity, id, text, final } (`id` names the utterance, whose text is
-// updated until `final`), or null when malformed. Overlong text keeps its end, the words just spoken.
+// A caption from the captions agent: { identity, id, text, final, language? } (`id` names the utterance, whose text is
+// updated until `final`; `language`, a translation), or null when malformed. Overlong text keeps its end, the words
+// just spoken.
 export function parseCaption(raw: string): Caption | null {
     try {
-        const { identity, id, text, final } = fieldsOf(JSON.parse(raw) as unknown);
+        const { identity, id, text, final, language } = fieldsOf(JSON.parse(raw) as unknown);
         if (typeof identity !== 'string' || typeof id !== 'string' || typeof text !== 'string') return null;
         if (!identity || !id) return null;
         const clean = text.replace(/\s+/g, ' ').trim();
@@ -64,6 +67,7 @@ export function parseCaption(raw: string): Caption | null {
             id,
             text: characters.length > CAPTION_MAX ? `…${characters.slice(-CAPTION_MAX).join('')}` : clean,
             final: final === true,
+            ...(typeof language === 'string' && language ? { language } : {}),
         };
     } catch {
         return null;

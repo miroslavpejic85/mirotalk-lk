@@ -1,11 +1,15 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Falling snow behind the home page's content (landing.ts starts it in winter): one canvas, no library. It only
-// moves while the tab is visible and motion isn't reduced, and has fewer flakes on small screens.
+// moves while the tab is visible and motion isn't reduced, and has fewer flakes on small screens. It fades out after a
+// while: it sets the mood when the page opens, then leaves people to start their meeting without motion around them.
 
 type Flake = { x: number; y: number; radius: number; speed: number; sway: number; phase: number };
 
-const PIXELS_PER_FLAKE = 12_000;
-const MAX_FLAKES = 120;
+const PIXELS_PER_FLAKE = 20_000;
+const MAX_FLAKES = 60;
+const FADE_AFTER_MS = 20_000;
+// Matches the .snow-fading transition in landing.css.
+const FADE_MS = 2_000;
 // The longest step between two frames, in seconds, so flakes don't jump after the page stalls.
 const MAX_STEP = 0.05;
 
@@ -14,7 +18,7 @@ const newFlake = (y: number): Flake => ({
     x: Math.random(),
     y,
     radius: 1 + Math.random() * 2.5,
-    speed: 20 + Math.random() * 40,
+    speed: 15 + Math.random() * 20,
     sway: 10 + Math.random() * 20,
     phase: Math.random() * Math.PI * 2,
 });
@@ -80,11 +84,27 @@ export function startSnow(): void {
         frame = requestAnimationFrame(draw);
     };
 
+    const themeObserver = new MutationObserver(readColor);
+
+    const stop = () => {
+        cancelAnimationFrame(frame);
+        window.removeEventListener('resize', resize);
+        document.removeEventListener('visibilitychange', update);
+        reducedMotion.removeEventListener('change', update);
+        themeObserver.disconnect();
+        canvas.remove();
+    };
+
     resize();
     readColor();
     window.addEventListener('resize', resize);
     document.addEventListener('visibilitychange', update);
     reducedMotion.addEventListener('change', update);
-    new MutationObserver(readColor).observe(document.documentElement, { attributeFilter: ['data-theme'] });
+    themeObserver.observe(document.documentElement, { attributeFilter: ['data-theme'] });
     update();
+
+    setTimeout(() => {
+        canvas.classList.add('snow-fading');
+        setTimeout(stop, FADE_MS);
+    }, FADE_AFTER_MS);
 }

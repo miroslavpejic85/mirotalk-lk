@@ -4,6 +4,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Changed
+
+- The home page's winter snow is calmer: fewer, softer and slower flakes, which fade out after 20 seconds so nothing moves while you start a meeting. The Santa hat on the logo stays.
+
 ## [2.1.0] - 2026-12-17
 
 ### Added

@@ -130,3 +130,19 @@ test('the home page snows, and its logo wears a hat, in winter only', async ({ b
     await page.click('.landing-hero a[data-landing-start]');
     await expect(page.locator('#lobby')).toBeVisible();
 });
+
+test('the winter snow fades out after a while, and the hat stays', async ({ browser }) => {
+    const page = await openLobby(browser, LANDING_URL);
+    await page.clock.install({ time: new Date('2026-12-24T12:00') });
+    await page.reload();
+    const snow = page.locator('canvas.snow');
+    await expect(snow).toHaveCount(1);
+
+    await page.clock.fastForward(19_000);
+    await expect(snow).not.toHaveClass(/snow-fading/);
+    await page.clock.fastForward(1_000);
+    await expect(snow).toHaveClass(/snow-fading/);
+    await page.clock.fastForward(2_000);
+    await expect(snow).toHaveCount(0);
+    await expect(page.locator('.landing-hat')).toBeVisible();
+});

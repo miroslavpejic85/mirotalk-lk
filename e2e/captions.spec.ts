@@ -4,7 +4,7 @@ import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { AccessToken } from 'livekit-server-sdk';
 import type { JoinInfo } from '../shared/api.ts';
-import { CAPTIONS_ATTRIBUTE, CAPTION_TOPIC } from '../shared/constants.ts';
+import { CAPTIONS_ATTRIBUTE, CAPTION_TOPIC, CHAT_TOPIC, SUMMARY_ATTRIBUTE } from '../shared/constants.ts';
 import { OPEN_URL, closeContexts, joinRoom, openLobby, uniqueRoom } from './helpers.ts';
 
 test.afterEach(closeContexts);
@@ -102,4 +102,71 @@ test('host and guest download final captions in order, even while hidden, until 
     await agent.evaluate((connection) => connection.disconnect());
     await expect(guest.locator('#btn-captions')).toBeHidden();
     expect(await downloadTranscript(guest, room)).toEqual(Buffer.from(`Zoë: ${longLine}\n`));
+});
+
+test('the AI summary is announced and posted in the chat when captions are turned off, even with chat off', async ({
+    browser,
+}) => {
+    const room = uniqueRoom('summary');
+    const host = await openLobby(browser, OPEN_URL);
+    await enableCaptions(host);
+    await joinRoom(host, { name: 'Zoë', room });
+    const guest = await openLobby(browser, OPEN_URL, { room });
+    await enableCaptions(guest);
+    await joinRoom(guest, { name: 'René' });
+
+    // Only hosts and co-hosts may write: the summary is shown all the same.
+    await host.click('#btn-people');
+    await host.click('#btn-people-more');
+    await host.click('#btn-moderation');
+    const chatOff = host.locator('#moderation-dialog [data-moderation="chatOff"]');
+    const saved = host.waitForResponse((res) => res.url().endsWith('/api/host/moderation') && res.ok());
+    await chatOff.click();
+    await saved;
+    await host.keyboard.press('Escape');
+    await expect(guest.locator('#chat-input')).toBeDisabled();
+
+    // A data-only LiveKit participant stands in for the captions agent of a server with SUMMARY_ENABLED.
+    const token = new AccessToken('devkey', 'secret', {
+        identity: 'test-summarizer',
+        attributes: { [CAPTIONS_ATTRIBUTE]: 'test', [SUMMARY_ATTRIBUTE]: 'on' },
+    });
+    token.kind = 'agent';
+    token.addGrant({ room, roomJoin: true, agent: true, canPublishData: true, canUpdateOwnMetadata: true });
+    const agent = await guest.evaluateHandle(
+        async (jwt) => {
+            if (!window.LivekitClient) throw new Error('LiveKit has not loaded');
+            const connection = new window.LivekitClient.Room();
+            await connection.connect('ws://localhost:7880', jwt, { autoSubscribe: false });
+            return connection;
+        },
+        await token.toJwt(),
+    );
+    await expect(guest.locator('#toasts')).toContainText('an AI summary of the meeting is posted in the chat');
+
+    await agent.evaluate(
+        async (connection, attributes) => {
+            await connection.localParticipant.setAttributes(attributes);
+        },
+        { [CAPTIONS_ATTRIBUTE]: '', [SUMMARY_ATTRIBUTE]: 'writing' },
+    );
+    await expect(guest.locator('#btn-captions')).toBeHidden();
+    await expect(guest.locator('#toasts')).toContainText('will be posted in the chat shortly');
+
+    const summary = 'We agreed to ship on Friday.\nAction items:\n- Zoë: write the release notes';
+    await agent.evaluate(
+        async (connection, packet) => {
+            await connection.localParticipant.sendText(packet.text, { topic: packet.topic });
+        },
+        { text: summary, topic: CHAT_TOPIC },
+    );
+    for (const page of [host, guest]) {
+        if (await page.locator('#chat-panel').isHidden()) await page.click('#btn-chat');
+        const message = page.locator('#chat-messages .msg-group', { hasText: 'ship on Friday' });
+        await expect(message.locator('.msg-author')).toHaveText('AI summary');
+        await expect(message.locator('.msg-text')).toHaveText(summary);
+        // Not someone to write to.
+        await expect(message.locator('.msg-dm')).toBeHidden();
+    }
+    await agent.evaluate((connection) => connection.disconnect());
 });

@@ -2,6 +2,7 @@
   "title": "Chat",
   "titleUnread_other": "Chat ({{count, number}} pesan belum dibaca)",
   "download": "Unduh chat",
+  "summary": "Ringkasan AI",
   "close": "Tutup chat",
   "everyone": "Semua orang",
   "message": "Pesan",

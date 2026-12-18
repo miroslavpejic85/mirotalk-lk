@@ -5,7 +5,7 @@ import assert from 'node:assert/strict';
 import { configureLogger } from '../src/logger.ts';
 import { createWebhooks, signWebhook } from '../src/services/webhooks.ts';
 import type { AppEvent } from '../src/services/webhooks.ts';
-import { at, config, fakeRoomService, isRecord, roomMeta, sendLivekitEvent, withApp } from './helpers.ts';
+import { at, config, fakeRoomService, isRecord, roomMeta, sendLivekitEvent, sendSigned, withApp } from './helpers.ts';
 import type { Config } from '../src/config/load.ts';
 import type { IncomingHttpHeaders, Server } from 'node:http';
 
@@ -317,6 +317,60 @@ test('only the selected WEBHOOK_EVENTS are forwarded; other LiveKit events are i
             sink.received.map((r) => r.json.id),
             ['EV_C'],
         );
+    });
+});
+
+test("the captions agent's transcript and summary are forwarded as transcript.ready when asked for", async () => {
+    sink.received.length = 0;
+    const report = {
+        room: 'team-sync',
+        sid: 'RM_abc',
+        reason: 'captions_off',
+        startedAt: '2026-01-01T00:00:00Z',
+        endedAt: '2026-01-01T00:30:00Z',
+        lines: [{ identity: 'ana-1', name: 'Ana', text: 'Ship it on Friday.', at: '2026-01-01T00:10:00Z' }],
+        summary: 'Release on Friday.\nAction items:\n- Ana: ship it',
+    };
+    const cfg = webhookConfig();
+    cfg.webhooks.events = ['room.ended', 'transcript.ready'];
+    await withApp(cfg, {}, async (_post, { base }) => {
+        const url = `${base}/api/webhooks/transcript`;
+        assert.equal((await sendSigned(url, report, { apiSecret: 'not-the-livekit-secret-0123456789' })).status, 401);
+        assert.equal((await sendSigned(url, { ...report, reason: 'because' })).status, 400);
+        assert.equal((await sendSigned(url, { ...report, lines: [{ identity: 'ana-1', text: 'hi' }] })).status, 400);
+        assert.equal((await sendSigned(url, 'not json')).status, 400);
+
+        assert.equal((await sendSigned(url, report)).status, 200);
+        await waitForDeliveries(1);
+        const [delivery] = sink.received;
+        assert.equal(delivery?.headers['x-mirotalk-event'], 'transcript.ready');
+        assert.deepEqual(
+            { ...delivery?.json, id: '', timestamp: '' },
+            {
+                id: '',
+                event: 'transcript.ready',
+                timestamp: '',
+                room: { name: 'team-sync', sid: 'RM_abc' },
+                transcript: {
+                    reason: 'captions_off',
+                    startedAt: '2026-01-01T00:00:00.000Z',
+                    endedAt: '2026-01-01T00:30:00.000Z',
+                    duration: 1800,
+                    lines: [
+                        { identity: 'ana-1', name: 'Ana', text: 'Ship it on Friday.', at: '2026-01-01T00:10:00.000Z' },
+                    ],
+                    summary: 'Release on Friday.\nAction items:\n- Ana: ship it',
+                },
+            },
+        );
+    });
+
+    // Not sent unless WEBHOOK_EVENTS lists it: it holds everything that was said.
+    sink.received.length = 0;
+    await withApp(webhookConfig(), {}, async (_post, { base }) => {
+        assert.equal((await sendSigned(`${base}/api/webhooks/transcript`, report)).status, 200);
+        await new Promise((resolve) => setTimeout(resolve, 50));
+        assert.equal(sink.received.length, 0);
     });
 });
 

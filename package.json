@@ -1,6 +1,6 @@
 {
   "name": "mirotalk-lk",
-  "version": "2.1.1",
+  "version": "2.2.0",
   "description": "Simple, production-ready WebRTC video conferencing powered by LiveKit",
   "main": "src/server.ts",
   "scripts": {

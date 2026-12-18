@@ -5,6 +5,7 @@
   "titleUnread_many": "Чат ({{count, number}} непрочитанных сообщений)",
   "titleUnread_other": "Чат ({{count, number}} непрочитанного сообщения)",
   "download": "Скачать чат",
+  "summary": "Итоги от ИИ",
   "close": "Закрыть чат",
   "everyone": "Все",
   "message": "Сообщение",

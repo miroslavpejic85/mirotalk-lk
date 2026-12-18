@@ -2,6 +2,7 @@
   "title": "チャット",
   "titleUnread_other": "チャット（未読 {{count, number}} 件）",
   "download": "チャットをダウンロード",
+  "summary": "AI による要約",
   "close": "チャットを閉じる",
   "everyone": "全員",
   "message": "メッセージ",

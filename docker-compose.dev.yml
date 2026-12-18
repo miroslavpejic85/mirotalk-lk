@@ -67,6 +67,14 @@ services:
             STT_MODEL: ${STT_MODEL:-}
             STT_LANGUAGE: ${STT_LANGUAGE:-en}
             WHISPER_INTERIM_S: ${WHISPER_INTERIM_S:-2}
+            SUMMARY_ENABLED: ${SUMMARY_ENABLED:-false}
+            LLM_BASE_URL: ${LLM_BASE_URL:-}
+            LLM_API_KEY: ${LLM_API_KEY:-}
+            LLM_MODEL: ${LLM_MODEL:-}
+            # The app runs on the host (npm run dev).
+            APP_URL: http://host.docker.internal:${PORT:-3030}
+        extra_hosts:
+            - host.docker.internal:host-gateway
         depends_on:
             - livekit
 

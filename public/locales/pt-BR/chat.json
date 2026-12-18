@@ -4,6 +4,7 @@
   "titleUnread_many": "Chat ({{count, number}} mensagens não lidas)",
   "titleUnread_other": "Chat ({{count, number}} mensagens não lidas)",
   "download": "Baixar chat",
+  "summary": "Resumo por IA",
   "close": "Fechar chat",
   "everyone": "Todos",
   "message": "Mensagem",

@@ -3,6 +3,7 @@
   "titleUnread_one": "Chat ({{count, number}} unread message)",
   "titleUnread_other": "Chat ({{count, number}} unread messages)",
   "download": "Download chat",
+  "summary": "AI summary",
   "close": "Close chat",
   "everyone": "Everyone",
   "message": "Message",

@@ -3,6 +3,7 @@
   "titleUnread_one": "চ্যাট ({{count, number}}টি অপঠিত মেসেজ)",
   "titleUnread_other": "চ্যাট ({{count, number}}টি অপঠিত মেসেজ)",
   "download": "চ্যাট ডাউনলোড করুন",
+  "summary": "এআই সারাংশ",
   "close": "চ্যাট বন্ধ করুন",
   "everyone": "সবাই",
   "message": "মেসেজ",

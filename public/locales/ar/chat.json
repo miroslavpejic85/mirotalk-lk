@@ -7,6 +7,7 @@
   "titleUnread_many": "الدردشة ({{count, number}} رسالة غير مقروءة)",
   "titleUnread_other": "الدردشة ({{count, number}} رسالة غير مقروءة)",
   "download": "تنزيل الدردشة",
+  "summary": "ملخص بالذكاء الاصطناعي",
   "close": "إغلاق الدردشة",
   "everyone": "الجميع",
   "message": "رسالة",

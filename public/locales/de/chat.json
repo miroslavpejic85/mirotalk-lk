@@ -3,6 +3,7 @@
   "titleUnread_one": "Chat ({{count, number}} ungelesene Nachricht)",
   "titleUnread_other": "Chat ({{count, number}} ungelesene Nachrichten)",
   "download": "Chat herunterladen",
+  "summary": "KI-Zusammenfassung",
   "close": "Chat schließen",
   "everyone": "Alle",
   "message": "Nachricht",

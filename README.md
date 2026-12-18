@@ -55,14 +55,14 @@
 
 ## Features
 
-|                                                                                                        |                                                                              |
-| ------------------------------------------------------------------------------------------------------ | ---------------------------------------------------------------------------- |
-| 🎥 **HD video & screen sharing**<br />Grid or speaker view, picture-in-picture                         | 🖍️ **Shared whiteboard**<br />Draw and sketch together, live                 |
-| 💬 **Chat & file sharing**<br />Private chats, emoji picker, reactions, raised hands                   | 👑 **Host controls**<br />Co-hosts, moderation, room passwords, waiting room |
-| 🎙️ **Webinar mode**<br />Attendees watch and chat, then raise a hand to come on stage                  | 🔐 **Host sign-in**<br />Password or single sign-on (SSO)                    |
-| ⏺️ **Recording & live streaming**<br />On the server or in the browser, to YouTube, Twitch or any RTMP | 📝 **Live captions**<br />Self-hosted Whisper, OpenAI or Deepgram            |
-| 🌄 **Virtual backgrounds**<br />Plus AI noise suppression, right in the browser                        | 📱 **Works everywhere**<br />Desktop and mobile, installable as an app (PWA) |
-| 🛟 **Support widget**<br />Visitors call your team from your website in one click                      | 🔔 **Webhooks & HTTP API**<br />Embed meetings and connect them to your apps |
+|                                                                                                        |                                                                                        |
+| ------------------------------------------------------------------------------------------------------ | -------------------------------------------------------------------------------------- |
+| 🎥 **HD video & screen sharing**<br />Grid or speaker view, picture-in-picture                         | 🖍️ **Shared whiteboard**<br />Draw and sketch together, live                           |
+| 💬 **Chat & file sharing**<br />Private chats, emoji picker, reactions, raised hands                   | 👑 **Host controls**<br />Co-hosts, moderation, room passwords, waiting room           |
+| 🎙️ **Webinar mode**<br />Attendees watch and chat, then raise a hand to come on stage                  | 🔐 **Host sign-in**<br />Password or single sign-on (SSO)                              |
+| ⏺️ **Recording & live streaming**<br />On the server or in the browser, to YouTube, Twitch or any RTMP | 📝 **Live captions & AI summary**<br />Whisper, OpenAI or Deepgram; summary by any LLM |
+| 🌄 **Virtual backgrounds**<br />Plus AI noise suppression, right in the browser                        | 📱 **Works everywhere**<br />Desktop and mobile, installable as an app (PWA)           |
+| 🛟 **Support widget**<br />Visitors call your team from your website in one click                      | 🔔 **Webhooks & HTTP API**<br />Embed meetings and connect them to your apps           |
 
 See [all features](https://docs.mirotalk.com/mirotalk-lk/features/).
 
@@ -151,9 +151,9 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 | [Scaling](https://docs.mirotalk.com/mirotalk-lk/scaling/)                           | Several app instances with Redis, LiveKit clusters & regions, Egress / captions workers  |
 | [Recording](https://docs.mirotalk.com/mirotalk-lk/recording/)                       | Recording with LiveKit Egress or in the host's browser, locally or to S3                 |
 | [Live streaming](https://docs.mirotalk.com/mirotalk-lk/streaming/)                  | Stream meetings to YouTube, Twitch, Facebook or any RTMP server                          |
-| [Live captions](https://docs.mirotalk.com/mirotalk-lk/captions/)                    | Captions agent with self-hosted Whisper, OpenAI or Deepgram                              |
+| [Live captions](https://docs.mirotalk.com/mirotalk-lk/captions/)                    | Captions agent with self-hosted Whisper, OpenAI or Deepgram, and the AI meeting summary  |
 | [Integration](https://docs.mirotalk.com/mirotalk-lk/integration/)                   | Embed meetings in your site, lobby links, support widget                                 |
-| [Webhooks](https://docs.mirotalk.com/mirotalk-lk/webhooks/)                         | Room, participant, recording, live stream and feedback events                            |
+| [Webhooks](https://docs.mirotalk.com/mirotalk-lk/webhooks/)                         | Room, participant, recording, live stream, feedback and transcript events                |
 | [HTTP API](https://docs.mirotalk.com/mirotalk-lk/api/)                              | Token, host, waiting room, attendance and webhook endpoints                              |
 | [FAQ](https://docs.mirotalk.com/mirotalk-lk/faq/)                                   | Short answers to common questions and troubleshooting                                    |
 

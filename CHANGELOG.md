@@ -4,7 +4,14 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- AI meeting summary (optional, `SUMMARY_ENABLED=true` on the captions agent): when a host turns live captions off, the agent sends what was said to an OpenAI-compatible LLM (OpenAI, Groq, or self-hosted with Ollama or vLLM: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) and posts a summary with action items in the chat, shown as "AI summary" even when the host turned chat off. Everyone is told when captions turn on that the meeting will be summarized.
+- `transcript.ready` webhook: everything said while captions were on (who said what, and when) and the AI summary, when captions are turned off or the meeting ends. It's not sent unless `WEBHOOK_EVENTS` lists it. The captions agent sends it to the app at `APP_URL` (set in `docker-compose.yml`), signed with the LiveKit API key.
+
 ### Changed
+
+- Turning live captions off asks the captions agent to stop, so it can post the summary before it leaves; an agent that doesn't answer within 5 seconds (an older version) is removed as before.
 
 - The home page's winter snow is calmer: fewer, softer and slower flakes, which fade out after 20 seconds so nothing moves while you start a meeting. The Santa hat on the logo stays.
 

@@ -191,7 +191,8 @@ function notify(summary: string, key: string, icon: string): void {
 const partnerIf = (isPrivate: boolean, from: ChatParty): ChatParty | null =>
     isPrivate ? { identity: from.identity, name: from.name } : null;
 
-function onMessage({ identity, name, text, ts, isPrivate }: ReceivedMessage): void {
+function onMessage({ identity, name: sender, text, ts, isPrivate, fromAgent }: ReceivedMessage): void {
+    const name = fromAgent ? t('chat:summary') : sender;
     addChatMessage({ identity, name, text, ts, mine: false, partner: partnerIf(isPrivate, { identity, name }) });
     const context = isPrivate ? 'private' : '';
     notify(

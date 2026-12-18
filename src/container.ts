@@ -31,7 +31,7 @@ import { createSharedState } from './services/shared-state.ts';
 import { createStreamer } from './services/streaming.ts';
 import { createJoinIssuer, createTokenIssuer } from './services/livekit/tokens.ts';
 import { createWaitingRoom } from './services/waiting-room.ts';
-import { clientRecordingEvent, createWebhooks } from './services/webhooks.ts';
+import { TRANSCRIPT_EVENT, clientRecordingEvent, createWebhooks } from './services/webhooks.ts';
 import { createWhiteboardBundle } from './services/whiteboard-bundle.ts';
 import type { Config } from './config.ts';
 import type { LivekitClientOverrides, LivekitClients } from './services/livekit/clients.ts';
@@ -210,7 +210,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         ? createCaptions({
               dispatchClient: livekit.dispatch(),
               gateway,
-              captions: config.captions,
+              captions: { ...config.captions, transcriptWebhook: webhooks.wants(TRANSCRIPT_EVENT) },
               lock: state.lock('captions'),
           })
         : null;

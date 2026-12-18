@@ -3,6 +3,7 @@
   "titleUnread_one": "चैट ({{count, number}} अपठित मैसेज)",
   "titleUnread_other": "चैट ({{count, number}} अपठित मैसेज)",
   "download": "चैट डाउनलोड करें",
+  "summary": "एआई सारांश",
   "close": "चैट बंद करें",
   "everyone": "सभी",
   "message": "मैसेज",

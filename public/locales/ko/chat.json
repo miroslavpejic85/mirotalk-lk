@@ -2,6 +2,7 @@
   "title": "채팅",
   "titleUnread_other": "채팅(읽지 않은 메시지 {{count, number}}개)",
   "download": "채팅 다운로드",
+  "summary": "AI 요약",
   "close": "채팅 닫기",
   "everyone": "모두",
   "message": "메시지",

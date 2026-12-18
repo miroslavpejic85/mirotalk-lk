@@ -175,3 +175,50 @@ export function parseClientRecordingStart(input: unknown = {}, { uploads = false
     if (!recordingExtension(mimeType)) throw new HttpError(400, 'recordingFormatUnsupported');
     return { mode, mimeType };
 }
+
+// Limits of the captions agent's transcript report (agent/main.py keeps its transcript within them).
+export const TRANSCRIPT_LIMITS = Object.freeze({ lines: 10_000, text: 1000, name: 128, summary: 4000 });
+const TRANSCRIPT_REASONS = ['captions_off', 'meeting_ended'] as const;
+
+const isoTime = (value: unknown): string => {
+    const time = typeof value === 'string' ? Date.parse(value) : NaN;
+    if (Number.isNaN(time)) throw new HttpError(400, 'invalidRequest');
+    return new Date(time).toISOString();
+};
+
+const boundedString = (value: unknown, max: number): string => {
+    if (typeof value !== 'string' || value.length > max) throw new HttpError(400, 'invalidRequest');
+    return value;
+};
+
+// The captions agent's report of what was said while captions were on (POST /api/webhooks/transcript), checked.
+export function parseTranscriptReport(input: unknown) {
+    const body = fieldsOf(input);
+    const room = optionalString(body.room);
+    const sid = optionalString(body.sid).slice(0, 64) || null;
+    const reason = body.reason;
+    const summary = body.summary === null || body.summary === undefined ? null : body.summary;
+    if (!isValidRoom(room) || !isOneOf(TRANSCRIPT_REASONS, reason) || !Array.isArray(body.lines)) {
+        throw new HttpError(400, 'invalidRequest');
+    }
+    if (body.lines.length > TRANSCRIPT_LIMITS.lines) throw new HttpError(400, 'invalidRequest');
+    const lines = body.lines.map((value: unknown) => {
+        const line = fieldsOf(value);
+        return {
+            identity: parseIdentity(line.identity),
+            name: boundedString(line.name, TRANSCRIPT_LIMITS.name),
+            text: boundedString(line.text, TRANSCRIPT_LIMITS.text),
+            at: isoTime(line.at),
+        };
+    });
+    return {
+        room: { name: room, sid },
+        transcript: {
+            reason,
+            startedAt: isoTime(body.startedAt),
+            endedAt: isoTime(body.endedAt),
+            lines,
+            summary: summary === null ? null : boundedString(summary, TRANSCRIPT_LIMITS.summary) || null,
+        },
+    };
+}

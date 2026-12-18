@@ -474,7 +474,7 @@ export function fakeDispatchClient(
     return {
         dispatches,
         created: 0,
-        async createDispatch(room: string, agentName: string): Promise<AgentDispatch> {
+        async createDispatch(room: string, agentName: string, options?: { metadata?: string }): Promise<AgentDispatch> {
             const id = `AD_${next++}`;
             this.created++;
             const taken = joins && this.created > lost;
@@ -482,7 +482,8 @@ export function fakeDispatchClient(
                 id,
                 room,
                 agentName,
-                state: { jobs: taken ? [{ id: `AJ_${id}` }] : [] },
+                metadata: options?.metadata ?? '',
+                state: { jobs: taken ? [{ id: `AJ_${id}`, state: { participantIdentity: `agent-${id}` } }] : [] },
             });
             dispatches.push(dispatch);
             if (taken) {
@@ -509,7 +510,14 @@ export function fakeDispatchClient(
 
 export const captionsConfig = () => ({
     ...config,
-    captions: { enabled: true, agentName: 'mirotalk-lk-captions', pollMs: 1, startTimeoutMs: 50, redispatchMs: 5 },
+    captions: {
+        enabled: true,
+        agentName: 'mirotalk-lk-captions',
+        pollMs: 1,
+        startTimeoutMs: 50,
+        redispatchMs: 5,
+        stopTimeoutMs: 20,
+    },
 });
 
 // A server started by startServer: `request` sends JSON with an optional host token or cookie.
@@ -551,15 +559,20 @@ export async function startServer(appConfig: Config = config, deps: ServiceOverr
 }
 
 // Sends a LiveKit webhook the way LiveKit does: JWT in Authorization with the body's sha256.
-export async function sendLivekitEvent(
-    base: string,
-    event: Record<string, unknown>,
+export function sendLivekitEvent(base: string, event: Record<string, unknown>, options: { apiSecret?: string } = {}) {
+    return sendSigned(`${base}/api/webhooks/livekit`, event, options);
+}
+
+// POSTs `payload` signed like LiveKit's webhooks (as LiveKit and the captions agent do).
+export async function sendSigned(
+    url: string,
+    payload: unknown,
     { apiSecret = config.livekit.apiSecret }: { apiSecret?: string } = {},
 ) {
-    const body = JSON.stringify(event);
+    const body = typeof payload === 'string' ? payload : JSON.stringify(payload);
     const at = new AccessToken(config.livekit.apiKey, apiSecret);
     at.sha256 = createHash('sha256').update(body).digest('base64');
-    return fetch(`${base}/api/webhooks/livekit`, {
+    return fetch(url, {
         method: 'POST',
         headers: { 'Content-Type': 'application/webhook+json', Authorization: await at.toJwt() },
         body,

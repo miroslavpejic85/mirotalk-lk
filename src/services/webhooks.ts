@@ -68,6 +68,28 @@ export interface WebhookParticipant {
     duration?: number | null;
 }
 
+// One finished caption line: who said it and when.
+export interface WebhookTranscriptLine {
+    identity: string;
+    name: string;
+    text: string;
+    at: string;
+}
+
+// What was said while live captions were on (from the captions agent), and its AI summary with action items: null
+// when the agent's SUMMARY_ENABLED is off, too little was said or the LLM failed. `reason` is why it ended:
+// captions were turned off, or the meeting ended (everyone left or the host ended it).
+export interface WebhookTranscript {
+    reason: 'captions_off' | 'meeting_ended';
+    startedAt: string;
+    endedAt: string;
+    duration: number | null;
+    lines: WebhookTranscriptLine[];
+    summary: string | null;
+}
+
+export const TRANSCRIPT_EVENT = 'transcript.ready';
+
 export type AppEvent = { id: string; timestamp: string | null; room: WebhookRoom } & (
     | { event: 'room.started' }
     | { event: 'room.ended' }
@@ -76,6 +98,7 @@ export type AppEvent = { id: string; timestamp: string | null; room: WebhookRoom
     | { event: 'recording.finished'; recording: WebhookRecording }
     | { event: 'stream.finished'; stream: WebhookStream }
     | { event: 'meeting.feedback'; feedback: WebhookFeedback }
+    | { event: typeof TRANSCRIPT_EVENT; transcript: WebhookTranscript }
 );
 
 // LiveKit's numbers (protobuf int64 are bigints).
@@ -231,12 +254,26 @@ export function feedbackEvent(room: string, feedback: WebhookFeedback): AppEvent
     };
 }
 
+// The captions agent sent the meeting's transcript (see routes/webhooks.ts).
+export function transcriptEvent(room: WebhookRoom, transcript: Omit<WebhookTranscript, 'duration'>): AppEvent {
+    return {
+        id: randomUUID(),
+        event: TRANSCRIPT_EVENT,
+        timestamp: iso(new Date()),
+        room,
+        transcript: {
+            ...transcript,
+            duration: secondsBetween(new Date(transcript.startedAt), new Date(transcript.endedAt)),
+        },
+    };
+}
+
 // Network errors, timeouts, 408, 429 and 5xx are worth another try; other answers won't change.
 const retryable = (status: number): boolean => status === 408 || status === 429 || status >= 500;
 
-// Forwards room, participant, recording, live stream and feedback events to WEBHOOK_URLS. Delivery is best effort: each URL gets
-// a few attempts with backoff, failures are only logged. Receivers should dedupe by `id` (LiveKit may resend an
-// event).
+// Forwards room, participant, recording, live stream, feedback and transcript events to WEBHOOK_URLS. Delivery is
+// best effort: each URL gets a few attempts with backoff, failures are only logged. Receivers should dedupe by `id`
+// (LiveKit may resend an event).
 export interface WebhooksOptions {
     urls?: string[];
     secret?: string;
@@ -310,6 +347,9 @@ export function createWebhooks({
 
     return {
         enabled: urls.length > 0,
+
+        // Whether `event` is delivered anywhere, so work done only for it can be skipped.
+        wants: (event: string): boolean => urls.length > 0 && wanted.has(event),
 
         // Resolves once every URL has been tried (the LiveKit webhook route doesn't wait for it).
         async dispatch(livekitEvent: WebhookEvent): Promise<boolean[]> {

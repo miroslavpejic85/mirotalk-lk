@@ -50,6 +50,12 @@ export const AVATAR_ATTRIBUTE = 'avatar';
 // once it's in the room, and sends what people say on CAPTION_TOPIC. Both names must match the agent's.
 export const CAPTIONS_ATTRIBUTE = 'captions';
 export const CAPTION_TOPIC = 'mirotalk-lk.caption';
+// AI meeting summary: the captions agent sets this attribute to 'on' while it will summarize the meeting when
+// captions are turned off, and to 'writing' once they are (it then posts the summary in chat and leaves).
+export const SUMMARY_ATTRIBUTE = 'summary';
+// Sent by the server (never by participants) to the captions agent to turn captions off: it stops transcribing,
+// posts the meeting summary and leaves on its own.
+export const CAPTIONS_STOP_TOPIC = 'mirotalk-lk.captions.stop';
 
 // Hosts and co-hosts moderate the meeting; only the host can end it for everyone or change roles.
 export function isModerator(role: unknown): role is Role {

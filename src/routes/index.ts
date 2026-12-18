@@ -192,11 +192,13 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
             }),
         );
     }
-    // LiveKit posts every room/recording event here; only signed requests are accepted.
+    // LiveKit posts every room/recording event here, and the captions agent its transcripts; only signed requests
+    // are accepted.
     app.use(
         '/api/webhooks',
         createWebhooksRouter({
             receiver: services.webhookReceiver,
+            verifier: services.verifier,
             webhooks: services.webhooks,
             onEvent: services.onLivekitEvent,
             limiter: createLimiter('webhooks', { limit: config.rateLimit.max * 20 }),

@@ -36,11 +36,12 @@ export type ChatSession = Pick<AppState, 'moderation' | 'role'> & {
     room: { getParticipantByIdentity(identity: string): ParticipantLike | undefined } | null;
 };
 
-// A message that arrived and is allowed.
+// A message that arrived and is allowed. `fromAgent`: the captions agent's meeting summary.
 export interface ReceivedMessage extends ChatParty {
     text: string;
     ts: number;
     isPrivate: boolean;
+    fromAgent: boolean;
 }
 
 // A file that arrived complete and is allowed: `file.name` is made safe and `file.type` is '' unless it's a
@@ -80,10 +81,13 @@ export function createChatReceiver({
         return { identity: info.identity, name: p ? displayName(p) : info.identity };
     }
 
+    // Only the server brings agents into a meeting (the captions agent posts the meeting summary).
+    const fromAgent = (info: SenderInfo): boolean => Boolean(participant(info)?.isAgent);
+
     // Everyone's client applies the moderation settings to what it receives, so a message that isn't allowed
-    // reaches nobody even if its sender ignores them.
+    // reaches nobody even if its sender ignores them. The meeting summary is shown even with the chat off.
     const allowedFrom = (info: SenderInfo, isPrivate: boolean): boolean =>
-        canChat(session.moderation, roleOf(participant(info)), isPrivate ? session.role : undefined);
+        fromAgent(info) || canChat(session.moderation, roleOf(participant(info)), isPrivate ? session.role : undefined);
 
     const onTextStream =
         (isPrivate: boolean): TextHandler =>
@@ -95,7 +99,8 @@ export function createChatReceiver({
             try {
                 const text = (await reader.readAll()).slice(0, MAX_MESSAGE);
                 if (!text.trim()) return;
-                onMessage({ ...sender(info), text, ts: reader.info?.timestamp || Date.now(), isPrivate });
+                const ts = reader.info?.timestamp || Date.now();
+                onMessage({ ...sender(info), text, ts, isPrivate, fromAgent: fromAgent(info) });
             } catch (err) {
                 console.warn('Failed to read chat message', err);
             }

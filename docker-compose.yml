@@ -92,7 +92,8 @@ services:
     # Live captions. Started only with `docker compose --profile captions up -d`; also set CAPTIONS_ENABLED=true.
     # STT_PROVIDER picks the speech-to-text service: `whisper` (default) is the self-hosted Whisper server below
     # (add `--profile whisper`) or any OpenAI-compatible endpoint in STT_BASE_URL; `openai` and `deepgram` are
-    # cloud services (set STT_API_KEY). It joins meetings over the Docker network like egress.
+    # cloud services (set STT_API_KEY). It joins meetings over the Docker network like egress. With
+    # SUMMARY_ENABLED=true it also summarizes meetings through the LLM_* OpenAI-compatible API (cloud or Ollama).
     agent:
         build: ./agent
         image: mirotalk/lk-agent:latest
@@ -113,6 +114,14 @@ services:
             STT_BASE_URL: ${STT_BASE_URL:-}
             WHISPER_URL: ${WHISPER_URL:-}
             WHISPER_INTERIM_S: ${WHISPER_INTERIM_S:-2}
+            SUMMARY_ENABLED: ${SUMMARY_ENABLED:-false}
+            LLM_BASE_URL: ${LLM_BASE_URL:-}
+            LLM_API_KEY: ${LLM_API_KEY:-}
+            LLM_MODEL: ${LLM_MODEL:-}
+            SUMMARY_TIMEOUT_S: ${SUMMARY_TIMEOUT_S:-120}
+            SUMMARY_MAX_CHARS: ${SUMMARY_MAX_CHARS:-32000}
+            # Where it sends the transcript for the transcript.ready webhook.
+            APP_URL: ${APP_URL:-http://app:${PORT:-3030}}
         depends_on:
             - livekit
 

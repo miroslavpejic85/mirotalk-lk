@@ -23,6 +23,7 @@ import {
 const people: Record<string, ParticipantLike> = {
     host: { identity: 'host', name: 'Hana', attributes: { role: 'host' } },
     guest: { identity: 'guest', name: 'Gil', attributes: {} },
+    agent: { identity: 'agent', name: '', attributes: {}, isAgent: true },
 };
 
 // What the chat was given: messages and files.
@@ -109,10 +110,17 @@ test('chat messages: trimmed to the maximum length, blank ones dropped, sender n
     assert.equal(received[0]?.text?.length, MAX_MESSAGE);
     assert.deepEqual(
         { ...received[0], text: '' },
-        { identity: 'guest', name: 'Gil', text: '', ts: 1000, isPrivate: false },
+        { identity: 'guest', name: 'Gil', text: '', ts: 1000, isPrivate: false, fromAgent: false },
     );
     // Someone who already left is shown by their identity.
-    assert.deepEqual(received[1], { identity: 'stranger', name: 'stranger', text: 'psst', ts: 1000, isPrivate: true });
+    assert.deepEqual(received[1], {
+        identity: 'stranger',
+        name: 'stranger',
+        text: 'psst',
+        ts: 1000,
+        isPrivate: true,
+        fromAgent: false,
+    });
 });
 
 test('chat messages the moderation settings forbid are thrown away unread', async () => {
@@ -124,6 +132,16 @@ test('chat messages the moderation settings forbid are thrown away unread', asyn
     assert.deepEqual(
         chatOff.received.map((m) => m.identity),
         ['host'],
+    );
+
+    // The captions agent's meeting summary is shown even with the chat off.
+    await chatOff.textHandler(CHAT_TOPIC)(textReader('The summary'), { identity: 'agent' });
+    assert.deepEqual(
+        chatOff.received.map((m) => [m.identity, m.fromAgent]),
+        [
+            ['host', false],
+            ['agent', true],
+        ],
     );
 
     // Private messages between participants are off; to a host they're fine.

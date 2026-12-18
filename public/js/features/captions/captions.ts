@@ -2,8 +2,9 @@
 // Live captions: a host or co-host turns them on for the meeting, which brings the captions agent (agent/main.py)
 // into the room. The agent transcribes everyone's microphone and sends the text on CAPTION_TOPIC; it's shown
 // over the stage with the speaker's name. Captions are on while the agent is in the room, so people who join
-// later see them too. Anyone can hide them for themselves.
-import { CAPTION_TOPIC, CAPTIONS_ATTRIBUTE } from '../../../../shared/constants.ts';
+// later see them too. Anyone can hide them for themselves. If the agent summarizes meetings, it posts the summary in
+// the chat once captions are turned off.
+import { CAPTION_TOPIC, CAPTIONS_ATTRIBUTE, SUMMARY_ATTRIBUTE } from '../../../../shared/constants.ts';
 import { hostAction } from '../../infrastructure/api.ts';
 import { els, setPressed } from '../../common/dom.ts';
 import { setI18n, t } from '../../common/i18n.ts';
@@ -119,16 +120,20 @@ function onCaptionMessage(...[payload, participant, _kind, topic]: DataMessageAr
 }
 
 // Call when an agent joins, leaves or changes its attributes. Everyone is told when captions turn on or
-// off (also on joining a meeting that has them on), since what they say is being transcribed.
+// off (also on joining a meeting that has them on), since what they say is being transcribed, and whether an AI
+// summary of it will be posted.
 export function syncCaptions(): void {
-    const now = [...(state.room?.remoteParticipants.values() ?? [])].some(isCaptioner);
+    const agents = [...(state.room?.remoteParticipants.values() ?? [])].filter((p) => p.isAgent);
+    const summary = (value: string) => agents.some((p) => p.attributes?.[SUMMARY_ATTRIBUTE] === value);
+    const now = agents.some(isCaptioner);
     if (now !== on) {
         on = now;
         if (on) {
-            toast(t('room:captions.onNotice', { context: shown ? '' : 'hidden' }), 'info', 8000);
+            const notice = t('room:captions.onNotice', { context: shown ? '' : 'hidden' });
+            toast(summary('on') ? `${notice} ${t('room:captions.summaryNotice')}` : notice, 'info', 8000);
         } else {
             clearLines();
-            if (state.room) toast(t('room:captions.off'), 'info');
+            if (state.room) toast(t(summary('writing') ? 'room:captions.offSummary' : 'room:captions.off'), 'info');
         }
     }
     renderCaptions();

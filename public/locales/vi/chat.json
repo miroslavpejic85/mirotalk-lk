@@ -2,6 +2,7 @@
   "title": "Trò chuyện",
   "titleUnread_other": "Trò chuyện ({{count, number}} tin nhắn chưa đọc)",
   "download": "Tải xuống cuộc trò chuyện",
+  "summary": "Tóm tắt bằng AI",
   "close": "Đóng trò chuyện",
   "everyone": "Mọi người",
   "message": "Tin nhắn",

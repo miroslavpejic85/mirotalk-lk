@@ -225,14 +225,16 @@ src/                    Node/Express server
     feedback.ts         POST /api/feedback (rate the meeting you just left, with its token)
     attendance.ts       GET /api/attendance (the attendance report of the meeting you're in or left, as its host)
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
-    webhooks.ts         POST /api/webhooks/livekit (events from LiveKit)
+    webhooks.ts         POST /api/webhooks/livekit (events from LiveKit), /transcript (the captions agent's
+                        transcript and summary)
     knock.ts            POST /api/knock{,/cancel} (guests in the waiting room)
     health.ts           GET /healthz, /readyz, /metrics (liveness, readiness, Prometheus)
   services/
     livekit/            the only code that uses the LiveKit server SDK: gateway.ts (room API, errors mapped to
                         HttpErrors), clients.ts (API clients, token verifier, webhook receiver), tokens.ts (access
                         tokens), egress.ts (what recording and live streaming share: statuses, errors, stream vs.
-                        file jobs), connection-check.ts (the lobby's network check), sdk.ts (SDK types others use)
+                        file jobs), connection-check.ts (the lobby's network check), signed-body.ts (checks requests
+                        signed like LiveKit's webhooks), sdk.ts (SDK types others use)
     host/               what hosts and co-hosts do, one service per area (routes/host/ checks who may):
                         participants, roles, meeting (settings, end), webinar, recording (server and in-browser),
                         streaming (+ LiveKit's egress_ended), waiting-room (letting guests in); helpers.ts
@@ -255,9 +257,11 @@ src/                    Node/Express server
                         disk-staging.ts (pieces on disk)
     s3-storage.ts       moves uploaded recordings to S3, collects upload pieces there (AWS SDK, loaded on first use)
     webm.ts             makes a saved WebM file seekable on disk (shared/webm.ts)
-    captions.ts         live captions: dispatches the captions agent to a meeting and removes it
+    captions.ts         live captions: dispatches the captions agent to a meeting and asks it to stop (it posts
+                        the AI meeting summary and leaves), or removes it
     whiteboard-bundle.ts bundles the whiteboard (Excalidraw + React) with esbuild on first use, kept in memory
-    webhooks.ts         outgoing webhooks: room / participant / recording / live stream / feedback events, HMAC
+    webhooks.ts         outgoing webhooks: room / participant / recording / live stream / feedback / transcript
+                        events, HMAC
                         signing, retries
     attendance.ts       the attendance report: who joined and left, from LiveKit's participant webhooks, kept a day
                         in the shared state for the meeting's hosts and co-hosts
@@ -367,8 +371,9 @@ test/                   unit & API tests (node --test), one file per feature
                         hooks' order, pages' files exist
 e2e/                    browser end-to-end tests (Playwright, fake camera/mic); helpers.ts fails a test on any
                         uncaught error in the page, or a feature's hook or listener that threw
-agent/                  live captions worker (LiveKit Agents, Python): main.py, test_main.py, requirements.txt,
-                        Dockerfile, ruff.toml (lint and format rules)
+agent/                  live captions worker (LiveKit Agents, Python), which also writes the AI meeting summary
+                        (OpenAI-compatible LLM): main.py, test_main.py, requirements.txt, Dockerfile, ruff.toml
+                        (lint and format rules)
 tsconfig.base.json      strict TypeScript settings every part shares (erasable syntax only, `.ts` imports)
 tsconfig.json           type checking of src/ and shared/ (`npm run typecheck`)
 tsconfig.client.json    type checking of the browser code in public/js (`npm run typecheck`)

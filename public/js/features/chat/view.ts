@@ -214,7 +214,9 @@ export function renderChatEmpty(): void {
 // The host's moderation settings decide who may write (hosts and co-hosts always can). Everyone's client applies
 // them to what it receives, so a message that isn't allowed reaches nobody even if its sender ignores them.
 const canWrite = (): boolean => canChat(state.moderation, state.role);
-export const canMessagePrivately = (p: ParticipantLike): boolean => canChat(state.moderation, state.role, roleOf(p));
+// Agents (the captions agent posting the meeting summary) don't read messages.
+export const canMessagePrivately = (p: ParticipantLike): boolean =>
+    !p.isAgent && canChat(state.moderation, state.role, roleOf(p));
 
 // The person of a private chat, or null for everyone.
 export function recipient(): ChatParty | null {

@@ -18,6 +18,7 @@ from unittest import mock
 def _install_stubs() -> types.ModuleType:
     livekit = types.ModuleType("livekit")
     livekit.rtc = mock.MagicMock()
+    livekit.api = mock.MagicMock()
     agents = types.ModuleType("livekit.agents")
     for name in (
         "APIConnectOptions",
@@ -40,6 +41,7 @@ def _install_stubs() -> types.ModuleType:
         {
             "livekit": livekit,
             "livekit.rtc": livekit.rtc,
+            "livekit.api": livekit.api,
             "livekit.agents": agents,
             "livekit.plugins": plugins,
             "dotenv": dotenv,
@@ -233,6 +235,177 @@ class SharedConstantsTest(unittest.TestCase):
 
         self.assertEqual(main.CAPTIONS_ATTRIBUTE, constant("CAPTIONS_ATTRIBUTE"))
         self.assertEqual(main.CAPTION_TOPIC, constant("CAPTION_TOPIC"))
+        self.assertEqual(main.SUMMARY_ATTRIBUTE, constant("SUMMARY_ATTRIBUTE"))
+        self.assertEqual(main.STOP_TOPIC, constant("CAPTIONS_STOP_TOPIC"))
+        self.assertEqual(main.CHAT_TOPIC, constant("CHAT_TOPIC"))
+
+
+def speaker(name):
+    participant = mock.MagicMock()
+    participant.name = name
+    return participant
+
+
+def transcript_of(*texts, name="Ana"):
+    transcript = main.Transcript(started_at=1767225600.0)
+    for i, text in enumerate(texts):
+        transcript.add(f"{name.lower()}-1", name, text, at=1767225600.0 + 60 * (i + 1))
+    return transcript
+
+
+LONG_ENOUGH = " ".join(["word"] * main.SUMMARY_MIN_WORDS)
+
+
+class TranscriptTest(unittest.TestCase):
+    def test_finished_lines_are_kept_with_the_speakers_name(self):
+        room = mock.MagicMock()
+        room.local_participant.publish_data = mock.AsyncMock()
+        room.remote_participants = {"ana-1": speaker("Ana")}
+        transcript = main.Transcript()
+        captions = main.Captions(room, "ana-1", transcript)
+        asyncio.run(captions.send("s1", "hello", final=False))
+        asyncio.run(captions.send("s1", "hello  there", final=True))
+        self.assertEqual(
+            [(line.identity, line.name, line.text) for line in transcript.lines], [("ana-1", "Ana", "hello there")]
+        )
+
+    def test_stops_growing_at_the_limit_the_app_accepts(self):
+        transcript = main.Transcript(max_lines=2)
+        for text in ("one", "two", "three"):
+            transcript.add("ana-1", "", text)
+        self.assertEqual([(line.name, line.text) for line in transcript.lines], [("ana-1", "one"), ("ana-1", "two")])
+
+    def test_a_long_transcript_keeps_its_start_and_end_for_the_llm(self):
+        transcript = transcript_of("a" * 100, "b" * 100, "c" * 100)
+        self.assertEqual(transcript.text(1000).count("\n"), 2)
+        shortened = transcript.text(100)
+        self.assertTrue(shortened.startswith("Ana: aaa"))
+        self.assertTrue(shortened.endswith("ccc"))
+        self.assertIn("[...]", shortened)
+
+    def test_the_report_is_what_the_app_expects(self):
+        report = transcript_of("hello").report("team-sync", "RM_1", "captions_off", "x" * (main.SUMMARY_MAX + 5))
+        self.assertEqual(report["room"], "team-sync")
+        self.assertEqual(report["reason"], "captions_off")
+        self.assertEqual(report["startedAt"], "2026-01-01T00:00:00Z")
+        self.assertEqual(
+            report["lines"], [{"identity": "ana-1", "name": "Ana", "text": "hello", "at": "2026-01-01T00:01:00Z"}]
+        )
+        self.assertEqual(len(report["summary"]), main.SUMMARY_MAX)
+        self.assertIsNone(transcript_of("hello").report("r", "", "meeting_ended", None)["summary"])
+
+
+def fake_llm(content="Summary.\nAction items:\n- Ana: send the notes", error=None):
+    llm = mock.MagicMock()
+    message = mock.MagicMock()
+    message.content = content
+    choice = mock.MagicMock()
+    choice.message = message
+    llm.chat.completions.create = mock.AsyncMock(
+        side_effect=error, return_value=mock.MagicMock(choices=[choice]) if error is None else None
+    )
+    return llm
+
+
+class SummarizeTest(unittest.TestCase):
+    settings = main.Settings(summary=True, llm_model="llama3.1")
+
+    def test_asks_the_llm_for_a_summary_of_the_transcript(self):
+        llm = fake_llm()
+        summary = asyncio.run(main.summarize(self.settings, transcript_of(LONG_ENOUGH), llm))
+        self.assertEqual(summary, "Summary.\nAction items:\n- Ana: send the notes")
+        kwargs = llm.chat.completions.create.await_args.kwargs
+        self.assertEqual(kwargs["model"], "llama3.1")
+        self.assertEqual(kwargs["messages"][1], {"role": "user", "content": f"Ana: {LONG_ENOUGH}"})
+
+    def test_nothing_is_asked_when_off_or_too_little_was_said(self):
+        llm = fake_llm()
+        self.assertIsNone(asyncio.run(main.summarize(main.Settings(), transcript_of(LONG_ENOUGH), llm)))
+        self.assertIsNone(asyncio.run(main.summarize(self.settings, transcript_of("hi there"), llm)))
+        llm.chat.completions.create.assert_not_awaited()
+
+    def test_keeps_the_answer_after_a_reasoning_models_thinking_and_within_a_chat_message(self):
+        llm = fake_llm("<think>let me see</think>\n" + "s" * (main.CHAT_MAX + 10))
+        summary = asyncio.run(main.summarize(self.settings, transcript_of(LONG_ENOUGH), llm))
+        self.assertEqual(summary, "s" * main.CHAT_MAX)
+
+    def test_a_failing_llm_gives_no_summary(self):
+        llm = fake_llm(error=RuntimeError("connection refused"))
+        with self.assertLogs("mirotalk-lk-captions", "WARNING"):
+            self.assertIsNone(asyncio.run(main.summarize(self.settings, transcript_of(LONG_ENOUGH), llm)))
+
+
+class JobOptionsTest(unittest.TestCase):
+    def test_reads_the_apps_metadata(self):
+        self.assertTrue(main.JobOptions.from_metadata('{"transcriptWebhook": true}').transcript_webhook)
+        for metadata in ("", None, "not json", "[]", '{"transcriptWebhook": "yes"}'):
+            self.assertFalse(main.JobOptions.from_metadata(metadata).transcript_webhook)
+
+
+class WrapUpTest(unittest.TestCase):
+    def setUp(self):
+        self.room = mock.MagicMock()
+        self.room.name = "team-sync"
+        self.room.local_participant.send_text = mock.AsyncMock()
+        patches = [
+            mock.patch.object(main, "CHAT_LINGER_S", 0),
+            mock.patch.object(main, "summarize", mock.AsyncMock(return_value="The summary")),
+            mock.patch.object(main, "report_transcript", mock.AsyncMock()),
+        ]
+        for patch in patches:
+            patch.start()
+            self.addCleanup(patch.stop)
+
+    def wrap_up(self, *, post_in_chat, webhook, app_url="http://app:3030"):
+        settings = main.Settings(summary=True, app_url=app_url)
+        options = main.JobOptions(transcript_webhook=webhook)
+        reason = "captions_off" if post_in_chat else "meeting_ended"
+        asyncio.run(
+            main.wrap_up(
+                self.room, settings, options, transcript_of(LONG_ENOUGH), reason=reason, post_in_chat=post_in_chat
+            )
+        )
+
+    def test_captions_turned_off_post_the_summary_in_the_chat(self):
+        self.wrap_up(post_in_chat=True, webhook=False)
+        self.room.local_participant.send_text.assert_awaited_once_with("The summary", topic=main.CHAT_TOPIC)
+        main.report_transcript.assert_not_awaited()
+
+    def test_the_transcript_and_summary_go_to_the_app_when_it_asks_for_them(self):
+        self.wrap_up(post_in_chat=False, webhook=True)
+        self.room.local_participant.send_text.assert_not_awaited()
+        report = main.report_transcript.await_args.args[1]
+        self.assertEqual(
+            (report["room"], report["reason"], report["summary"]), ("team-sync", "meeting_ended", "The summary")
+        )
+
+    def test_a_meeting_that_ended_without_the_webhook_is_not_summarized(self):
+        self.wrap_up(post_in_chat=False, webhook=True, app_url="")
+        main.summarize.assert_not_awaited()
+        main.report_transcript.assert_not_awaited()
+
+
+class SignedHeadersTest(unittest.TestCase):
+    def test_the_token_carries_the_bodys_hash(self):
+        token = main.api.AccessToken.return_value.with_ttl.return_value
+        token.with_sha256.return_value.to_jwt.return_value = "jwt"
+        headers = main.signed_headers(b"{}")
+        token.with_sha256.assert_called_with("RBNvo1WzZ4oRRq0W9+hknpT7T8If536DEMBg9hyq/4o=")
+        self.assertEqual(headers, {"Content-Type": "application/webhook+json", "Authorization": "jwt"})
+
+
+class SummarySettingsTest(unittest.TestCase):
+    def test_the_summary_is_off_unless_enabled(self):
+        with mock.patch.dict(os.environ, {}, clear=True):
+            self.assertFalse(main.Settings.from_env().summary)
+        env = {"SUMMARY_ENABLED": "true", "LLM_MODEL": "llama3.1", "APP_URL": "http://app:3030/"}
+        with mock.patch.dict(os.environ, env, clear=True):
+            settings = main.Settings.from_env()
+        self.assertEqual(
+            (settings.summary, settings.llm_model, settings.app_url), (True, "llama3.1", "http://app:3030")
+        )
+        with mock.patch.dict(os.environ, {"SUMMARY_ENABLED": "yes"}, clear=True), self.assertRaises(SystemExit):
+            main.Settings.from_env()
 
 
 if __name__ == "__main__":

@@ -5,6 +5,7 @@
   "titleUnread_many": "Czat ({{count, number}} nieprzeczytanych wiadomości)",
   "titleUnread_other": "Czat ({{count, number}} nieprzeczytanej wiadomości)",
   "download": "Pobierz czat",
+  "summary": "Podsumowanie AI",
   "close": "Zamknij czat",
   "everyone": "Wszyscy",
   "message": "Wiadomość",

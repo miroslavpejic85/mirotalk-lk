@@ -3,6 +3,7 @@
   "titleUnread_one": "Sohbet ({{count, number}} okunmamış mesaj)",
   "titleUnread_other": "Sohbet ({{count, number}} okunmamış mesaj)",
   "download": "Sohbeti indir",
+  "summary": "Yapay zekâ özeti",
   "close": "Sohbeti kapat",
   "everyone": "Herkes",
   "message": "Mesaj",

@@ -7,6 +7,12 @@ its `captions` attribute, which is how browsers know captions are on, and sends 
 the same `id` are updates of one utterance until `final`. It leaves when the host turns captions off or
 when everyone else has left.
 
+AI meeting summary (optional, SUMMARY_ENABLED): the agent keeps every finished line. When a host turns captions
+off, it asks an OpenAI-compatible LLM (LLM_BASE_URL / LLM_MODEL: OpenAI, Groq, a self-hosted Ollama or vLLM...)
+for a summary with action items and posts it in the chat before leaving. When the meeting ends with captions on,
+there's no one left to read it, so the summary only goes to the transcript.ready webhook: if the app asks for it
+(the job's metadata), the agent sends it the transcript and summary at APP_URL, signed with the LiveKit API key.
+
 Speech-to-text (STT_PROVIDER):
   whisper   any OpenAI-compatible /v1/audio/transcriptions endpoint: self-hosted Whisper (Speaches,
             whisper.cpp, LocalAI, vLLM...) or hosted Whisper (Groq, OpenAI whisper-1). Whisper isn't
@@ -19,26 +25,45 @@ Run `python main.py dev` locally or `python main.py start` in production.
 """
 
 import asyncio
+import base64
 import collections
+import hashlib
 import json
 import logging
 import os
+import time
 from collections.abc import Callable
-from dataclasses import dataclass
+from dataclasses import dataclass, field
+from datetime import UTC, datetime, timedelta
 from pathlib import Path
 
 from dotenv import load_dotenv
-from livekit import rtc
+from livekit import api, rtc
 from livekit.agents import AgentServer, APIConnectOptions, AutoSubscribe, JobContext, JobProcess, cli, stt, utils, vad
 from livekit.plugins import silero
 
 # Local development: the app's .env (one level up). Variables already set in the environment win.
 load_dotenv(Path(__file__).resolve().parent.parent / ".env")
 
-# Must match CAPTIONS_ATTRIBUTE / CAPTION_TOPIC in shared/constants.ts.
+# Must match CAPTIONS_ATTRIBUTE / CAPTION_TOPIC / SUMMARY_ATTRIBUTE / CAPTIONS_STOP_TOPIC / CHAT_TOPIC in
+# shared/constants.ts.
 CAPTIONS_ATTRIBUTE = "captions"
 CAPTION_TOPIC = "mirotalk-lk.caption"
+SUMMARY_ATTRIBUTE = "summary"
+STOP_TOPIC = "mirotalk-lk.captions.stop"
+CHAT_TOPIC = "lk.chat"
 TEXT_MAX = 1000
+# The chat shows messages up to this long (MAX_MESSAGE in public/js/features/chat/transport.ts).
+CHAT_MAX = 2000
+# What the app accepts in a transcript report (TRANSCRIPT_LIMITS in src/validation.ts).
+TRANSCRIPT_MAX_LINES = 10_000
+NAME_MAX = 128
+SUMMARY_MAX = 4000
+# Less than this isn't worth a summary.
+SUMMARY_MIN_WORDS = 25
+# Browsers name a chat message's sender from the room, so the agent stays a moment after posting the summary.
+CHAT_LINGER_S = 5.0
+REPORT_TIMEOUT_S = 15.0
 RETRY_DELAY_S = 5.0
 SAMPLE_RATE = 16000
 # Whisper: someone talking without a pause still gets a finished line this often.
@@ -76,6 +101,13 @@ def env_number(name: str, default: float, *, minimum: float, maximum: float, int
     return value
 
 
+def env_bool(name: str, default: bool) -> bool:
+    raw = env(name, str(default)).lower()
+    if raw not in ("true", "false"):
+        raise SystemExit(f"{name} must be true or false (got {raw!r})")
+    return raw == "true"
+
+
 @dataclass(frozen=True)
 class Settings:
     """The worker's configuration, read once from the environment (see .env.example)."""
@@ -93,6 +125,17 @@ class Settings:
     base_url: str = ""
     # The whisper service in docker-compose; WHISPER_URL is set where it runs elsewhere.
     whisper_url: str = "http://whisper:8000/v1"
+    # AI meeting summary through an OpenAI-compatible chat completions API (LLM_BASE_URL empty: OpenAI).
+    summary: bool = False
+    llm_model: str = "gpt-4o-mini"
+    llm_api_key: str = ""
+    llm_base_url: str = ""
+    summary_timeout_s: float = 120.0
+    # The longest transcript sent to the LLM; longer ones keep their start and end. Keep it within the model's
+    # context (about 4 characters a token; Ollama's default context is small, see OLLAMA_CONTEXT_LENGTH).
+    summary_max_chars: int = 32_000
+    # The app, as the agent reaches it, for the transcript.ready webhook. Empty: no transcript is sent.
+    app_url: str = ""
 
     @property
     def auto_language(self) -> bool:
@@ -117,6 +160,15 @@ class Settings:
             api_key=env("STT_API_KEY"),
             base_url=env("STT_BASE_URL"),
             whisper_url=env("WHISPER_URL", cls.whisper_url),
+            summary=env_bool("SUMMARY_ENABLED", cls.summary),
+            llm_model=env("LLM_MODEL", cls.llm_model),
+            llm_api_key=env("LLM_API_KEY"),
+            llm_base_url=env("LLM_BASE_URL"),
+            summary_timeout_s=env_number("SUMMARY_TIMEOUT_S", cls.summary_timeout_s, minimum=5, maximum=600),
+            summary_max_chars=int(
+                env_number("SUMMARY_MAX_CHARS", cls.summary_max_chars, minimum=2000, maximum=1_000_000, integer=True)
+            ),
+            app_url=env("APP_URL").rstrip("/"),
         )
 
 
@@ -166,17 +218,75 @@ def frame_seconds(frame: rtc.AudioFrame) -> float:
     return frame.samples_per_channel / frame.sample_rate
 
 
-class Captions:
-    """Sends one speaker's captions to the room."""
+@dataclass(frozen=True)
+class Line:
+    identity: str
+    name: str
+    text: str
+    at: float
 
-    def __init__(self, room: rtc.Room, identity: str):
+
+def iso(timestamp: float) -> str:
+    return datetime.fromtimestamp(timestamp, UTC).isoformat().replace("+00:00", "Z")
+
+
+@dataclass
+class Transcript:
+    """Every finished line while captions are on, for the summary and the transcript.ready webhook."""
+
+    lines: list[Line] = field(default_factory=list)
+    started_at: float = field(default_factory=time.time)
+    max_lines: int = TRANSCRIPT_MAX_LINES
+
+    def add(self, identity: str, name: str, text: str, at: float | None = None) -> None:
+        if len(self.lines) >= self.max_lines:
+            return
+        self.lines.append(Line(identity, (name or identity)[:NAME_MAX], text[:TEXT_MAX], at or time.time()))
+
+    @property
+    def words(self) -> int:
+        return sum(len(line.text.split()) for line in self.lines)
+
+    def text(self, max_chars: int) -> str:
+        """The transcript as `Name: text` lines. A longer one keeps its start and end, where meetings set out
+        what they're about and agree on what to do."""
+        full = "\n".join(f"{line.name}: {line.text}" for line in self.lines)
+        if len(full) <= max_chars:
+            return full
+        half = max_chars // 2
+        return f"{full[:half]}\n[...]\n{full[-half:]}"
+
+    def report(self, room: str, sid: str, reason: str, summary: str | None) -> dict:
+        """The body of the app's POST /api/webhooks/transcript (checked by parseTranscriptReport)."""
+        return {
+            "room": room,
+            "sid": sid,
+            "reason": reason,
+            "startedAt": iso(self.started_at),
+            "endedAt": iso(time.time()),
+            "lines": [
+                {"identity": line.identity, "name": line.name, "text": line.text, "at": iso(line.at)}
+                for line in self.lines
+            ],
+            "summary": summary[:SUMMARY_MAX] if summary else None,
+        }
+
+
+class Captions:
+    """Sends one speaker's captions to the room; finished lines also go to the transcript."""
+
+    def __init__(self, room: rtc.Room, identity: str, transcript: Transcript | None = None):
         self.room = room
         self.identity = identity
+        self.transcript = transcript
 
     async def send(self, segment: str, text: str, final: bool) -> None:
         text = " ".join(text.split())[-TEXT_MAX:]
         if not text:
             return
+        if final and self.transcript is not None:
+            speaker = self.room.remote_participants.get(self.identity)
+            self.transcript.add(self.identity, speaker.name if speaker else "", text)
         caption = {"identity": self.identity, "id": segment, "text": text, "final": final}
         try:
             await self.room.local_participant.publish_data(json.dumps(caption), reliable=True, topic=CAPTION_TOPIC)
@@ -367,6 +477,129 @@ async def transcribe(
         await audio.aclose()
 
 
+SUMMARY_PROMPT = f"""You summarize meeting transcripts. Each line of the transcript is "Name: what they said".
+It comes from automatic speech recognition, so expect some misheard words.
+
+Write in the language most of the meeting was held in. Reply in plain text, without Markdown (no headings, bold or
+tables), in at most {CHAT_MAX - 200} characters:
+- first a short summary of what was discussed and decided, in a few sentences or "- " points;
+- then a line "Action items:" (in the meeting's language) followed by one "- " line per task, with who will do
+  it when that was said. If there were none, say so in one line.
+Only use what is in the transcript: never invent names, numbers, dates or decisions."""
+
+
+def create_llm(settings: Settings):
+    from openai import AsyncOpenAI
+
+    # Self-hosted servers usually ignore the API key, but the OpenAI client needs one.
+    return AsyncOpenAI(
+        api_key=settings.llm_api_key or ("not-needed" if settings.llm_base_url else None),
+        base_url=settings.llm_base_url or None,
+        timeout=settings.summary_timeout_s,
+        max_retries=1,
+    )
+
+
+def worth_summarizing(settings: Settings, transcript: Transcript) -> bool:
+    return settings.summary and transcript.words >= SUMMARY_MIN_WORDS
+
+
+async def summarize(settings: Settings, transcript: Transcript, llm=None) -> str | None:
+    """The meeting's summary with action items, or None (nothing worth summarizing, or the LLM failed)."""
+    if not worth_summarizing(settings, transcript):
+        return None
+    client = llm or create_llm(settings)
+    try:
+        response = await client.chat.completions.create(
+            model=settings.llm_model,
+            messages=[
+                {"role": "system", "content": SUMMARY_PROMPT},
+                {"role": "user", "content": transcript.text(settings.summary_max_chars)},
+            ],
+            temperature=0.2,
+        )
+        text = (response.choices[0].message.content or "").strip()
+    except Exception as err:
+        logger.warning("the meeting summary failed (%s at %s): %s", settings.llm_model, settings.llm_base_url, err)
+        return None
+    finally:
+        if llm is None:
+            await client.close()
+    # Reasoning models (e.g. DeepSeek-R1 on Ollama) may think out loud first.
+    if "</think>" in text:
+        text = text.split("</think>", 1)[1].strip()
+    return text[:CHAT_MAX] or None
+
+
+async def post_summary(room: rtc.Room, summary: str) -> None:
+    """Posts the summary in the chat, to everyone, as a chat message from the agent."""
+    try:
+        await room.local_participant.send_text(summary[:CHAT_MAX], topic=CHAT_TOPIC)
+        await asyncio.sleep(CHAT_LINGER_S)
+    except Exception as err:  # the room is closing
+        logger.warning("could not post the meeting summary: %s", err)
+
+
+def signed_headers(body: bytes) -> dict[str, str]:
+    """Signs a request to the app like LiveKit signs its webhooks: a token from the LiveKit API key and secret
+    (LIVEKIT_API_KEY / LIVEKIT_API_SECRET) with the body's hash."""
+    digest = base64.b64encode(hashlib.sha256(body).digest()).decode()
+    token = api.AccessToken().with_ttl(timedelta(minutes=5)).with_sha256(digest).to_jwt()
+    return {"Content-Type": "application/webhook+json", "Authorization": token}
+
+
+async def report_transcript(settings: Settings, report: dict) -> None:
+    """Sends the transcript and summary to the app, which forwards them as the transcript.ready webhook."""
+    import aiohttp
+
+    body = json.dumps(report).encode()
+    url = f"{settings.app_url}/api/webhooks/transcript"
+    try:
+        async with (
+            aiohttp.ClientSession(timeout=aiohttp.ClientTimeout(total=REPORT_TIMEOUT_S)) as session,
+            session.post(url, data=body, headers=signed_headers(body)) as response,
+        ):
+            if response.status >= 300:
+                logger.warning("the app refused the transcript (%s): %s", response.status, await response.text())
+    except Exception as err:
+        logger.warning("could not send the transcript to %s: %s", url, err)
+
+
+@dataclass(frozen=True)
+class JobOptions:
+    """What the app tells the agent it dispatches (CaptionsJobMetadata in src/services/captions.ts)."""
+
+    transcript_webhook: bool = False
+
+    @classmethod
+    def from_metadata(cls, metadata: str | None) -> "JobOptions":
+        try:
+            data = json.loads(metadata or "{}")
+        except ValueError:
+            data = {}
+        return cls(transcript_webhook=isinstance(data, dict) and data.get("transcriptWebhook") is True)
+
+
+async def wrap_up(
+    room: rtc.Room,
+    settings: Settings,
+    options: JobOptions,
+    transcript: Transcript,
+    *,
+    reason: str,
+    post_in_chat: bool,
+    sid: str = "",
+) -> None:
+    """Once captions end: the summary (in the chat when people are still there) and the transcript webhook."""
+    report = bool(options.transcript_webhook and settings.app_url and transcript.lines)
+    # Nobody would read a summary of a meeting that ended without the webhook.
+    summary = await summarize(settings, transcript) if post_in_chat or report else None
+    if summary and post_in_chat:
+        await post_summary(room, summary)
+    if report:
+        await report_transcript(settings, transcript.report(room.name, sid, reason, summary))
+
+
 SETTINGS = Settings.from_env()
 
 
@@ -378,6 +611,8 @@ def prewarm(proc: JobProcess) -> None:
 server = AgentServer(
     setup_fnc=prewarm,
     num_idle_processes=SETTINGS.idle_processes,
+    # A meeting that ends (the room is closed) ends the job: its summary and transcript are sent while it shuts down.
+    shutdown_process_timeout=REPORT_TIMEOUT_S + 10 + (SETTINGS.summary_timeout_s * 2 if SETTINGS.summary else 0),
 )
 
 
@@ -386,7 +621,12 @@ async def entrypoint(ctx: JobContext) -> None:
     settings = SETTINGS
     engine = create_stt(settings)
     vad_model = ctx.proc.userdata.get("vad")
+    options = JobOptions.from_metadata(ctx.job.metadata)
+    transcript = Transcript()
     tasks: dict[str, asyncio.Task] = {}
+    finishing: asyncio.Task | None = None
+    turning_off: asyncio.Task | None = None
+    room_sid = ""
 
     def start(track: rtc.Track, publication: rtc.RemoteTrackPublication, participant: rtc.RemoteParticipant):
         if (
@@ -394,9 +634,10 @@ async def entrypoint(ctx: JobContext) -> None:
             or publication.source != rtc.TrackSource.SOURCE_MICROPHONE
             or is_agent(participant)
             or publication.sid in tasks
+            or finishing
         ):
             return
-        captions = Captions(ctx.room, participant.identity)
+        captions = Captions(ctx.room, participant.identity, transcript)
         task = asyncio.create_task(transcribe(engine, vad_model, track, captions, settings))
         tasks[publication.sid] = task
 
@@ -412,31 +653,82 @@ async def entrypoint(ctx: JobContext) -> None:
         if task:
             task.cancel()
 
-    def on_participant_disconnected(_participant: rtc.RemoteParticipant):
-        if all(is_agent(p) for p in ctx.room.remote_participants.values()):
-            ctx.shutdown("everyone left")
-
-    async def cleanup():
+    async def stop_all():
         running = list(tasks.values())
         for task in running:
             task.cancel()
         await asyncio.gather(*running, return_exceptions=True)
+
+    def finish(reason: str, *, post_in_chat: bool) -> asyncio.Task:
+        """Stops captioning and wraps up, once: later calls get the same task."""
+        nonlocal finishing
+        if finishing is None:
+
+            async def run():
+                await stop_all()
+                await wrap_up(
+                    ctx.room, settings, options, transcript, reason=reason, post_in_chat=post_in_chat, sid=room_sid
+                )
+
+            finishing = asyncio.create_task(run())
+        return finishing
+
+    async def turn_off():
+        # Browsers show captions as off from here, and that a summary is on its way.
+        writing = worth_summarizing(settings, transcript)
+        try:
+            await ctx.room.local_participant.set_attributes(
+                {CAPTIONS_ATTRIBUTE: "", SUMMARY_ATTRIBUTE: "writing" if writing else ""}
+            )
+        except Exception as err:
+            logger.warning("could not clear the captions attribute: %s", err)
+        try:
+            await finish("captions_off", post_in_chat=True)
+        finally:
+            ctx.shutdown("captions turned off")
+
+    def on_data_received(packet: rtc.DataPacket):
+        nonlocal turning_off
+        # Only the app's server sends this (a participant's packet has its sender).
+        if packet.topic == STOP_TOPIC and packet.participant is None and not (turning_off or finishing):
+            turning_off = asyncio.create_task(turn_off())
+
+    def on_participant_disconnected(_participant: rtc.RemoteParticipant):
+        if finishing is None and all(is_agent(p) for p in ctx.room.remote_participants.values()):
+            finish("meeting_ended", post_in_chat=False).add_done_callback(lambda _: ctx.shutdown("everyone left"))
+
+    async def cleanup():
+        # The meeting ended (or the agent was removed) while captions were on.
+        try:
+            await finish("meeting_ended", post_in_chat=False)
+        except Exception as err:
+            logger.warning("could not wrap up the captions: %s", err)
         await engine.aclose()
 
     ctx.room.on("track_subscribed", start)
     ctx.room.on("track_unsubscribed", stop)
     ctx.room.on("participant_disconnected", on_participant_disconnected)
+    ctx.room.on("data_received", on_data_received)
     ctx.add_shutdown_callback(cleanup)
 
     await ctx.connect(auto_subscribe=AutoSubscribe.AUDIO_ONLY)
+    room_sid = await ctx.room.sid
     for participant in ctx.room.remote_participants.values():
         for publication in participant.track_publications.values():
             if publication.track:
                 start(publication.track, publication, participant)
-    # Browsers show captions as on from here.
-    await ctx.room.local_participant.set_attributes({CAPTIONS_ATTRIBUTE: settings.provider})
+    # Browsers show captions as on from here (and that the meeting will be summarized).
+    attributes = {CAPTIONS_ATTRIBUTE: settings.provider}
+    if settings.summary:
+        attributes[SUMMARY_ATTRIBUTE] = "on"
+    await ctx.room.local_participant.set_attributes(attributes)
     logger.info(
-        "captions on in %s (%s, %s, language %s)", ctx.room.name, settings.provider, settings.model, settings.language
+        "captions on in %s (%s, %s, language %s, summary %s)",
+        ctx.room.name,
+        settings.provider,
+        settings.model,
+        settings.language,
+        settings.llm_model if settings.summary else "off",
     )
 
 

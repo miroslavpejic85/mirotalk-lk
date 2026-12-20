@@ -16,6 +16,12 @@
     "live": "EN DIRECT",
     "liveTitle": "Cette réunion est diffusée en direct"
   },
+  "meetingLock": {
+    "lock": "Verrouiller la réunion",
+    "unlock": "Déverrouiller la réunion",
+    "locked": "Réunion verrouillée : personne d'autre ne peut la rejoindre.",
+    "unlocked": "Réunion déverrouillée : il est de nouveau possible de la rejoindre."
+  },
   "timer": {
     "left": "Encore {{time}}",
     "endsAt": "La réunion se termine à {{time}}",

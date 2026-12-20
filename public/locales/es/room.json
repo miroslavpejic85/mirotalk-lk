@@ -16,6 +16,12 @@
     "live": "EN DIRECTO",
     "liveTitle": "Esta reunión se está transmitiendo en directo"
   },
+  "meetingLock": {
+    "lock": "Bloquear la reunión",
+    "unlock": "Desbloquear la reunión",
+    "locked": "Reunión bloqueada: nadie nuevo puede unirse.",
+    "unlocked": "Reunión desbloqueada: ya se puede volver a unir."
+  },
   "timer": {
     "left": "Quedan {{time}}",
     "endsAt": "La reunión termina a las {{time}}",

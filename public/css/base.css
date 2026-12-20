@@ -38,6 +38,8 @@
     --host-text: #c7d2fe;
     --cohost-text: #99f6e4;
     --warning-text: #fde047;
+    /* The meeting lock button while the meeting is locked. */
+    --locked: #fb923c;
     --success: #22c55e;
     --speaking: #22d3ee;
     /* --hand fills badges (under dark text); --hand-text is the raised hand on the surfaces. */
@@ -78,6 +80,7 @@
     --host-text: #4338ca;
     --cohost-text: #0f766e;
     --warning-text: #854d0e;
+    --locked: #c2410c;
     --success: #15803d;
     --speaking: #0891b2;
     --hand-text: #92400e;
@@ -263,6 +266,21 @@ select:disabled {
 .theme-toggle svg {
     width: 20px;
     height: 20px;
+}
+
+/* The meeting lock (hosts and co-hosts, in the meeting header): orange while nobody new can join. */
+.lock-toggle.locked,
+.lock-toggle.locked:hover {
+    color: var(--locked);
+}
+
+.lock-toggle.locked {
+    background: var(--surface-2);
+}
+
+.lock-toggle.locked .icon-unlocked,
+.lock-toggle:not(.locked) .icon-locked {
+    display: none;
 }
 
 :root[data-theme='light'] .theme-toggle .icon-to-light,

@@ -34,6 +34,7 @@
   "participantNotFound": "Teilnehmer nicht gefunden.",
   "nameTaken": "Eine Person namens „{{name}}“ ist bereits in dieser Besprechung. Bitte wählen Sie einen anderen Namen.",
   "roomFull": "Diese Besprechung ist voll. Bitte versuchen Sie es später erneut.",
+  "roomClosed": "Diese Besprechung ist gesperrt: Gerade kann niemand Neues beitreten.",
   "passwordRequired": "Dieser Raum ist gesperrt. Geben Sie das Passwort ein, um beizutreten.",
   "wrongPassword": "Falsches Raumpasswort.",
   "hostNotJoined": "Der Host ist dieser Besprechung noch nicht beigetreten. Warten auf den Host…",

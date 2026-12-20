@@ -203,6 +203,7 @@ const MEETING_HOOK_ORDER = {
         'attendee',
         'moderation',
         'lock',
+        'meeting lock',
         'waiting room',
         'webinar',
         'e2ee',
@@ -260,6 +261,7 @@ const MEETING_HOOK_ORDER = {
     onReconnected: ['connection', 'stats'],
     onRoomMetadataChanged: [
         'lock',
+        'meeting lock',
         'waiting room',
         'webinar',
         'moderation',

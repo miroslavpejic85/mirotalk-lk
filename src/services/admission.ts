@@ -6,6 +6,7 @@ import {
     canShareScreen,
     clientRecordingOf,
     isE2eeOn,
+    isRoomClosed,
     isWaitingRoomOn,
     isWebinarOn,
     meetingTimesOf,
@@ -86,7 +87,7 @@ export function guestEntry(meta: RoomMeta, { trusted }: { trusted: boolean }): G
 }
 
 // The metadata of a meeting a host starts, or takes over while it runs (`active`) when its host has left: a taken
-// over meeting keeps its password (unless `pwHash` replaces it), settings, start and end time, a co-host's
+// over meeting keeps its password (unless `pwHash` replaces it), whether it's closed, settings, start and end time, a co-host's
 // in-browser recording and the spotlight. `endsAt` is the end of a new meeting under MAX_MEETING_MINUTES.
 // End-to-end encryption is only chosen by whoever starts the meeting: everyone in it already uses (or doesn't
 // use) the key from their link.
@@ -95,6 +96,7 @@ export function startedMeetingMeta(
     { active, hostKey, pwHash, waitingRoom, webinar, moderation, e2ee, now, endsAt }: StartedMeetingOptions,
 ): RoomMeta {
     const pw = pwHash || (active ? meta.pw : undefined);
+    const closed = active && isRoomClosed(meta);
     const wr = waitingRoom || (active && isWaitingRoomOn(meta));
     const web = webinar || (active && isWebinarOn(meta));
     const encrypted = active ? isE2eeOn(meta) : e2ee;
@@ -110,6 +112,7 @@ export function startedMeetingMeta(
         startedAt,
         ...(ends ? { endsAt: ends } : {}),
         ...(pw ? { pw } : {}),
+        ...(closed ? { cl: true as const } : {}),
         ...(wr ? { wr: true as const } : {}),
         ...(web ? { web: true as const } : {}),
         ...(encrypted ? { e2ee: true as const } : {}),

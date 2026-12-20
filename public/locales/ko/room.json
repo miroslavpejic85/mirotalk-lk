@@ -16,6 +16,12 @@
     "live": "LIVE",
     "liveTitle": "이 회의는 라이브 스트리밍 중입니다"
   },
+  "meetingLock": {
+    "lock": "회의 잠그기",
+    "unlock": "회의 잠금 해제",
+    "locked": "회의가 잠겼습니다. 새로 참가할 수 없습니다.",
+    "unlocked": "회의 잠금이 해제되었습니다. 다시 참가할 수 있습니다."
+  },
   "timer": {
     "left": "{{time}} 남음",
     "endsAt": "회의가 {{time}}에 종료됩니다",

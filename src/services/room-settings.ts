@@ -18,7 +18,7 @@ import type { RoomGateway } from './livekit/gateway.ts';
 import type { RoomMetaStore } from './room-meta-store.ts';
 
 // The settings hosts change during a meeting, kept in the room metadata so everyone (including people who join
-// later) sees them: the password, the waiting room, moderation, the spotlight, the whiteboard, webinar mode, an
+// later) sees them: the password, whether it's closed, the waiting room, moderation, the spotlight, the whiteboard, webinar mode, an
 // in-browser recording, and what LiveKit Egress does (a server recording, a live stream).
 // `store` is the room's metadata (room-meta-store.ts).
 export function createRoomSettings({
@@ -46,6 +46,15 @@ export function createRoomSettings({
             else delete meta.pw;
         });
         return Boolean(pw);
+    }
+
+    // Closes the meeting to everyone but hosts, or opens it again. Returns whether it's closed.
+    async function setClosed(roomName: string, closed: boolean): Promise<boolean> {
+        await store.update(roomName, (meta) => {
+            if (closed) meta.cl = true;
+            else delete meta.cl;
+        });
+        return closed;
     }
 
     async function setWaitingRoom(roomName: string, enabled: boolean): Promise<boolean> {
@@ -184,6 +193,7 @@ export function createRoomSettings({
 
     return {
         setPassword,
+        setClosed,
         setWaitingRoom,
         setModeration,
         getModeration,

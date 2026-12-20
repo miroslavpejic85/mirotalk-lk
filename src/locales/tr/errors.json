@@ -34,6 +34,7 @@
   "participantNotFound": "Katılımcı bulunamadı.",
   "nameTaken": "\"{{name}}\" adlı biri zaten bu toplantıda. Lütfen farklı bir ad seçin.",
   "roomFull": "Bu toplantı dolu. Lütfen daha sonra tekrar deneyin.",
+  "roomClosed": "Bu toplantı kilitli: şu anda yeni kimse katılamaz.",
   "passwordRequired": "Bu oda kilitli. Katılmak için şifreyi girin.",
   "wrongPassword": "Oda şifresi yanlış.",
   "hostNotJoined": "Toplantı sahibi henüz bu toplantıya katılmadı. Toplantı sahibi bekleniyor…",

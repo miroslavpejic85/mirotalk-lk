@@ -28,6 +28,10 @@ export function createMeetingControls({
     // `password` = "" removes the password. Returns whether the room is now locked.
     const lock = (room: string, password: unknown): Promise<boolean> => roomSettings.setPassword(room, password);
 
+    // While closed, nobody but hosts can join, password or not; people already in the waiting room can still be
+    // let in. Returns whether it's closed.
+    const close = (room: string, closed: boolean): Promise<boolean> => roomSettings.setClosed(room, closed);
+
     // Applies `changes` (see MODERATION_KEYS) and returns the settings. Hosts and co-hosts are never restricted,
     // so turning "only hosts share their screen" on or off changes everyone else's LiveKit permission right away
     // (except webinar attendees', who can't publish anything until they're brought on stage).
@@ -59,7 +63,7 @@ export function createMeetingControls({
     // Opens the whiteboard for everyone or closes it; the drawing itself is only in the participants' browsers.
     const setWhiteboard = (room: string, open: boolean): Promise<boolean> => roomSettings.setWhiteboard(room, open);
 
-    return { end, lock, moderate, spotlight, setWhiteboard };
+    return { end, lock, close, moderate, spotlight, setWhiteboard };
 }
 
 export type MeetingControls = ReturnType<typeof createMeetingControls>;

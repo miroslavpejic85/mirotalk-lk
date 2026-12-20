@@ -34,6 +34,7 @@
   "participantNotFound": "Participant not found.",
   "nameTaken": "Someone named \"{{name}}\" is already in this meeting. Please choose a different name.",
   "roomFull": "This meeting is full. Please try again later.",
+  "roomClosed": "This meeting is locked: nobody new can join right now.",
   "passwordRequired": "This room is locked. Enter the password to join.",
   "wrongPassword": "Wrong room password.",
   "hostNotJoined": "The host hasn't joined this meeting yet. Waiting for the host…",

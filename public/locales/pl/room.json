@@ -16,6 +16,12 @@
     "live": "LIVE",
     "liveTitle": "To spotkanie jest transmitowane na żywo"
   },
+  "meetingLock": {
+    "lock": "Zablokuj spotkanie",
+    "unlock": "Odblokuj spotkanie",
+    "locked": "Spotkanie zablokowane: nikt nowy nie może dołączyć.",
+    "unlocked": "Spotkanie odblokowane: można znowu dołączać."
+  },
   "timer": {
     "left": "Pozostało {{time}}",
     "endsAt": "Spotkanie kończy się o {{time}}",

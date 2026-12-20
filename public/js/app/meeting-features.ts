@@ -30,9 +30,11 @@ import { onHandAttributeChanged, updateHandButton } from '../features/hand/index
 import {
     onRoleAttributeChanged,
     resetHost,
+    roomClosed,
     roomLocked,
     roomModeration,
     roomWaitingRoom,
+    setClosed,
     setLocked,
     setRole,
 } from '../features/host/index.ts';
@@ -120,6 +122,7 @@ register('role', {
 register('attendee', { onConnected: (room) => setAttendee(isAttendee(room.localParticipant)) });
 register('moderation', { onConnected: (room) => setModeration(roomModeration(room)) });
 register('lock', { onConnected: (room) => setLocked(roomLocked(room)) });
+register('meeting lock', { onConnected: (room) => setClosed(roomClosed(room)) });
 register('waiting room', { onConnected: (room) => setWaitingRoomOn(roomWaitingRoom(room)) });
 register('webinar', { onConnected: (room) => setWebinarOn(roomWebinar(room)) });
 register('e2ee', { onConnected: (_room, { e2ee }) => showE2ee(e2ee) });
@@ -250,6 +253,7 @@ register('e2ee', { onEncryptionError: warnEncryptionError });
 
 // The room's settings (metadata).
 register('lock', { onRoomMetadataChanged: (room) => setLocked(roomLocked(room)) });
+register('meeting lock', { onRoomMetadataChanged: (room) => setClosed(roomClosed(room)) });
 register('waiting room', { onRoomMetadataChanged: (room) => setWaitingRoomOn(roomWaitingRoom(room)) });
 register('webinar', { onRoomMetadataChanged: (room) => setWebinarOn(roomWebinar(room)) });
 register('moderation', {

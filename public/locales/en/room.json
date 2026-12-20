@@ -16,6 +16,12 @@
     "live": "LIVE",
     "liveTitle": "This meeting is being streamed live"
   },
+  "meetingLock": {
+    "lock": "Lock the meeting",
+    "unlock": "Unlock the meeting",
+    "locked": "Meeting locked: nobody new can join.",
+    "unlocked": "Meeting unlocked: people can join again."
+  },
   "timer": {
     "left": "{{time}} left",
     "endsAt": "The meeting ends at {{time}}",

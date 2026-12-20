@@ -34,6 +34,7 @@
   "participantNotFound": "Peserta tidak ditemukan.",
   "nameTaken": "Seseorang bernama \"{{name}}\" sudah ada di rapat ini. Silakan pilih nama lain.",
   "roomFull": "Rapat ini penuh. Silakan coba lagi nanti.",
+  "roomClosed": "Rapat ini dikunci: tidak ada orang baru yang dapat bergabung saat ini.",
   "passwordRequired": "Ruang ini terkunci. Masukkan kata sandi untuk bergabung.",
   "wrongPassword": "Kata sandi ruang salah.",
   "hostNotJoined": "Host belum bergabung ke rapat ini. Menunggu host…",

@@ -16,6 +16,12 @@
     "live": "LIVE",
     "liveTitle": "Rapat ini sedang disiarkan langsung"
   },
+  "meetingLock": {
+    "lock": "Kunci rapat",
+    "unlock": "Buka kunci rapat",
+    "locked": "Rapat dikunci: tidak ada orang baru yang dapat bergabung.",
+    "unlocked": "Kunci rapat dibuka: orang dapat bergabung lagi."
+  },
   "timer": {
     "left": "Sisa {{time}}",
     "endsAt": "Rapat berakhir pukul {{time}}",

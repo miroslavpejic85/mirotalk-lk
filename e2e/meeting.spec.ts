@@ -1,7 +1,17 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import fs from 'node:fs/promises';
 import { expect, test } from '@playwright/test';
-import { AUTH_URL, OPEN_URL, boxOf, closeContexts, isPlaying, joinRoom, openLobby, uniqueRoom } from './helpers.ts';
+import {
+    AUTH_URL,
+    OPEN_URL,
+    boxOf,
+    closeContexts,
+    fillJoin,
+    isPlaying,
+    joinRoom,
+    openLobby,
+    uniqueRoom,
+} from './helpers.ts';
 
 test.afterEach(closeContexts);
 
@@ -547,6 +557,34 @@ test('a guest raises a hand, the host sees it first in People and lowers it', as
     await guest.click('#btn-mic');
     await expect(guestHandBtn).toHaveAttribute('aria-pressed', 'false');
     await expect(host.locator('#people-hands')).toBeHidden();
+});
+
+test('the host locks the meeting from its header so nobody new can join, then unlocks it', async ({ browser }) => {
+    const room = uniqueRoom('meeting-lock');
+    const host = await openLobby(browser, OPEN_URL);
+    await joinRoom(host, { name: 'Host', room });
+    const guest = await openLobby(browser, OPEN_URL, { room });
+    await joinRoom(guest, { name: 'Guest' });
+    // Only hosts and co-hosts have the button.
+    await expect(guest.locator('#room-close')).toBeHidden();
+
+    const lock = host.locator('#room-close');
+    await expect(lock).toHaveAttribute('aria-label', 'Lock the meeting');
+    await lock.click();
+    await expect(host.locator('#toasts')).toContainText('Meeting locked');
+    await expect(lock).toHaveClass(/\blocked\b/);
+    await expect(lock).toHaveAttribute('aria-label', 'Unlock the meeting');
+
+    const late = await openLobby(browser, OPEN_URL, { room });
+    await fillJoin(late, { name: 'Late' });
+    await expect(late.locator('#join-error')).toContainText('This meeting is locked');
+    await expect(late.locator('#room')).toBeHidden();
+
+    await lock.click();
+    await expect(host.locator('#toasts')).toContainText('Meeting unlocked');
+    await expect(lock).not.toHaveClass(/\blocked\b/);
+    await joinRoom(late, { name: 'Late' });
+    await expect(host.locator('#grid .tile')).toHaveCount(3);
 });
 
 test('a host leaving can end the meeting for everyone', async ({ browser }) => {

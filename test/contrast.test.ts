@@ -70,6 +70,7 @@ const UI: Pair[] = [
     ...on('--primary'),
     ...on('--speaking'),
     ...on('--success'),
+    ...on('--locked'),
 ];
 
 function failures(colors: Colors, pairs: Pair[], min: number) {

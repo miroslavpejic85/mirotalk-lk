@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ERROR_CODES, ROLE_ATTRIBUTE, ROLES, isModerator } from '../../shared/constants.ts';
-import { isE2eeOn, isMeetingOver, isRoomLocked, parseRoomMeta } from '../../shared/room-meta.ts';
+import { isE2eeOn, isMeetingOver, isRoomClosed, isRoomLocked, parseRoomMeta } from '../../shared/room-meta.ts';
 import { HttpError, isNotFound } from '../errors.ts';
 import { assertPassword } from '../validation.ts';
 import { hashHostKey, hashPassword, isHostKey, isRoomActive, nameKey, newHostKey, verifyPassword } from './rooms.ts';
@@ -84,6 +84,8 @@ export const NAME_HOLD_MS = 30_000;
 // see room-meta-store.ts), so concurrent joins can't both claim the host role.
 // With `hostRequired` (host sign-in enabled), guests may only join while a host is in the meeting.
 // With the waiting room on, guests who pass every other check must be admitted by the host (`waiting: true`).
+// A closed meeting (a host locked it) turns every guest away; only hosts (with their host key, or signed in to take
+// it over) still get in.
 // With `meetingLimit` (MAX_MEETING_MINUTES), each new meeting gets an end time, and a meeting that's over is
 // ended when someone asks to join it (the request then starts, or waits for, a new one).
 // The rules themselves are in admission.ts; this does the lookups and changes around them.
@@ -248,6 +250,7 @@ export function createRoomAccess({
         const takeOver =
             hostRequired && canStart && active && !(await hostPresent(roomName, meta, { hostsOnly: true }));
         if (!takeOver && (await isOpen(roomName, existing, meta))) {
+            if (isRoomClosed(meta)) throw new HttpError(403, 'roomClosed', { code: ERROR_CODES.ROOM_CLOSED });
             if (locked) {
                 if (!password) {
                     throw new HttpError(401, 'passwordRequired', { code: ERROR_CODES.PASSWORD_REQUIRED });

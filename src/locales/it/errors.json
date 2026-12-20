@@ -34,6 +34,7 @@
   "participantNotFound": "Partecipante non trovato.",
   "nameTaken": "Qualcuno di nome \"{{name}}\" è già in questa riunione. Scegli un nome diverso.",
   "roomFull": "Questa riunione è al completo. Riprova più tardi.",
+  "roomClosed": "Questa riunione è bloccata: al momento nessun altro può partecipare.",
   "passwordRequired": "Questa stanza è bloccata. Inserisci la password per entrare.",
   "wrongPassword": "Password della stanza errata.",
   "hostNotJoined": "L'organizzatore non è ancora entrato in questa riunione. In attesa dell'organizzatore…",

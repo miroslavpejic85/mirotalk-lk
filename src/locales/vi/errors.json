@@ -34,6 +34,7 @@
   "participantNotFound": "Không tìm thấy người tham gia.",
   "nameTaken": "Đã có người tên \"{{name}}\" trong cuộc họp này. Vui lòng chọn tên khác.",
   "roomFull": "Cuộc họp này đã đầy. Vui lòng thử lại sau.",
+  "roomClosed": "Cuộc họp này đã bị khóa: hiện không ai mới có thể tham gia.",
   "passwordRequired": "Phòng này đã khóa. Nhập mật khẩu để tham gia.",
   "wrongPassword": "Mật khẩu phòng không đúng.",
   "hostNotJoined": "Người chủ trì chưa tham gia cuộc họp này. Đang chờ người chủ trì…",

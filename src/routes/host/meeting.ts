@@ -51,6 +51,12 @@ export function createMeetingRouter({
         res.json({ ok: true, locked });
     });
 
+    // Body `{ enabled }` closes the meeting to everyone but hosts (the lock in the meeting's header), or opens it.
+    router.post('/close', ...moderatorOnly, async (req, res) => {
+        const closed = await meeting.close(res.locals.host.room, parseBoolean(req.body, 'enabled'));
+        res.json({ ok: true, closed });
+    });
+
     // Body: the settings to change (see MODERATION_KEYS).
     router.post('/moderation', ...moderatorOnly, async (req, res) => {
         const changes = parseModerationChanges(req.body);

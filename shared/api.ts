@@ -205,6 +205,7 @@ type Ok<T = object> = { ok: true } & T;
 export interface HostActions {
     end: { body: object; response: Ok };
     lock: { body: { password?: string }; response: Ok<{ locked: boolean }> };
+    close: { body: { enabled: boolean }; response: Ok<{ closed: boolean }> };
     moderation: { body: Partial<Record<ModerationKey, boolean>>; response: Ok<{ moderation: Moderation }> };
     spotlight: {
         body: { identity: string; type: SpotlightType } | { identity: null };

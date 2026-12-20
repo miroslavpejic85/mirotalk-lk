@@ -34,6 +34,7 @@
   "participantNotFound": "Participant introuvable.",
   "nameTaken": "Une personne nommée « {{name}} » participe déjà à cette réunion. Veuillez choisir un autre nom.",
   "roomFull": "Cette réunion est complète. Veuillez réessayer plus tard.",
+  "roomClosed": "Cette réunion est verrouillée : personne d'autre ne peut la rejoindre pour le moment.",
   "passwordRequired": "Cette salle est verrouillée. Saisissez le mot de passe pour la rejoindre.",
   "wrongPassword": "Mot de passe de la salle incorrect.",
   "hostNotJoined": "L'hôte n'a pas encore rejoint cette réunion. En attente de l'hôte…",

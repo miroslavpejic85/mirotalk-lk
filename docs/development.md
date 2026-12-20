@@ -181,7 +181,7 @@ Versions follow [Semantic Versioning](https://semver.org/): a fix is a patch (`1
 shared/                 code used by both server and browser (served at /shared)
   constants.ts          room/name/password limits, data topics, roles, error codes, captions protocol
   protocol.ts           what participants send each other: chat stream options, reaction payloads
-  room-meta.ts          room metadata parsing (host, password lock)
+  room-meta.ts          room metadata parsing (host, password lock, meeting lock)
   webm.ts               makes MediaRecorder's WebM seekable (duration + Cues), without re-encoding
   languages.ts          supported UI languages and the default (English)
 src/                    Node/Express server

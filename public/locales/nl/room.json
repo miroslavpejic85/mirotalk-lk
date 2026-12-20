@@ -16,6 +16,12 @@
     "live": "LIVE",
     "liveTitle": "Deze vergadering wordt live gestreamd"
   },
+  "meetingLock": {
+    "lock": "Vergadering vergrendelen",
+    "unlock": "Vergadering ontgrendelen",
+    "locked": "Vergadering vergrendeld: er kan niemand meer deelnemen.",
+    "unlocked": "Vergadering ontgrendeld: deelnemen kan weer."
+  },
   "timer": {
     "left": "Nog {{time}}",
     "endsAt": "De vergadering eindigt om {{time}}",

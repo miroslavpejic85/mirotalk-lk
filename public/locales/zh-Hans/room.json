@@ -16,6 +16,12 @@
     "live": "直播中",
     "liveTitle": "会议正在直播"
   },
+  "meetingLock": {
+    "lock": "锁定会议",
+    "unlock": "解锁会议",
+    "locked": "会议已锁定：新成员无法加入。",
+    "unlocked": "会议已解锁：可以再次加入。"
+  },
   "timer": {
     "left": "剩余 {{time}}",
     "endsAt": "会议将于 {{time}} 结束",

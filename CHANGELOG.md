@@ -4,6 +4,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Added
+
+- Lock the meeting: hosts and co-hosts have a 🔒 button next to the theme button in the meeting header. Clicking it locks the meeting, and the button turns orange: nobody new can join, even with the room password, until a host clicks it again. Hosts still get back in with their host key, and guests already in the waiting room can still be let in (`POST /api/host/close`, `403 ROOM_CLOSED` from `/api/token`).
+
 ## [2.2.0] - 2026-12-20
 
 ### Added

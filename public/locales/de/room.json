@@ -16,6 +16,12 @@
     "live": "LIVE",
     "liveTitle": "Diese Besprechung wird live gestreamt"
   },
+  "meetingLock": {
+    "lock": "Besprechung sperren",
+    "unlock": "Besprechung entsperren",
+    "locked": "Besprechung gesperrt: Niemand Neues kann beitreten.",
+    "unlocked": "Besprechung entsperrt: Andere können wieder beitreten."
+  },
   "timer": {
     "left": "Noch {{time}}",
     "endsAt": "Das Meeting endet um {{time}}",

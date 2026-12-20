@@ -16,6 +16,12 @@
     "live": "AO VIVO",
     "liveTitle": "Esta reunião está sendo transmitida ao vivo"
   },
+  "meetingLock": {
+    "lock": "Bloquear a reunião",
+    "unlock": "Desbloquear a reunião",
+    "locked": "Reunião bloqueada: ninguém novo pode entrar.",
+    "unlocked": "Reunião desbloqueada: as pessoas podem entrar novamente."
+  },
   "timer": {
     "left": "Faltam {{time}}",
     "endsAt": "A reunião termina às {{time}}",

@@ -16,6 +16,12 @@
     "live": "CANLI",
     "liveTitle": "Bu toplantı canlı yayınlanıyor"
   },
+  "meetingLock": {
+    "lock": "Toplantıyı kilitle",
+    "unlock": "Toplantının kilidini aç",
+    "locked": "Toplantı kilitlendi: yeni kimse katılamaz.",
+    "unlocked": "Toplantının kilidi açıldı: katılım yeniden mümkün."
+  },
   "timer": {
     "left": "{{time}} kaldı",
     "endsAt": "Toplantı {{time}} saatinde sona erer",

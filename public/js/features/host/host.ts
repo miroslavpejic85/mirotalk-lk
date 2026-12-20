@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Your role in the meeting (host, co-host or none) and what the server tells you about host actions on you. The
-// actions themselves are in participant-actions.ts, their buttons in controls.ts and the lock dialog in lock.ts.
+// actions themselves are in participant-actions.ts, their buttons in controls.ts, the lock dialog in lock.ts and the
+// meeting lock in meeting-lock.ts.
 import { HOST_MESSAGES, ROLE_ATTRIBUTE, ROLES, isModerator } from '../../../../shared/constants.ts';
 import { isRoomLocked, isWaitingRoomOn, moderationOf, parseRoomMeta } from '../../../../shared/room-meta.ts';
 import type { Moderation } from '../../../../shared/room-meta.ts';
@@ -19,9 +20,10 @@ import { clearWaitingList, refreshWaiting, resetWaitingRoom } from '../waiting-r
 import { onHostMessage } from '../../core/messages.ts';
 import { closePeopleMoreMenu, initHostControls } from './controls.ts';
 import { closeLockDialog, initLock, setLocked } from './lock.ts';
+import { initMeetingLock, roomClosed, setClosed } from './meeting-lock.ts';
 import { cameraOffAll, muteAll } from './participant-actions.ts';
 
-export { setLocked };
+export { roomClosed, setClosed, setLocked };
 
 export const roomLocked = (room: Room | null | undefined): boolean => isRoomLocked(parseRoomMeta(room?.metadata));
 export const roomWaitingRoom = (room: Room | null | undefined): boolean =>
@@ -45,6 +47,7 @@ export function setRole(role: string): void {
     els.btnCameraOffAll.hidden = !moderator;
     els.btnPeopleMore.hidden = !moderator;
     els.btnLock.hidden = !moderator;
+    els.roomClose.hidden = !moderator;
     // Any other role attribute is no role in the app.
     setState({ role: isModerator(role) ? role : '' });
     if (!moderator) {
@@ -90,6 +93,7 @@ export function onRoleAttributeChanged(changed: Record<string, string>, p: Parti
 export function resetHost(): void {
     setRole('');
     setLocked(false);
+    setClosed(false);
     resetWaitingRoom();
     closeLockDialog();
 }
@@ -108,6 +112,7 @@ export function initHostUi(): void {
     }
     initHostControls();
     initLock();
+    initMeetingLock();
     els.btnMuteAll.addEventListener('click', fireAndForget(muteAll));
     els.btnCameraOffAll.addEventListener('click', fireAndForget(cameraOffAll));
 }

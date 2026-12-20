@@ -34,6 +34,7 @@
   "participantNotFound": "Participante não encontrado.",
   "nameTaken": "Alguém chamado \"{{name}}\" já está nesta reunião. Escolha outro nome.",
   "roomFull": "Esta reunião está cheia. Tente novamente mais tarde.",
+  "roomClosed": "Esta reunião está bloqueada: ninguém novo pode entrar agora.",
   "passwordRequired": "Esta sala está bloqueada. Digite a senha para entrar.",
   "wrongPassword": "Senha da sala incorreta.",
   "hostNotJoined": "O anfitrião ainda não entrou nesta reunião. Aguardando o anfitrião…",

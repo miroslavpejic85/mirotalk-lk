@@ -75,6 +75,7 @@ export const els = {
     recIndicator: $('rec-indicator'),
     liveIndicator: $('live-indicator'),
     connectionStatus: $('connection-status'),
+    roomClose: $<HTMLButtonElement>('room-close'),
     roomTheme: $<HTMLButtonElement>('room-theme'),
     stage: $('stage'),
     spotlight: $('spotlight'),

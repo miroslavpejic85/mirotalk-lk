@@ -2,7 +2,7 @@
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TrackSource } from 'livekit-server-sdk';
-import { HOST_MESSAGES } from '../shared/constants.ts';
+import { ERROR_CODES, HOST_MESSAGES } from '../shared/constants.ts';
 import { at, config, fakeRoomService, participantOf, roomMeta, roomOf, startServer } from './helpers.ts';
 import type { FakeRoomService, TestServer } from './helpers.ts';
 
@@ -72,6 +72,38 @@ test('host can mute, remove and lock', async () => {
     const kick = await hostPost('kick', host.token, { identity: guest.identity });
     assert.equal(kick.status, 200);
     assert.deepEqual(svc.calls.at(-1), ['kick', 'mod-room', guest.identity]);
+});
+
+test('a locked meeting turns away everyone but its hosts until it is unlocked', async () => {
+    const host = await (await postToken({ name: 'Host', room: 'closed-room', password: 'letmein' })).json();
+    const guest = await (await postToken({ name: 'Guest', room: 'closed-room', password: 'letmein' })).json();
+    svc.connect(host);
+    svc.connect(guest);
+
+    assert.equal((await hostPost('close', guest.token, { enabled: true })).status, 403);
+    const close = await hostPost('close', host.token, { enabled: true });
+    assert.equal(close.status, 200);
+    assert.equal((await close.json()).closed, true);
+    assert.equal(roomMeta(svc, 'closed-room').cl, true);
+
+    // The password doesn't help: nobody new gets in.
+    const late = await postToken({ name: 'Late', room: 'closed-room', password: 'letmein' });
+    assert.equal(late.status, 403);
+    assert.equal((await late.json()).code, ERROR_CODES.ROOM_CLOSED);
+    // The host still gets back in with their host key.
+    const back = await postToken({
+        name: 'Host',
+        room: 'closed-room',
+        hostKey: host.hostKey,
+        identity: host.identity,
+    });
+    assert.equal(back.status, 200);
+    assert.equal((await back.json()).isHost, true);
+
+    const open = await hostPost('close', host.token, { enabled: false });
+    assert.equal((await open.json()).closed, false);
+    assert.equal(roomMeta(svc, 'closed-room').cl, undefined);
+    assert.equal((await postToken({ name: 'Late', room: 'closed-room', password: 'letmein' })).status, 200);
 });
 
 test('host can mute everyone except themselves', async () => {

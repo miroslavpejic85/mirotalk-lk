@@ -16,6 +16,12 @@
     "live": "LIVE",
     "liveTitle": "Cuộc họp này đang được phát trực tiếp"
   },
+  "meetingLock": {
+    "lock": "Khóa cuộc họp",
+    "unlock": "Mở khóa cuộc họp",
+    "locked": "Đã khóa cuộc họp: không ai mới có thể tham gia.",
+    "unlocked": "Đã mở khóa cuộc họp: mọi người có thể tham gia lại."
+  },
   "timer": {
     "left": "Còn {{time}}",
     "endsAt": "Cuộc họp kết thúc lúc {{time}}",

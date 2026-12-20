@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Room metadata is stored by the server in LiveKit and read by both server and client.
 // Shape: { host: sha256(hostKey), claimedAt: epochMs, pw?: scryptHash, wr?: true (waiting room on),
+//          cl?: true (closed: nobody but hosts can join until a host opens it again),
 //          hosts?: [identity] (after the host role was handed over: who holds it),
 //          mod?: { [MODERATION_KEYS]: true } (moderation settings that are on),
 //          rec?: { id, by: identity, at: epochMs } (someone is recording the meeting in their browser),
@@ -65,6 +66,7 @@ export interface RoomMeta {
     claimedAt?: number;
     pw?: string;
     wr?: true;
+    cl?: true;
     hosts?: string[];
     mod?: Partial<Record<ModerationKey, true>>;
     rec?: Partial<ClientRecording>;
@@ -92,6 +94,10 @@ export function parseRoomMeta(raw: string | null | undefined): RoomMeta {
 
 export function isRoomLocked(meta: RoomMeta | null | undefined): boolean {
     return Boolean(meta?.pw);
+}
+
+export function isRoomClosed(meta: RoomMeta | null | undefined): boolean {
+    return meta?.cl === true;
 }
 
 export function isWaitingRoomOn(meta: RoomMeta | null | undefined): boolean {

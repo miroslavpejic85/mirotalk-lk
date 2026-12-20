@@ -15,6 +15,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - Turning live captions off asks the captions agent to stop, so it can post the summary before it leaves; an agent that doesn't answer within 5 seconds (an older version) is removed as before.
 
 - The home page's winter snow is calmer: fewer, softer and slower flakes, which fade out after 20 seconds so nothing moves while you start a meeting. The Santa hat on the logo stays.
+- The home page also mentions private notes (on the whiteboard card) and embedding meetings or the support widget in your own site (under "Host it yourself").
 
 ### Security
 

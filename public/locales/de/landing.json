@@ -37,8 +37,8 @@
       "text": "Gruppen- und Privatnachrichten, Dateifreigabe, Emoji-Reaktionen und gehobene Hände."
     },
     "whiteboard": {
-      "title": "Gemeinsames Whiteboard",
-      "text": "Skizzieren Sie Ideen gemeinsam auf einem Whiteboard, auf dem alle zeichnen können."
+      "title": "Whiteboard und Notizen",
+      "text": "Skizzieren Sie Ideen gemeinsam auf einem geteilten Whiteboard und halten Sie eigene, private Notizen fest."
     },
     "e2ee": {
       "title": "Ende-zu-Ende-Verschlüsselung",
@@ -86,6 +86,7 @@
     "docker": "Docker-Setups mit TURN und optionaler horizontaler Skalierung",
     "auth": "Host-Anmeldung per Passwort oder Single Sign-on (OIDC)",
     "ops": "Webhooks, Prometheus-Metriken und Fehlerverfolgung",
+    "embed": "Meetings in Ihre Website einbetten, dazu ein Support-Widget für Ihre Besucher",
     "license": "Open Source unter der AGPL-3.0-Lizenz",
     "github": "Auf GitHub ansehen",
     "docs": "Dokumentation lesen"

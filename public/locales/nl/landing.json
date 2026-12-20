@@ -37,8 +37,8 @@
       "text": "Groeps- en privéberichten, bestanden delen, emoji-reacties en opgestoken handen."
     },
     "whiteboard": {
-      "title": "Gedeeld whiteboard",
-      "text": "Schets samen ideeën op een whiteboard waarop iedereen kan tekenen."
+      "title": "Whiteboard en notities",
+      "text": "Schets samen ideeën op een gedeeld whiteboard en houd je eigen privénotities bij."
     },
     "e2ee": {
       "title": "End-to-end-versleuteling",
@@ -86,6 +86,7 @@
     "docker": "Docker-configuraties, met TURN en optionele horizontale schaling",
     "auth": "Inloggen als host met wachtwoord of single sign-on (OIDC)",
     "ops": "Webhooks, Prometheus-metrics en foutmonitoring",
+    "embed": "Meetings insluiten in je site, plus een supportwidget voor je bezoekers",
     "license": "Open source onder de AGPL-3.0-licentie",
     "github": "Bekijken op GitHub",
     "docs": "Lees de documentatie"

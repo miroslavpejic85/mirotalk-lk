@@ -37,8 +37,8 @@
       "text": "Group and private messages, file sharing, emoji reactions and raised hands."
     },
     "whiteboard": {
-      "title": "Shared whiteboard",
-      "text": "Sketch ideas together on a whiteboard everyone can draw on."
+      "title": "Whiteboard and notes",
+      "text": "Sketch ideas together on a shared whiteboard, and keep your own private notes."
     },
     "e2ee": {
       "title": "End-to-end encryption",
@@ -86,6 +86,7 @@
     "docker": "Docker setups, with TURN and optional horizontal scaling",
     "auth": "Host sign-in with passwords or single sign-on (OIDC)",
     "ops": "Webhooks, Prometheus metrics and error tracking",
+    "embed": "Embed meetings in your site, plus a support widget for your visitors",
     "license": "Open source under the AGPL-3.0 license",
     "github": "View on GitHub",
     "docs": "Read the docs"

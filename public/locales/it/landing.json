@@ -37,8 +37,8 @@
       "text": "Messaggi di gruppo e privati, condivisione di file, reazioni con emoji e mani alzate."
     },
     "whiteboard": {
-      "title": "Lavagna condivisa",
-      "text": "Dai forma alle idee insieme su una lavagna dove tutti possono disegnare."
+      "title": "Lavagna e note",
+      "text": "Dai forma alle idee insieme su una lavagna condivisa e tieni le tue note private."
     },
     "e2ee": {
       "title": "Crittografia end-to-end",
@@ -86,6 +86,7 @@
     "docker": "Configurazioni Docker, con TURN e scalabilità orizzontale opzionale",
     "auth": "Accesso degli organizzatori con password o Single Sign-On (OIDC)",
     "ops": "Webhook, metriche Prometheus e monitoraggio degli errori",
+    "embed": "Integra le riunioni nel tuo sito, più un widget di supporto per i visitatori",
     "license": "Open source con licenza AGPL-3.0",
     "github": "Vedi su GitHub",
     "docs": "Leggi la documentazione"

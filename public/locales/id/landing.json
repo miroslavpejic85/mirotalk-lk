@@ -37,8 +37,8 @@
       "text": "Pesan grup dan pribadi, berbagi file, reaksi emoji, dan angkat tangan."
     },
     "whiteboard": {
-      "title": "Papan tulis bersama",
-      "text": "Tuangkan ide bersama di papan tulis tempat semua orang bisa menggambar."
+      "title": "Papan tulis dan catatan",
+      "text": "Sketsakan ide bersama di papan tulis bersama, dan simpan catatan pribadi Anda sendiri."
     },
     "e2ee": {
       "title": "Enkripsi end-to-end",
@@ -86,6 +86,7 @@
     "docker": "Penyiapan Docker, dengan TURN dan penskalaan horizontal opsional",
     "auth": "Login host dengan kata sandi atau single sign-on (OIDC)",
     "ops": "Webhook, metrik Prometheus, dan pelacakan error",
+    "embed": "Sematkan rapat di situs Anda, plus widget dukungan untuk pengunjung",
     "license": "Open source dengan lisensi AGPL-3.0",
     "github": "Lihat di GitHub",
     "docs": "Baca dokumentasi"

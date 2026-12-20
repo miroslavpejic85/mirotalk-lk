@@ -37,8 +37,8 @@
       "text": "Wiadomości grupowe i prywatne, udostępnianie plików, reakcje emoji i podniesione ręce."
     },
     "whiteboard": {
-      "title": "Wspólna tablica",
-      "text": "Szkicujcie pomysły razem na tablicy, na której każdy może rysować."
+      "title": "Tablica i notatki",
+      "text": "Szkicuj pomysły razem na wspólnej tablicy i prowadź własne, prywatne notatki."
     },
     "e2ee": {
       "title": "Szyfrowanie end-to-end",
@@ -86,6 +86,7 @@
     "docker": "Konfiguracje Docker, z TURN i opcjonalnym skalowaniem poziomym",
     "auth": "Logowanie gospodarzy hasłem lub przez jednokrotne logowanie (OIDC)",
     "ops": "Webhooki, metryki Prometheus i śledzenie błędów",
+    "embed": "Osadzanie spotkań na Twojej stronie oraz widżet wsparcia dla odwiedzających",
     "license": "Open source na licencji AGPL-3.0",
     "github": "Zobacz w GitHub",
     "docs": "Przeczytaj dokumentację"

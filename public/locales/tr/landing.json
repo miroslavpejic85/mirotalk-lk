@@ -37,8 +37,8 @@
       "text": "Grup ve özel mesajlar, dosya paylaşımı, emoji tepkileri ve el kaldırma."
     },
     "whiteboard": {
-      "title": "Ortak beyaz tahta",
-      "text": "Herkesin çizebildiği bir beyaz tahtada fikirlerinizi birlikte çizin."
+      "title": "Beyaz tahta ve notlar",
+      "text": "Ortak bir beyaz tahtada fikirleri birlikte çizin ve kendi özel notlarınızı tutun."
     },
     "e2ee": {
       "title": "Uçtan uca şifreleme",
@@ -86,6 +86,7 @@
     "docker": "TURN ve isteğe bağlı yatay ölçeklendirme ile Docker kurulumları",
     "auth": "Şifreler veya çoklu oturum açma (OIDC) ile toplantı sahibi girişi",
     "ops": "Webhook'lar, Prometheus metrikleri ve hata izleme",
+    "embed": "Toplantıları sitenize yerleştirin, ziyaretçileriniz için bir destek widget'ı ekleyin",
     "license": "AGPL-3.0 lisansı altında açık kaynak",
     "github": "GitHub'da görüntüle",
     "docs": "Belgeleri okuyun"

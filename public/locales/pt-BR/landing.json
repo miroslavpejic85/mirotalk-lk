@@ -37,8 +37,8 @@
       "text": "Mensagens em grupo e privadas, envio de arquivos, reações com emoji e mãos levantadas."
     },
     "whiteboard": {
-      "title": "Quadro branco compartilhado",
-      "text": "Esbocem ideias juntos em um quadro branco em que todos podem desenhar."
+      "title": "Quadro branco e notas",
+      "text": "Esboce ideias em equipe em um quadro branco compartilhado e mantenha suas próprias notas privadas."
     },
     "e2ee": {
       "title": "Criptografia de ponta a ponta",
@@ -86,6 +86,7 @@
     "docker": "Configurações com Docker, com TURN e escalabilidade horizontal opcional",
     "auth": "Login de anfitriões com senha ou login único (OIDC)",
     "ops": "Webhooks, métricas do Prometheus e rastreamento de erros",
+    "embed": "Incorpore reuniões ao seu site, além de um widget de suporte para seus visitantes",
     "license": "Código aberto sob a licença AGPL-3.0",
     "github": "Ver no GitHub",
     "docs": "Ler a documentação"

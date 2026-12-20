@@ -37,8 +37,8 @@
       "text": "Tin nhắn nhóm và riêng tư, chia sẻ tệp, biểu cảm emoji và giơ tay."
     },
     "whiteboard": {
-      "title": "Bảng trắng dùng chung",
-      "text": "Cùng nhau phác thảo ý tưởng trên bảng trắng mà ai cũng vẽ được."
+      "title": "Bảng trắng và ghi chú",
+      "text": "Cùng phác thảo ý tưởng trên bảng trắng chung, và giữ ghi chú riêng của bạn."
     },
     "e2ee": {
       "title": "Mã hóa đầu cuối",
@@ -86,6 +86,7 @@
     "docker": "Cấu hình Docker, có TURN và tùy chọn mở rộng theo chiều ngang",
     "auth": "Người chủ trì đăng nhập bằng mật khẩu hoặc đăng nhập một lần (OIDC)",
     "ops": "Webhook, số liệu Prometheus và theo dõi lỗi",
+    "embed": "Nhúng cuộc họp vào trang web của bạn, kèm tiện ích hỗ trợ cho khách truy cập",
     "license": "Mã nguồn mở theo giấy phép AGPL-3.0",
     "github": "Xem trên GitHub",
     "docs": "Đọc tài liệu"

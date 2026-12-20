@@ -37,8 +37,8 @@
       "text": "Mensajes de grupo y privados, envío de archivos, reacciones con emojis y manos levantadas."
     },
     "whiteboard": {
-      "title": "Pizarra compartida",
-      "text": "Da forma a tus ideas en equipo en una pizarra en la que todos pueden dibujar."
+      "title": "Pizarra y notas",
+      "text": "Da forma a tus ideas en equipo en una pizarra compartida y guarda tus propias notas privadas."
     },
     "e2ee": {
       "title": "Cifrado de extremo a extremo",
@@ -86,6 +86,7 @@
     "docker": "Configuraciones con Docker, con TURN y escalado horizontal opcional",
     "auth": "Acceso de anfitriones con contraseña o inicio de sesión único (OIDC)",
     "ops": "Webhooks, métricas de Prometheus y seguimiento de errores",
+    "embed": "Inserta reuniones en tu sitio, además de un widget de soporte para tus visitantes",
     "license": "Código abierto con licencia AGPL-3.0",
     "github": "Ver en GitHub",
     "docs": "Leer la documentación"

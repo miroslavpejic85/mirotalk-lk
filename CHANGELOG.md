@@ -4,6 +4,8 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [2.2.0] - 2026-12-20
+
 ### Added
 
 - AI meeting summary (optional, `SUMMARY_ENABLED=true` on the captions agent): when a host turns live captions off, the agent sends what was said to an OpenAI-compatible LLM (OpenAI, Groq, or self-hosted with Ollama or vLLM: `LLM_BASE_URL`, `LLM_MODEL`, `LLM_API_KEY`) and posts a summary with action items in the chat, shown as "AI summary" even when the host turned chat off. Everyone is told when captions turn on that the meeting will be summarized.
@@ -151,7 +153,8 @@ First public release. The full list is in [Features](https://docs.mirotalk.com/m
 - Strict TypeScript everywhere with no build step: Node runs the server's `.ts` files directly, and the browser's modules are served type-stripped. See [Development](docs/development.md).
 - A layered client (`common` → `infrastructure` → `core` → `features` → `app`) whose rules are checked by tests, with unit, API and Playwright end-to-end tests in CI.
 
-[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.1.0...HEAD
+[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.2.0...HEAD
+[2.2.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.4.0...v2.0.0
 [1.4.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.3.0...v1.4.0

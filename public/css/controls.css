@@ -670,15 +670,6 @@
     transform: scaleX(-1);
 }
 
-/* Scanning your own screen makes no sense on a phone or tablet. The toggle is matched as specifically as
-   `.invite-link .ghost-btn`, or that rule would keep it visible while the QR code stays hidden. */
-@media (hover: none) and (pointer: coarse) {
-    .invite-link .invite-qr-toggle,
-    .invite-qr {
-        display: none;
-    }
-}
-
 @keyframes share-card-in {
     from {
         opacity: 0;

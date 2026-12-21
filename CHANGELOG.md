@@ -10,7 +10,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ### Fixed
 
-- On phones and tablets, the QR code button no longer shows in the "Your meeting's ready" card and the Invite people dialog, where tapping it did nothing (the QR code is hidden on touch devices).
+- On phones and tablets, tapping the QR code button in the "Your meeting's ready" card and the Invite people dialog now shows the QR code, so others can scan it from your screen. Before, nothing happened.
 
 ## [2.2.0] - 2026-12-20
 

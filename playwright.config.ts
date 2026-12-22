@@ -82,7 +82,14 @@ export default defineConfig({
         {
             command: 'node src/server.ts',
             url: `${LANDING_URL}/healthz`,
-            env: { ...serverEnv, PORT: '3102', HOST_USERS: '', LANDING_ENABLED: 'true', ...BRANDING },
+            env: {
+                ...serverEnv,
+                PORT: '3102',
+                HOST_USERS: '',
+                LANDING_ENABLED: 'true',
+                LANDING_PRICING: 'true',
+                ...BRANDING,
+            },
             reuseExistingServer: !process.env.CI,
         },
     ],

@@ -7,6 +7,7 @@
     "features": "Özellikler",
     "how": "Nasıl çalışır",
     "selfHost": "Kendi sunucunuzda",
+    "pricing": "Fiyatlar",
     "faq": "SSS",
     "start": "Toplantı başlat"
   },
@@ -90,6 +91,39 @@
     "license": "AGPL-3.0 lisansı altında açık kaynak",
     "github": "GitHub'da görüntüle",
     "docs": "Belgeleri okuyun"
+  },
+  "pricing": {
+    "title": "Ücretsiz ve açık kaynak ya da tek seferlik lisans",
+    "lead": "MiroTalk LK'yi AGPL-3.0 lisansıyla ücretsiz kullanın veya ticari lisansla kaynak kodunuzu gizli tutun. Bir kez ödeyin, abonelik yok.",
+    "once": "tek seferlik, nihai ürün başına",
+    "free": {
+      "title": "Açık kaynak",
+      "price": "Ücretsiz",
+      "text": "Kaynak kodunu açık tutan projeler için.",
+      "source": "Tam kaynak kodu",
+      "modify": "Değiştirin ve kendiniz barındırın",
+      "share": "Değişikliklerinizi AGPL-3.0 ile paylaşın",
+      "support": "Topluluk desteği"
+    },
+    "regular": {
+      "title": "Regular lisans",
+      "text": "Son kullanıcılarından ücret alınmayan tek bir kapalı kaynaklı ürün için.",
+      "private": "Gizli kaynak kodu",
+      "rebrand": "Kendi adınız ve logonuz",
+      "support": "6 ay doğrudan destek",
+      "updates": "Ömür boyu ücretsiz güncellemeler",
+      "action": "Regular lisansı alın"
+    },
+    "extended": {
+      "title": "Extended lisans",
+      "text": "Son kullanıcılarından ücret alınabilen tek bir kapalı kaynaklı ürün için.",
+      "includes": "Regular lisanstaki her şey",
+      "charge": "Erişim için son kullanıcılardan ücret alın",
+      "action": "Extended lisansı alın"
+    },
+    "note": "Fiyatlar ABD doları cinsindendir. Güncel fiyat ödeme sırasında gösterilir.",
+    "compare": "Lisansları karşılaştırın",
+    "which": "Hangi MiroTalk'u seçmeliyim?"
   },
   "faq": {
     "title": "Sıkça sorulan sorular",

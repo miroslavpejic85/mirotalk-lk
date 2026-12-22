@@ -92,6 +92,10 @@ const withHome = (html: string): string => html.replace('<body>', '<body data-ho
 const withoutSnow = (html: string): string =>
     html.replace('<body class="landing"', '<body class="landing" data-snow="off"');
 
+// Without LANDING_PRICING, the home page has no prices: neither the section nor its link in the header.
+const withoutPricing = (html: string): string =>
+    html.replace(/\s*<!-- pricing:start -->[\s\S]*?<!-- pricing:end -->/g, '');
+
 type Edit = (text: string) => string;
 
 // The edits that apply, one after the other, or undefined for none.
@@ -197,7 +201,11 @@ export function mountStatic(
     );
     const landingFile = path.join(publicDir, 'landing.html');
     const sendLanding = config.landing.enabled
-        ? createPage(config, landingFile, edits(config.landing.snow ? null : withoutSnow, brand))
+        ? createPage(
+              config,
+              landingFile,
+              edits(config.landing.snow ? null : withoutSnow, config.landing.pricing ? null : withoutPricing, brand),
+          )
         : null;
     // The app's modules (public/js and shared/) import each other by path, with no content hash in their URLs. Kept
     // in the browser's cache, a page could mix files from two releases: after an update, an old cached module may

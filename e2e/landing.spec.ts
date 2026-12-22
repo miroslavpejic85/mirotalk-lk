@@ -112,6 +112,18 @@ test('the lobby logo goes to the home page, and is no link without one', async (
     await expect(plain.getByRole('link', { name: /MiroTalk/ })).toHaveCount(0);
 });
 
+test('the Pricing link leads to the licenses, in your language', async ({ browser }) => {
+    const page = await openLobby(browser, LANDING_URL, { locale: 'it-IT' });
+    await page.getByRole('link', { name: 'Prezzi', exact: true }).click();
+    const pricing = page.locator('#pricing');
+    await expect(pricing.getByRole('heading', { level: 2 })).toBeInViewport();
+    await expect(pricing.locator('.landing-amount')).toHaveText(['Gratis', '$129', '$599']);
+    await expect(pricing.getByRole('link', { name: 'Ottieni la licenza Regular' })).toHaveAttribute(
+        'href',
+        'https://docs.mirotalk.com/sites/lk/',
+    );
+});
+
 test('the home page snows, and its logo wears a hat, in winter only', async ({ browser }) => {
     const page = await openLobby(browser, LANDING_URL);
     const snow = page.locator('canvas.snow');

@@ -7,6 +7,7 @@
     "features": "Functies",
     "how": "Hoe het werkt",
     "selfHost": "Zelf hosten",
+    "pricing": "Prijzen",
     "faq": "FAQ",
     "start": "Vergadering starten"
   },
@@ -90,6 +91,39 @@
     "license": "Open source onder de AGPL-3.0-licentie",
     "github": "Bekijken op GitHub",
     "docs": "Lees de documentatie"
+  },
+  "pricing": {
+    "title": "Gratis en open source, of een eenmalige licentie",
+    "lead": "Gebruik MiroTalk LK gratis onder de AGPL-3.0-licentie, of houd je broncode privé met een commerciële licentie. Eén keer betalen, geen abonnement.",
+    "once": "eenmalig, per eindproduct",
+    "free": {
+      "title": "Open source",
+      "price": "Gratis",
+      "text": "Voor projecten die hun broncode open houden.",
+      "source": "Volledige broncode",
+      "modify": "Pas het aan en host het zelf",
+      "share": "Deel je wijzigingen onder AGPL-3.0",
+      "support": "Ondersteuning door de community"
+    },
+    "regular": {
+      "title": "Regular-licentie",
+      "text": "Voor één closed-source product waarvan de eindgebruikers niet betalen.",
+      "private": "Privé broncode",
+      "rebrand": "Je eigen naam en logo",
+      "support": "6 maanden directe ondersteuning",
+      "updates": "Levenslang gratis updates",
+      "action": "Regular-licentie kopen"
+    },
+    "extended": {
+      "title": "Extended-licentie",
+      "text": "Voor één closed-source product waarvan de eindgebruikers kunnen betalen.",
+      "includes": "Alles van Regular",
+      "charge": "Laat eindgebruikers betalen voor toegang",
+      "action": "Extended-licentie kopen"
+    },
+    "note": "Prijzen in Amerikaanse dollars. De actuele prijs zie je bij het afrekenen.",
+    "compare": "Licenties vergelijken",
+    "which": "Welke MiroTalk past bij mij?"
   },
   "faq": {
     "title": "Veelgestelde vragen",

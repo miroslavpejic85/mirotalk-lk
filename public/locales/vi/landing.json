@@ -7,6 +7,7 @@
     "features": "Tính năng",
     "how": "Cách hoạt động",
     "selfHost": "Tự triển khai",
+    "pricing": "Bảng giá",
     "faq": "Hỏi đáp",
     "start": "Bắt đầu họp"
   },
@@ -90,6 +91,39 @@
     "license": "Mã nguồn mở theo giấy phép AGPL-3.0",
     "github": "Xem trên GitHub",
     "docs": "Đọc tài liệu"
+  },
+  "pricing": {
+    "title": "Miễn phí và mã nguồn mở, hoặc giấy phép trả một lần",
+    "lead": "Dùng MiroTalk LK miễn phí theo giấy phép AGPL-3.0, hoặc giữ kín mã nguồn của bạn với giấy phép thương mại. Trả một lần, không cần đăng ký thuê bao.",
+    "once": "trả một lần, cho mỗi sản phẩm cuối",
+    "free": {
+      "title": "Mã nguồn mở",
+      "price": "Miễn phí",
+      "text": "Dành cho các dự án giữ mã nguồn mở.",
+      "source": "Toàn bộ mã nguồn",
+      "modify": "Tùy chỉnh và tự triển khai",
+      "share": "Chia sẻ các thay đổi theo AGPL-3.0",
+      "support": "Hỗ trợ từ cộng đồng"
+    },
+    "regular": {
+      "title": "Giấy phép Regular",
+      "text": "Dành cho một sản phẩm mã nguồn đóng không thu phí người dùng cuối.",
+      "private": "Mã nguồn riêng tư",
+      "rebrand": "Tên và logo của riêng bạn",
+      "support": "6 tháng hỗ trợ trực tiếp",
+      "updates": "Cập nhật miễn phí trọn đời",
+      "action": "Mua giấy phép Regular"
+    },
+    "extended": {
+      "title": "Giấy phép Extended",
+      "text": "Dành cho một sản phẩm mã nguồn đóng có thể thu phí người dùng cuối.",
+      "includes": "Mọi thứ trong Regular",
+      "charge": "Thu phí truy cập từ người dùng cuối",
+      "action": "Mua giấy phép Extended"
+    },
+    "note": "Giá tính bằng đô la Mỹ. Giá hiện tại được hiển thị khi thanh toán.",
+    "compare": "So sánh các giấy phép",
+    "which": "Tôi nên chọn MiroTalk nào?"
   },
   "faq": {
     "title": "Câu hỏi thường gặp",

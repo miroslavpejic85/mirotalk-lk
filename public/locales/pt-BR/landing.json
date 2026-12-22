@@ -7,6 +7,7 @@
     "features": "Recursos",
     "how": "Como funciona",
     "selfHost": "Hospedagem própria",
+    "pricing": "Preços",
     "faq": "FAQ",
     "start": "Iniciar reunião"
   },
@@ -90,6 +91,39 @@
     "license": "Código aberto sob a licença AGPL-3.0",
     "github": "Ver no GitHub",
     "docs": "Ler a documentação"
+  },
+  "pricing": {
+    "title": "Gratuito e de código aberto, ou uma licença de pagamento único",
+    "lead": "Use o MiroTalk LK gratuitamente sob a licença AGPL-3.0 ou mantenha seu código-fonte privado com uma licença comercial. Pague uma única vez, sem assinatura.",
+    "once": "pagamento único, por produto final",
+    "free": {
+      "title": "Código aberto",
+      "price": "Grátis",
+      "text": "Para projetos que mantêm o código-fonte aberto.",
+      "source": "Código-fonte completo",
+      "modify": "Modifique e hospede você mesmo",
+      "share": "Compartilhe suas alterações sob a AGPL-3.0",
+      "support": "Suporte da comunidade"
+    },
+    "regular": {
+      "title": "Licença Regular",
+      "text": "Para um produto de código fechado cujos usuários finais não pagam.",
+      "private": "Código-fonte privado",
+      "rebrand": "Seu próprio nome e logotipo",
+      "support": "6 meses de suporte direto",
+      "updates": "Atualizações gratuitas vitalícias",
+      "action": "Obter a licença Regular"
+    },
+    "extended": {
+      "title": "Licença Extended",
+      "text": "Para um produto de código fechado cujos usuários finais podem pagar.",
+      "includes": "Tudo da Regular",
+      "charge": "Cobre dos usuários finais pelo acesso",
+      "action": "Obter a licença Extended"
+    },
+    "note": "Preços em dólares americanos. O preço atual é exibido no pagamento.",
+    "compare": "Comparar licenças",
+    "which": "Qual MiroTalk escolher?"
   },
   "faq": {
     "title": "Perguntas frequentes",

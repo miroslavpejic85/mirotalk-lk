@@ -7,6 +7,7 @@
     "features": "功能",
     "how": "使用方法",
     "selfHost": "自行部署",
+    "pricing": "价格",
     "faq": "常见问题",
     "start": "发起会议"
   },
@@ -90,6 +91,39 @@
     "license": "基于 AGPL-3.0 许可证开源",
     "github": "在 GitHub 上查看",
     "docs": "阅读文档"
+  },
+  "pricing": {
+    "title": "免费开源，或一次性付费许可证",
+    "lead": "您可以按 AGPL-3.0 许可证免费使用 MiroTalk LK，也可以购买商业许可证，让源代码保持私有。一次付费，无需订阅。",
+    "once": "一次性付费，按最终产品计",
+    "free": {
+      "title": "开源",
+      "price": "免费",
+      "text": "适合保持源代码开放的项目。",
+      "source": "完整源代码",
+      "modify": "自行修改和部署",
+      "share": "按 AGPL-3.0 分享您的更改",
+      "support": "社区支持"
+    },
+    "regular": {
+      "title": "Regular 许可证",
+      "text": "适用于一个不向最终用户收费的闭源产品。",
+      "private": "源代码保持私有",
+      "rebrand": "使用您自己的名称和徽标",
+      "support": "6 个月直接支持",
+      "updates": "终身免费更新",
+      "action": "购买 Regular 许可证"
+    },
+    "extended": {
+      "title": "Extended 许可证",
+      "text": "适用于一个可向最终用户收费的闭源产品。",
+      "includes": "包含 Regular 的全部内容",
+      "charge": "可向最终用户收取访问费用",
+      "action": "购买 Extended 许可证"
+    },
+    "note": "价格以美元计。当前价格以结账页面显示为准。",
+    "compare": "比较许可证",
+    "which": "我该选择哪款 MiroTalk？"
   },
   "faq": {
     "title": "常见问题",

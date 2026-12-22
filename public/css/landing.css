@@ -86,7 +86,7 @@ html {
 .landing-nav-inner {
     display: flex;
     align-items: center;
-    gap: 24px;
+    gap: 16px;
     min-height: 64px;
 }
 
@@ -121,18 +121,26 @@ html {
     display: block;
 }
 
+/* One line: links that don't fit (longer languages, narrower windows) wrap out of sight. The padding leaves room for
+   the focus outline. */
 .landing-links {
     display: flex;
-    gap: 4px;
-    margin-inline-end: auto;
+    flex: 1;
+    flex-wrap: wrap;
+    gap: 16px 4px;
+    height: 48px;
+    padding: 4px;
+    overflow: hidden;
 }
 
 .landing-links a {
-    padding: 8px 12px;
+    height: 40px;
+    padding: 8px 10px;
     border-radius: 8px;
     color: var(--muted);
     font-size: 15px;
     text-decoration: none;
+    white-space: nowrap;
     transition:
         color 0.15s,
         background 0.15s;
@@ -524,6 +532,59 @@ html {
 .landing-prompt {
     color: #1fd5f9;
     user-select: none;
+}
+
+/* ---------- Pricing (LANDING_PRICING) ---------- */
+
+.landing-plan {
+    display: flex;
+    flex-direction: column;
+}
+
+.landing-price {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 4px 10px;
+}
+
+.landing-amount {
+    font-size: 40px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.02em;
+}
+
+/* Takes the space left, so the cards' buttons line up. */
+.landing-plan .landing-checks {
+    flex: 1;
+    align-content: start;
+    margin-bottom: 24px;
+    font-size: 15px;
+}
+
+.landing-plan .landing-secondary-btn {
+    justify-content: center;
+}
+
+/* Long labels wrap in the narrow cards. */
+.landing-plan .primary-btn {
+    text-align: center;
+    white-space: normal;
+}
+
+.landing-price-note {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 4px 16px;
+    margin: 24px 0 0;
+    font-size: 14px;
+    text-align: center;
+}
+
+.landing-price-note a {
+    color: var(--link);
 }
 
 /* ---------- FAQ ---------- */

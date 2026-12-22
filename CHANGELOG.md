@@ -7,10 +7,12 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Added
 
 - Lock the meeting: hosts and co-hosts have a 🔒 button next to the theme button in the meeting header. Clicking it locks the meeting, and the button turns orange: nobody new can join, even with the room password, until a host clicks it again. Hosts still get back in with their host key, and guests already in the waiting room can still be let in (`POST /api/host/close`, `403 ROOM_CLOSED` from `/api/token`).
+- The home page can show MiroTalk LK's license prices (`LANDING_PRICING=true`, off by default): a Pricing section, linked in the header, with the free AGPL-3.0 license and the one-time Regular and Extended licenses, in all 19 languages.
 
 ### Fixed
 
 - On phones and tablets, tapping the QR code button in the "Your meeting's ready" card and the Invite people dialog now shows the QR code, so others can scan it from your screen. Before, nothing happened.
+- The home page's header links no longer wrap onto two lines or push the page wider than a small laptop or tablet screen: the ones that don't fit are left out.
 
 ## [2.2.0] - 2026-12-20
 

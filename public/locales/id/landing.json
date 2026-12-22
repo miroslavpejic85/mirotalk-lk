@@ -7,6 +7,7 @@
     "features": "Fitur",
     "how": "Cara kerja",
     "selfHost": "Host sendiri",
+    "pricing": "Harga",
     "faq": "FAQ",
     "start": "Mulai rapat"
   },
@@ -90,6 +91,39 @@
     "license": "Open source dengan lisensi AGPL-3.0",
     "github": "Lihat di GitHub",
     "docs": "Baca dokumentasi"
+  },
+  "pricing": {
+    "title": "Gratis dan open source, atau lisensi sekali bayar",
+    "lead": "Gunakan MiroTalk LK gratis dengan lisensi AGPL-3.0, atau jaga kode sumber Anda tetap privat dengan lisensi komersial. Bayar sekali, tanpa langganan.",
+    "once": "sekali bayar, per produk akhir",
+    "free": {
+      "title": "Open source",
+      "price": "Gratis",
+      "text": "Untuk proyek yang kode sumbernya tetap terbuka.",
+      "source": "Kode sumber lengkap",
+      "modify": "Ubah dan host sendiri",
+      "share": "Bagikan perubahan Anda dengan lisensi AGPL-3.0",
+      "support": "Dukungan komunitas"
+    },
+    "regular": {
+      "title": "Lisensi Regular",
+      "text": "Untuk satu produk closed source yang pengguna akhirnya tidak dikenai biaya.",
+      "private": "Kode sumber privat",
+      "rebrand": "Nama dan logo Anda sendiri",
+      "support": "6 bulan dukungan langsung",
+      "updates": "Pembaruan gratis seumur hidup",
+      "action": "Dapatkan lisensi Regular"
+    },
+    "extended": {
+      "title": "Lisensi Extended",
+      "text": "Untuk satu produk closed source yang pengguna akhirnya dapat dikenai biaya.",
+      "includes": "Semua yang ada di Regular",
+      "charge": "Kenakan biaya akses kepada pengguna akhir",
+      "action": "Dapatkan lisensi Extended"
+    },
+    "note": "Harga dalam dolar AS. Harga terkini ditampilkan saat pembayaran.",
+    "compare": "Bandingkan lisensi",
+    "which": "MiroTalk mana yang sebaiknya saya pilih?"
   },
   "faq": {
     "title": "Pertanyaan yang sering diajukan",

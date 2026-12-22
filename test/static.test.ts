@@ -353,7 +353,7 @@ test('LANDING_ENABLED makes / the home page, with link previews; invite links st
 
     const openGraph = { ...config.openGraph, enabled: true, title: 'Acme Meet' };
     const landingServer = await startServer(
-        { ...config, landing: { enabled: true, snow: true }, openGraph },
+        { ...config, landing: { ...config.landing, enabled: true }, openGraph },
         { roomService: fakeRoomService() },
     );
     try {
@@ -378,7 +378,7 @@ test('LANDING_ENABLED makes / the home page, with link previews; invite links st
 
 test('LANDING_SNOW=false marks the home page so it leaves out the winter snow', async () => {
     const snowOff = 'data-snow="off"';
-    const landing = { enabled: true, snow: true };
+    const landing = { ...config.landing, enabled: true, snow: true };
     const withSnow = await startServer({ ...config, landing }, { roomService: fakeRoomService() });
     const withoutSnow = await startServer(
         { ...config, landing: { ...landing, snow: false } },
@@ -390,6 +390,26 @@ test('LANDING_SNOW=false marks the home page so it leaves out the winter snow', 
     } finally {
         await withSnow.close();
         await withoutSnow.close();
+    }
+});
+
+test('LANDING_PRICING adds the license prices and their link to the home page; without it there are none', async () => {
+    const landing = { ...config.landing, enabled: true };
+    const withPricing = await startServer(
+        { ...config, landing: { ...landing, pricing: true } },
+        { roomService: fakeRoomService() },
+    );
+    const byDefault = await startServer({ ...config, landing }, { roomService: fakeRoomService() });
+    try {
+        const priced = await (await fetch(`${withPricing.base}/`)).text();
+        for (const part of ['id="pricing"', 'href="#pricing"', '$129', '$599']) assert.ok(priced.includes(part), part);
+        const plain = await (await fetch(`${byDefault.base}/`)).text();
+        assert.ok(!/pricing|\$129|\$599/.test(plain));
+        // Only the prices are left out: the sections around them stay.
+        assert.ok(plain.includes('id="self-host"') && plain.includes('id="faq"'));
+    } finally {
+        await withPricing.close();
+        await byDefault.close();
     }
 });
 
@@ -485,7 +505,7 @@ test('BRAND_* puts your name, tagline and logo in the pages and the installable 
 
 test('BRAND_* on the home page names the site; its texts about MiroTalk LK and the attribution stay', async () => {
     const branding = { name: 'Acme Meet', tagline: 'Team calls', logo: '/brand/logo.svg' };
-    const landing = { enabled: true, snow: false };
+    const landing = { ...config.landing, enabled: true, snow: false };
     const homeServer = await startServer({ ...config, landing, branding }, { roomService: fakeRoomService() });
     try {
         const home = await (await fetch(`${homeServer.base}/`)).text();

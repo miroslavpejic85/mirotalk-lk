@@ -193,6 +193,8 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
             enabled: toBool(env.LANDING_ENABLED, false),
             // Snow on the home page from December 1 to January 6.
             snow: toBool(env.LANDING_SNOW, true),
+            // MiroTalk LK's license prices. Off by default: the page is often another company's site.
+            pricing: toBool(env.LANDING_PRICING, false),
         },
         // Custom branding: the app's name, the lobby's tagline and the logo, in place of MiroTalk LK's (see
         // services/branding.ts). The footer's copyright, license and source link stay.

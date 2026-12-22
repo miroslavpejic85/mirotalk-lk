@@ -7,6 +7,7 @@
     "features": "기능",
     "how": "사용 방법",
     "selfHost": "직접 호스팅",
+    "pricing": "가격",
     "faq": "자주 묻는 질문",
     "start": "회의 시작"
   },
@@ -90,6 +91,39 @@
     "license": "AGPL-3.0 라이선스의 오픈 소스",
     "github": "GitHub에서 보기",
     "docs": "문서 읽기"
+  },
+  "pricing": {
+    "title": "무료 오픈 소스 또는 일회성 결제 라이선스",
+    "lead": "AGPL-3.0 라이선스로 MiroTalk LK를 무료로 사용하거나, 상용 라이선스로 소스 코드를 비공개로 유지하세요. 한 번만 결제하면 되며 구독은 없습니다.",
+    "once": "일회성 결제, 최종 제품당",
+    "free": {
+      "title": "오픈 소스",
+      "price": "무료",
+      "text": "소스 코드를 공개로 유지하는 프로젝트용.",
+      "source": "전체 소스 코드",
+      "modify": "수정하고 직접 호스팅",
+      "share": "변경 사항을 AGPL-3.0으로 공유",
+      "support": "커뮤니티 지원"
+    },
+    "regular": {
+      "title": "Regular 라이선스",
+      "text": "최종 사용자에게 요금을 받지 않는 비공개 소스 제품 1개용.",
+      "private": "비공개 소스 코드",
+      "rebrand": "나만의 이름과 로고",
+      "support": "6개월 직접 지원",
+      "updates": "평생 무료 업데이트",
+      "action": "Regular 라이선스 구매"
+    },
+    "extended": {
+      "title": "Extended 라이선스",
+      "text": "최종 사용자에게 요금을 받을 수 있는 비공개 소스 제품 1개용.",
+      "includes": "Regular의 모든 항목",
+      "charge": "최종 사용자에게 이용료 청구",
+      "action": "Extended 라이선스 구매"
+    },
+    "note": "가격은 미국 달러 기준입니다. 현재 가격은 결제 시 표시됩니다.",
+    "compare": "라이선스 비교",
+    "which": "어떤 MiroTalk을 선택해야 하나요?"
   },
   "faq": {
     "title": "자주 묻는 질문",

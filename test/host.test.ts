@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { TrackSource } from 'livekit-server-sdk';
+import { AccessToken, TrackSource } from 'livekit-server-sdk';
 import { ERROR_CODES, HOST_MESSAGES } from '../shared/constants.ts';
 import { at, config, fakeRoomService, participantOf, roomMeta, roomOf, startServer } from './helpers.ts';
 import type { FakeRoomService, TestServer } from './helpers.ts';
@@ -202,8 +202,7 @@ test('host can remove everyone; co-hosts keep the host and other co-hosts', asyn
     const c = await token('C');
     for (const p of [host, a, b, c]) roomService.connect(p);
     const participants = roomOf(roomService, 'kick-all').participants;
-    participantOf(roomService, 'kick-all', a.identity).attributes.role = 'cohost';
-    participantOf(roomService, 'kick-all', b.identity).attributes.role = 'cohost';
+    for (const { identity } of [a, b]) await own.post('/api/host/cohost', { identity, enabled: true }, host.token);
     participants.set('agent', { identity: 'agent', kind: 4, tracks: [], attributes: {} });
     participants.set('egress', { identity: 'egress', kind: 2, tracks: [], attributes: {} });
     // An ingress (e.g. a streamed-in video) is a regular participant here.
@@ -276,6 +275,51 @@ test('co-hosts can moderate, but not end the meeting, change roles or remove hos
     assert.equal((await hostPost('mute', a.token, { identity: b.identity })).status, 403);
     // The host can remove a co-host.
     assert.equal((await hostPost('kick', host.token, { identity: b.identity })).status, 200);
+});
+
+// The token LiveKit gives a connected browser every few minutes: just issued, with the role they have then.
+async function refreshedToken(room: string, { identity }: { identity: string }, role: string): Promise<string> {
+    const { apiKey, apiSecret } = config.livekit;
+    const token = new AccessToken(apiKey, apiSecret, { identity, attributes: { role } });
+    token.addGrant({ room, roomJoin: true });
+    return token.toJwt();
+}
+
+test("a role from an earlier meeting, or since taken away, doesn't come back with a refreshed token", async (t) => {
+    const roomService = fakeRoomService();
+    const own = await startServer(config, { roomService });
+    t.after(() => own.close());
+    const room = 'stale-roles';
+    const join = async (name: string) => {
+        const joined = await (await own.post('/api/token', { name, room })).json();
+        roomService.connect(joined);
+        return joined;
+    };
+    const lock = async (token: string) => (await own.post('/api/host/close', { enabled: false }, token)).status;
+    const host = await join('Host');
+    const cohost = await join('Cohost');
+    const setCohost = (enabled: boolean) =>
+        own.post('/api/host/cohost', { identity: cohost.identity, enabled }, host.token);
+    const oldHost = await refreshedToken(room, host, 'host');
+    const oldCohost = await refreshedToken(room, cohost, 'cohost');
+
+    await setCohost(true);
+    assert.equal(await lock(oldHost), 200);
+    assert.equal(await lock(oldCohost), 200);
+    await setCohost(false);
+    roomService.connect({ token: oldCohost });
+    assert.equal(await lock(oldCohost), 403);
+    await setCohost(true);
+
+    // Another meeting with the same name, started by someone else.
+    roomService.rooms.delete(room);
+    const next = await join('Next');
+    for (const token of [oldHost, oldCohost]) {
+        roomService.connect({ token });
+        assert.equal(await lock(token), 403);
+    }
+    assert.equal(participantOf(roomService, room, host.identity).attributes.role, undefined);
+    assert.equal(await lock(next.token), 200);
 });
 
 test('the host can hand the host role over', async () => {

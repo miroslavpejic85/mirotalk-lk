@@ -14,7 +14,7 @@ export function createRoleControls({
     roomSettings,
 }: {
     gateway: RoomGateway;
-    roomAccess: Pick<RoomAccess, 'currentRole' | 'handOver' | 'rotateHostKey'>;
+    roomAccess: Pick<RoomAccess, 'currentRole' | 'handOver' | 'setCohost' | 'rotateHostKey'>;
     roomSettings: Pick<RoomSettings, 'getModeration'>;
 }) {
     const syncScreenShare = screenShareSync({ gateway, roomSettings });
@@ -23,6 +23,8 @@ export function createRoleControls({
         const participant = await gateway.getParticipant(room, identity);
         if ((await roomAccess.currentRole(room, identity)) === ROLES.HOST) throw new HttpError(409, 'alreadyHost');
         const role = enabled ? ROLES.COHOST : '';
+        // Recorded first: the role only counts while it is.
+        await roomAccess.setCohost(room, identity, enabled);
         await gateway.setParticipantAttributes(room, identity, { [ROLE_ATTRIBUTE]: role });
         if (enabled && isAttendee(participant)) await gateway.setOnStage(room, identity, true);
         else await syncScreenShare(room, identity, role);

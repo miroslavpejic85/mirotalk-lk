@@ -3,6 +3,7 @@
 // participant_left webhooks. Kept in the shared state (so any app instance has it) for a day after the meeting's
 // last change, for its hosts and co-hosts to download, also once it has ended.
 import { isModerator } from '../../shared/constants.ts';
+import { meetingTimesOf, parseRoomMeta } from '../../shared/room-meta.ts';
 import { HttpError } from '../errors.ts';
 import { fieldsOf } from '../util.ts';
 import { NOT_HOST } from './room-access.ts';
@@ -20,6 +21,8 @@ type Presence = Pick<WebhookParticipant, 'sid' | 'identity' | 'name' | 'role' | 
     // LiveKit's event id: an event it sends again is kept once.
     id: string;
     leftAt: string | null;
+    // When the meeting started (epoch ms): one LiveKit room can hold several, if the next starts right after.
+    startedAt: number;
 };
 
 const visitsKey = (room: string, meeting: string) => `attendance:${room}:${meeting}`;
@@ -46,6 +49,7 @@ function parsePresence(value: string): Presence | null {
         role: text(p.role),
         joinedAt: text(p.joinedAt),
         leftAt: text(p.leftAt),
+        startedAt: Number(p.startedAt) || 0,
     };
 }
 
@@ -89,6 +93,7 @@ export function createAttendance({ kv }: { kv: Pick<Kv, 'get' | 'set' | 'sadd' |
                 role: participant.role,
                 joinedAt: participant.joinedAt,
                 leftAt: participant.leftAt ?? null,
+                startedAt: meetingTimesOf(parseRoomMeta(event.room?.metadata)).startedAt,
             };
             const key = visitsKey(room.name, room.sid);
             await kv.sadd(key, JSON.stringify(presence));
@@ -97,7 +102,7 @@ export function createAttendance({ kv }: { kv: Pick<Kv, 'get' | 'set' | 'sadd' |
         },
 
         // The report on the last meeting in `room` that `identity` was in, if they were its host or co-host: as they
-        // left it or, while they're still in it, now (`currentRole`).
+        // left it or, while they're still in it, now (`currentRole`). A meeting started after they left isn't theirs.
         async report(room: string, identity: string, currentRole: () => Promise<string>): Promise<AttendanceReport> {
             const meeting = await kv.get(lastMeetingKey(room, identity));
             if (!meeting) throw new HttpError(404, 'attendanceNotFound');
@@ -107,7 +112,8 @@ export function createAttendance({ kv }: { kv: Pick<Kv, 'get' | 'set' | 'sadd' |
             const own = toVisits(presences.filter((p) => p.identity === identity)).at(-1);
             const role = own && !own.leftAt ? await currentRole().catch(() => '') : own?.role;
             if (!isModerator(role)) throw new HttpError(403, NOT_HOST);
-            return { room, attendees: toVisits(presences) };
+            const lastStart = Math.max(...presences.filter((p) => p.identity === identity).map((p) => p.startedAt));
+            return { room, attendees: toVisits(presences.filter((p) => p.startedAt <= lastStart)) };
         },
     };
 }

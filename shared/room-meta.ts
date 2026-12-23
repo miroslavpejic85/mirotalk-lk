@@ -2,7 +2,7 @@
 // Room metadata is stored by the server in LiveKit and read by both server and client.
 // Shape: { host: sha256(hostKey), claimedAt: epochMs, pw?: scryptHash, wr?: true (waiting room on),
 //          cl?: true (closed: nobody but hosts can join until a host opens it again),
-//          hosts?: [identity] (after the host role was handed over: who holds it),
+//          hosts?: [identity] (who is host), cohosts?: [identity] (who was made co-host),
 //          mod?: { [MODERATION_KEYS]: true } (moderation settings that are on),
 //          rec?: { id, by: identity, at: epochMs } (someone is recording the meeting in their browser),
 //          srec?: { id: egressId, at: epochMs } (the server records the meeting),
@@ -68,6 +68,7 @@ export interface RoomMeta {
     wr?: true;
     cl?: true;
     hosts?: string[];
+    cohosts?: string[];
     mod?: Partial<Record<ModerationKey, true>>;
     rec?: Partial<ClientRecording>;
     srec?: Partial<ServerRecording>;

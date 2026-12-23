@@ -73,7 +73,7 @@ export function createTokenRouter({
             e2ee: access.e2ee,
             picture: host?.picture,
         });
-        // Joined with the host key of a meeting whose host role was handed over (see roomAccess.handOver).
+        // Joined with the host key of a running meeting, e.g. after a refresh.
         if (access.isHost && !access.hostKey) await roomAccess.addHost(room, joined.identity);
         const response: TokenResponse = joined;
         res.json(response);

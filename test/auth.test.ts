@@ -169,14 +169,15 @@ test('with host sign-in, guests can only join while a host is in the meeting', a
 
 test('with host sign-in, a co-host keeps the meeting open but a signed-in host can still take over', async () => {
     const room = 'auth-cohost';
-    await withAuthApp(async (request) => {
+    await withAuthApp(async (request, server) => {
         const cookie = sessionFrom(
             await request('POST', '/api/auth/login', { username: 'alice', password: 'wonderland' }),
         );
         const host = await (await request('POST', '/api/token', { name: 'Alice', room }, cookie)).json();
         svc.connect(host);
         const guest = await (await request('POST', '/api/token', { name: 'Guest', room })).json();
-        svc.join(room, guest.identity, [], { role: 'cohost' }, 'Guest');
+        svc.connect(guest);
+        await server.post('/api/host/cohost', { identity: guest.identity, enabled: true }, host.token);
 
         // The host leaves; the co-host still lets guests in.
         roomOf(svc, room).participants.delete(host.identity);

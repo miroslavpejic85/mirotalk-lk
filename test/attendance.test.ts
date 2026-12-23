@@ -2,7 +2,7 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { attendanceCsv, csvCell, csvSeparator } from '../public/js/features/attendance/report.ts';
-import { clientT, config, fakeRoomService, sendLivekitEvent, startServer } from './helpers.ts';
+import { clientT, config, fakeRoomService, roomOf, sendLivekitEvent, startServer } from './helpers.ts';
 import type { TestServer } from './helpers.ts';
 
 const room = { sid: 'RM_att', name: 'att-room' };
@@ -13,12 +13,13 @@ async function presence(
     base: string,
     event: 'participant_joined' | 'participant_left',
     { id, sid, identity, name, joined, left, role, kind }: Record<string, string | number | undefined> & { id: string },
+    meeting: { sid: string; name: string; metadata?: string } = room,
 ) {
     const res = await sendLivekitEvent(base, {
         event,
         id,
         createdAt: at(Number(left ?? joined)),
-        room,
+        room: meeting,
         participant: {
             sid,
             identity,
@@ -114,6 +115,53 @@ test("a meeting's hosts get its attendance report, during the meeting and after 
             ],
         );
         assert.equal((await report(server, guest.token)).status, 403);
+    } finally {
+        await server.close();
+    }
+});
+
+test("the host of an earlier meeting in the same room can't read the next one's report", async () => {
+    const svc = fakeRoomService();
+    const server = await startServer(config, { roomService: svc });
+    const name = 'att-stale';
+    const meeting = (sid: string) => ({ sid, name, metadata: roomOf(svc, name).metadata });
+    const join = async (who: string) => (await server.post('/api/token', { name: who, room: name })).json();
+    try {
+        const alice = await join('Alice');
+        svc.connect(alice);
+        const own = { identity: alice.identity, name: 'Alice', role: 'host' };
+        const first = { ...own, sid: 'PA_1', joined: 0 };
+        await presence(server.base, 'participant_joined', { id: 'EV_1', ...first }, meeting('RM_1'));
+        await presence(server.base, 'participant_left', { id: 'EV_2', ...first, left: 60 }, meeting('RM_1'));
+        assert.equal((await reportOnceNoted(server, alice.token, 1)).attendees[0].duration, 60);
+
+        // The next meeting starts before LiveKit closes the empty room, so it's in the same LiveKit room.
+        roomOf(svc, name).participants.delete(alice.identity);
+        svc.expireClaim(name);
+        const bob = await join('Bob');
+        assert.equal(bob.isHost, true);
+        svc.connect(bob);
+        const bobs = { sid: 'PA_2', identity: bob.identity, name: 'Bob', role: 'host', joined: 100 };
+        await presence(server.base, 'participant_joined', { id: 'EV_3', ...bobs }, meeting('RM_1'));
+        await reportOnceNoted(server, bob.token, 2);
+        assert.equal((await reportOnceNoted(server, alice.token, 1)).attendees[0].name, 'Alice');
+
+        // Or in a new one, which she joins with her old token: LiveKit gives her its host role, which is removed.
+        await presence(server.base, 'participant_joined', { id: 'EV_4', ...bobs }, meeting('RM_2'));
+        svc.connect(alice);
+        const again = { ...own, sid: 'PA_3', joined: 120 };
+        await presence(server.base, 'participant_joined', { id: 'EV_5', ...again }, meeting('RM_2'));
+        await reportOnceNoted(server, bob.token, 2);
+        assert.equal(roomOf(svc, name).participants.get(alice.identity)?.attributes.role, undefined);
+        assert.equal((await report(server, alice.token)).status, 403);
+        // Nor once she has left.
+        await presence(server.base, 'participant_left', { id: 'EV_6', ...again, left: 180 }, meeting('RM_2'));
+        for (let i = 0; i < 100; i++) {
+            const { attendees } = await reportOnceNoted(server, bob.token, 2);
+            if (attendees[1].leftAt) break;
+            await new Promise((resolve) => setTimeout(resolve, 10));
+        }
+        assert.equal((await report(server, alice.token)).status, 403);
     } finally {
         await server.close();
     }

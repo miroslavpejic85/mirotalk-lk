@@ -14,6 +14,10 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - On phones and tablets, tapping the QR code button in the "Your meeting's ready" card and the Invite people dialog now shows the QR code, so others can scan it from your screen. Before, nothing happened.
 - The home page's header links no longer wrap onto two lines or push the page wider than a small laptop or tablet screen: the ones that don't fit are left out.
 
+### Security
+
+- A host or co-host of an earlier meeting could come back to a later meeting with the same name, using their old token or one LiveKit had refreshed, and still have their role: host actions and the attendance report. A co-host whose role was taken away could get it back the same way. Each meeting now keeps its own list of hosts and co-hosts, and a role from a token only counts for the people on it. The attendance report also no longer shows a former host the meeting that starts right after theirs. Reported by Ugur Celik.
+
 ## [2.2.0] - 2026-12-20
 
 ### Added

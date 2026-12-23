@@ -2,6 +2,7 @@
 // Builds the app's services from the configuration, each given only what it needs (the routes get them from
 // here, see routes/index.ts). Features that are turned off are null.
 import path from 'node:path';
+import { ROLE_ATTRIBUTE } from '../shared/constants.ts';
 import { OIDC_CALLBACK_PATH, uploadStaging } from './config.ts';
 import { createLogger } from './logger.ts';
 import { createAttendance } from './services/attendance.ts';
@@ -268,13 +269,20 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
     const metrics = config.metrics?.enabled ? createMetrics({ probe, egressEnabled: Boolean(livekit.egress) }) : null;
     const feedback = config.feedback?.enabled ? createFeedback({ webhooks, metrics, kv: state.kv }) : null;
 
-    // LiveKit's own events (routes/webhooks.ts): people joining and leaving are noted for the attendance report, and
-    // a recording or live stream that ended is cleared from the room.
+    // LiveKit's own events (routes/webhooks.ts): people joining and leaving are noted for the attendance report, a
+    // role someone joined with is checked (and removed if it no longer counts, so nobody's app shows it), and a
+    // recording or live stream that ended is cleared from the room.
     const egressEnded = createEgressEndedHandler({ gateway, roomSettings });
     const onLivekitEvent = (event: WebhookEvent): void => {
         attendance
             ?.record(event)
             .catch((err: unknown) => log.warn('Could not note attendance', { room: event.room?.name, error: err }));
+        const joined = event.event === 'participant_joined' ? event.participant : null;
+        if (event.room && joined?.attributes[ROLE_ATTRIBUTE]) {
+            roomAccess
+                .currentRole(event.room.name, joined.identity)
+                .catch((err: unknown) => log.warn('Could not check a role', { room: event.room?.name, error: err }));
+        }
         const info = event.event === 'egress_ended' ? event.egressInfo : null;
         if (!info?.roomName || !info.egressId) return;
         egressEnded(info).catch((err: unknown) =>

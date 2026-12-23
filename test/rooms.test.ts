@@ -8,7 +8,7 @@ import {
     guestEntry,
     isNameTaken,
     isRoomFull,
-    isStaleHost,
+    isStaleRole,
     isTokenForThisMeeting,
     startedMeetingMeta,
 } from '../src/services/admission.ts';
@@ -35,11 +35,15 @@ test('room helpers: password hashing, host key, keyed lock', async () => {
     assert.deepEqual(order, [1, 2]);
 });
 
-test('admission rules: stale hosts, names, seats, guests and token age', () => {
+test('admission rules: stale roles, names, seats, guests and token age', () => {
     const host = new ParticipantInfo({ identity: 'h1', attributes: { role: 'host' } });
-    assert.equal(isStaleHost({}, host), false);
-    assert.equal(isStaleHost({ hosts: ['h2'] }, host), true);
-    assert.equal(isStaleHost({ hosts: ['h1'] }, host), false);
+    const cohost = new ParticipantInfo({ identity: 'c1', attributes: { role: 'cohost' } });
+    assert.equal(isStaleRole({}, host), false);
+    assert.equal(isStaleRole({ hosts: ['h2'] }, host), true);
+    assert.equal(isStaleRole({ hosts: ['h1'] }, host), false);
+    assert.equal(isStaleRole({ hosts: ['h1'] }, cohost), true);
+    assert.equal(isStaleRole({ hosts: ['h1'], cohosts: ['c1'] }, cohost), false);
+    assert.equal(isStaleRole({ hosts: ['h1'] }, new ParticipantInfo({ identity: 'g1' })), false);
 
     assert.equal(isNameTaken([new ParticipantInfo({ name: 'Ana' })], ' ana '), true);
     assert.equal(isNameTaken([new ParticipantInfo({ name: 'Ana' }), new ParticipantInfo()], 'Bob'), false);
@@ -62,10 +66,20 @@ test('admission rules: stale hosts, names, seats, guests and token age', () => {
 });
 
 test('a host taking over a running meeting keeps its settings; a new meeting starts from the request', () => {
-    const running: RoomMeta = { pw: 'hash', wr: true, e2ee: true, startedAt: 500, endsAt: 9_000, host: 'old' };
+    const running: RoomMeta = {
+        pw: 'hash',
+        wr: true,
+        e2ee: true,
+        startedAt: 500,
+        endsAt: 9_000,
+        host: 'old',
+        hosts: ['h1'],
+        cohosts: ['c1'],
+    };
     const takenOver = startedMeetingMeta(running, {
         active: true,
         hostKey: 'k',
+        identity: 'h2',
         waitingRoom: false,
         webinar: false,
         moderation: undefined,
@@ -74,6 +88,7 @@ test('a host taking over a running meeting keeps its settings; a new meeting sta
         endsAt: 5_000,
     });
     assert.equal(takenOver.host, hashHostKey('k'));
+    assert.deepEqual([takenOver.hosts, takenOver.cohosts], [['h2'], ['c1']]);
     const { pw, wr, e2ee, startedAt, endsAt } = takenOver;
     assert.deepEqual(
         { pw, wr, e2ee, startedAt, endsAt },
@@ -83,6 +98,7 @@ test('a host taking over a running meeting keeps its settings; a new meeting sta
     const fresh = startedMeetingMeta(running, {
         active: false,
         hostKey: 'k',
+        identity: 'h2',
         waitingRoom: false,
         webinar: false,
         moderation: undefined,
@@ -90,5 +106,12 @@ test('a host taking over a running meeting keeps its settings; a new meeting sta
         now: 1_000,
         endsAt: 5_000,
     });
-    assert.deepEqual(fresh, { host: hashHostKey('k'), claimedAt: 1_000, startedAt: 1_000, endsAt: 5_000, e2ee: true });
+    assert.deepEqual(fresh, {
+        host: hashHostKey('k'),
+        hosts: ['h2'],
+        claimedAt: 1_000,
+        startedAt: 1_000,
+        endsAt: 5_000,
+        e2ee: true,
+    });
 });

@@ -32,6 +32,8 @@ export interface GuestEntry {
 export interface StartedMeetingOptions {
     active: boolean;
     hostKey: string;
+    // The identity the host joins with.
+    identity: string;
     pwHash?: string;
     waitingRoom: boolean;
     webinar: boolean;
@@ -41,16 +43,20 @@ export interface StartedMeetingOptions {
     endsAt?: number;
 }
 
-// Roles are participant attributes, which participants can't change themselves. After the host role was
-// handed over, only the people listed in `meta.hosts` are hosts: anyone else with the host attribute got it
-// from a host token issued before the handover (e.g. the old host reconnecting with their join token).
-export const isStaleHost = (meta: RoomMeta, participant: ParticipantLike): boolean =>
-    participant.attributes?.[ROLE_ATTRIBUTE] === ROLES.HOST &&
-    Array.isArray(meta.hosts) &&
-    !meta.hosts.includes(participant.identity);
+// Roles are participant attributes, which participants can't change themselves. But LiveKit also takes them from
+// the token someone joins with, and keeps giving browsers new tokens with their current role: one from an earlier
+// meeting with the same name, or from before the role was taken away, still has it. So a role only counts for the
+// people the meeting lists as its hosts and co-hosts. (Meetings started before 2.3.0 have no `hosts`.)
+export function isStaleRole(meta: RoomMeta, participant: ParticipantLike): boolean {
+    if (!Array.isArray(meta.hosts)) return false;
+    const role = participant.attributes?.[ROLE_ATTRIBUTE];
+    if (role === ROLES.HOST) return !meta.hosts.includes(participant.identity);
+    if (role === ROLES.COHOST) return !meta.cohosts?.includes(participant.identity);
+    return false;
+}
 
 export const roleIn = (meta: RoomMeta, participant: ParticipantLike): string =>
-    isStaleHost(meta, participant) ? '' : participant.attributes?.[ROLE_ATTRIBUTE] || '';
+    isStaleRole(meta, participant) ? '' : participant.attributes?.[ROLE_ATTRIBUTE] || '';
 
 // Two people with the same display name in one meeting would be indistinguishable.
 export const isNameTaken = (participants: readonly ParticipantLike[], name: string): boolean => {
@@ -87,13 +93,13 @@ export function guestEntry(meta: RoomMeta, { trusted }: { trusted: boolean }): G
 }
 
 // The metadata of a meeting a host starts, or takes over while it runs (`active`) when its host has left: a taken
-// over meeting keeps its password (unless `pwHash` replaces it), whether it's closed, settings, start and end time, a co-host's
-// in-browser recording and the spotlight. `endsAt` is the end of a new meeting under MAX_MEETING_MINUTES.
-// End-to-end encryption is only chosen by whoever starts the meeting: everyone in it already uses (or doesn't
-// use) the key from their link.
+// over meeting keeps its password (unless `pwHash` replaces it), whether it's closed, settings, start and end time,
+// co-hosts, a co-host's in-browser recording and the spotlight. `endsAt` is the end of a new meeting under
+// MAX_MEETING_MINUTES. End-to-end encryption is only chosen by whoever starts the meeting: everyone in it already
+// uses (or doesn't use) the key from their link.
 export function startedMeetingMeta(
     meta: RoomMeta,
-    { active, hostKey, pwHash, waitingRoom, webinar, moderation, e2ee, now, endsAt }: StartedMeetingOptions,
+    { active, hostKey, identity, pwHash, waitingRoom, webinar, moderation, e2ee, now, endsAt }: StartedMeetingOptions,
 ): RoomMeta {
     const pw = pwHash || (active ? meta.pw : undefined);
     const closed = active && isRoomClosed(meta);
@@ -108,6 +114,8 @@ export function startedMeetingMeta(
     const ends = active ? times.endsAt : endsAt;
     return {
         host: hashHostKey(hostKey),
+        hosts: [identity],
+        ...(active && meta.cohosts ? { cohosts: meta.cohosts } : {}),
         claimedAt: now,
         startedAt,
         ...(ends ? { endsAt: ends } : {}),

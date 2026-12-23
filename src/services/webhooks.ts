@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { createHmac, randomUUID } from 'node:crypto';
-import { ROLE_ATTRIBUTE } from '../../shared/constants.ts';
+import { parseRoomMeta } from '../../shared/room-meta.ts';
 import { EgressStatus } from './livekit/sdk.ts';
 import { createLogger } from '../logger.ts';
 import { httpOrigin, sleep } from '../util.ts';
+import { roleIn } from './admission.ts';
 import { isCheckRoom } from './livekit/connection-check.ts';
 import { isStreamEgress, withoutUrls } from './livekit/egress.ts';
 import { isServiceParticipant } from './livekit/gateway.ts';
@@ -168,7 +169,7 @@ export function toAppEvent(event: WebhookEvent): AppEvent | null {
                 sid: p.sid,
                 identity: p.identity,
                 name: p.name || p.identity,
-                role: p.attributes?.[ROLE_ATTRIBUTE] || null,
+                role: roleIn(parseRoomMeta(room.metadata), p) || null,
                 joinedAt: iso(joinedAt),
             };
             if (event.event === 'participant_joined') {

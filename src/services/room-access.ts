@@ -11,7 +11,7 @@ import {
     guestEntry,
     isNameTaken,
     isRoomFull,
-    isStaleHost,
+    isStaleRole,
     isTokenForThisMeeting,
     previousHostSession,
     roleIn,
@@ -113,7 +113,7 @@ export function createRoomAccess({
     // By default a co-host counts too: they keep the meeting open for guests.
     async function hostPresent(roomName: string, meta: RoomMeta, { hostsOnly = false } = {}): Promise<boolean> {
         const participants = await participantsOf(roomName);
-        for (const p of participants.filter((p) => isStaleHost(meta, p))) void clearRole(roomName, p.identity);
+        for (const p of participants.filter((p) => isStaleRole(meta, p))) void clearRole(roomName, p.identity);
         const roles = participants.map((p) => roleIn(meta, p));
         return roles.some((role) => (hostsOnly ? role === ROLES.HOST : isModerator(role)));
     }
@@ -278,10 +278,12 @@ export function createRoomAccess({
         if (active) await assertCanJoin(roomName, existing, name, identity);
         else await assertRoomHasSpace(existing);
         const key = newHostKey();
+        const hostIdentity = await admitted(roomName, name, undefined, identity);
         const at = now();
         const started = startedMeetingMeta(meta, {
             active,
             hostKey: key,
+            identity: hostIdentity,
             pwHash: password ? await hashPassword(password) : undefined,
             waitingRoom,
             webinar,
@@ -295,6 +297,7 @@ export function createRoomAccess({
         else await gateway.createRoom(roomName, metadata);
         return {
             isHost: true,
+            identity: hostIdentity,
             hostKey: key,
             locked: Boolean(started.pw),
             e2ee: isE2eeOn(started),
@@ -309,10 +312,19 @@ export function createRoomAccess({
         await store.update(roomName, (meta) => {
             meta.host = hashHostKey(newHostKey());
             meta.hosts = [identity];
+            meta.cohosts = meta.cohosts?.filter((id) => id !== identity);
         });
     }
 
-    // A session that joined with the current host key after a handover.
+    // Notes that `identity` is a co-host, or no longer is: the role only counts for those listed (see isStaleRole).
+    async function setCohost(roomName: string, identity: string, enabled: boolean): Promise<void> {
+        await store.update(roomName, (meta) => {
+            const others = (meta.cohosts ?? []).filter((id) => id !== identity);
+            meta.cohosts = enabled ? [...others, identity] : others;
+        });
+    }
+
+    // Another session of the host's: it joined with the current host key.
     async function addHost(roomName: string, identity: string): Promise<void> {
         await store.update(roomName, (meta) => {
             if (meta.hosts && !meta.hosts.includes(identity)) meta.hosts = [...meta.hosts, identity].slice(-20);
@@ -329,9 +341,9 @@ export function createRoomAccess({
     }
 
     // Someone's role right now: their `role` attribute, which changes when the host makes someone co-host or
-    // hands the host role over. Only people in the meeting have one. Pass the caller's own token claims to
-    // also check that a host token isn't from before the room was re-claimed (e.g. an earlier meeting with
-    // the same name); LiveKit gave a session joined with it the token's host attribute, which is removed.
+    // hands the host role over. Only people in the meeting have one, and one that no longer counts (see
+    // isStaleRole) is removed. Pass the caller's own token claims to also check that a host token isn't from before
+    // the room was re-claimed.
     async function currentRole(
         roomName: string,
         identity: string,
@@ -345,7 +357,7 @@ export function createRoomAccess({
             throw err;
         });
         if (!participant) return '';
-        if (isStaleHost(meta, participant)) {
+        if (isStaleRole(meta, participant)) {
             await clearRole(roomName, identity);
             return '';
         }
@@ -377,6 +389,7 @@ export function createRoomAccess({
             return hostPresent(roomName, parseRoomMeta(room.metadata));
         },
         handOver,
+        setCohost,
         addHost,
         rotateHostKey,
         currentRole,

@@ -33,3 +33,11 @@ Out of scope:
 - bugs in LiveKit, Redis, Whisper or other third-party software. Please report those to their own projects
 - problems that only happen because of an insecure setup, such as default or leaked secrets, missing HTTPS, or an exposed Redis. [Production deployment](https://docs.mirotalk.com/mirotalk-lk/deployment/) has a checklist
 - reports from automated scanners without a working exploit, missing best-practice headers without real impact, and denial of service by flooding with traffic
+
+## Acknowledgements
+
+Thank you to the following people for responsibly disclosing security vulnerabilities:
+
+| Name                  | Contact                                                            |
+| --------------------- | ------------------------------------------------------------------ |
+| `Ugur Celik (ucsurf)` | [Website](https://uc.surf/) \| [GitHub](https://github.com/ucsurf) |

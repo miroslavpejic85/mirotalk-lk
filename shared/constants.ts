@@ -98,6 +98,9 @@ export type HostMessageType = (typeof HOST_MESSAGES)[keyof typeof HOST_MESSAGES]
 // local: on the host's device only; stream: uploaded to the server while recording; after: uploaded once stopped.
 export const CLIENT_RECORDING_MODES = Object.freeze(['local', 'stream', 'after'] as const);
 export type ClientRecordingMode = (typeof CLIENT_RECORDING_MODES)[number];
+// How the browser records (CLIENT_RECORDING_QUALITY); what each one means is in features/recording/policy.ts.
+export const CLIENT_RECORDING_QUALITIES = Object.freeze(['360p', '480p', '720p'] as const);
+export type ClientRecordingQuality = (typeof CLIENT_RECORDING_QUALITIES)[number];
 // Largest piece of a recording the browser uploads in one request.
 export const RECORDING_CHUNK_MAX_BYTES = 16 * 1024 * 1024;
 // Formats the server accepts for uploaded recordings (MediaRecorder's container) -> file extension.

@@ -15,6 +15,7 @@ import { colorFor, displayName, initials, pictureOf, remotePeople } from '../../
 import type { Rect } from '../../common/utils.ts';
 import { recordingLayout } from './media.ts';
 import type { Compositor } from './browser-recording.ts';
+import type { RecordingQuality } from './policy.ts';
 
 // Translated texts drawn on the recording.
 export interface CompositorLabels {
@@ -26,9 +27,6 @@ export interface CompositorLabels {
 const isCanvasTrack = (track: MediaStreamTrack): track is CanvasCaptureMediaStreamTrack =>
     'requestFrame' in track && typeof track.requestFrame === 'function';
 
-const WIDTH = 1280;
-const HEIGHT = 720;
-const FPS = 30;
 const BACKGROUND = '#0b0f17';
 const TILE = '#1f2633';
 const SPEAKING = '#22c55e';
@@ -54,12 +52,7 @@ function startTicker(fps: number, onTick: () => void): () => void {
 
 export function createCompositor(
     room: Room,
-    {
-        labels,
-        width = WIDTH,
-        height = HEIGHT,
-        fps = FPS,
-    }: { labels: CompositorLabels; width?: number; height?: number; fps?: number },
+    { labels, width, height, fps }: { labels: CompositorLabels } & Pick<RecordingQuality, 'width' | 'height' | 'fps'>,
 ): Compositor {
     const canvas = document.createElement('canvas');
     canvas.width = width;
@@ -98,7 +91,8 @@ export function createCompositor(
         el.muted = true;
         el.playsInline = true;
         el.autoplay = true;
-        el.style.cssText = isScreen ? 'width:1280px;height:720px' : 'width:640px;height:360px';
+        const size = isScreen ? 1 : 0.5;
+        el.style.cssText = `width:${width * size}px;height:${height * size}px`;
         holder.append(el);
         track.attach(el);
         keepReceiving(pub);

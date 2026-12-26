@@ -18,7 +18,7 @@ import {
 } from './constants.ts';
 import { csv, toOrigin } from './parse.ts';
 import { uploadStaging } from './upload-staging.ts';
-import { isValidRoomName } from '../../shared/constants.ts';
+import { CLIENT_RECORDING_QUALITIES, isOneOf, isValidRoomName } from '../../shared/constants.ts';
 import type { Config } from './load.ts';
 
 const PROXY_NAMES = ['loopback', 'linklocal', 'uniquelocal'];
@@ -104,8 +104,12 @@ function streamingErrors(cfg: Config): string[] {
 
 function clientRecordingErrors(cfg: Config): string[] {
     const clientRecording = cfg.clientRecording;
-    if (!clientRecording?.enabled || !clientRecording.uploads) return [];
+    if (!clientRecording?.enabled) return [];
     const errors: string[] = [];
+    if (!isOneOf(CLIENT_RECORDING_QUALITIES, clientRecording.quality)) {
+        errors.push(`CLIENT_RECORDING_QUALITY must be one of: ${CLIENT_RECORDING_QUALITIES.join(', ')}`);
+    }
+    if (!clientRecording.uploads) return errors;
     if (!(clientRecording.maxBytes > 0)) errors.push('CLIENT_RECORDING_MAX_MB must be a positive number');
     if (clientRecording.maxUploads !== undefined && !(clientRecording.maxUploads > 0)) {
         errors.push('CLIENT_RECORDING_MAX_UPLOADS must be a positive number');

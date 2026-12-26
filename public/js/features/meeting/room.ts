@@ -88,6 +88,7 @@ export async function connect({
     recording,
     clientRecording,
     recordingUploads,
+    clientRecordingQuality,
     streaming,
     captions,
     whiteboard,
@@ -103,6 +104,7 @@ export async function connect({
     | 'recording'
     | 'clientRecording'
     | 'recordingUploads'
+    | 'clientRecordingQuality'
     | 'streaming'
     | 'captions'
     | 'whiteboard'
@@ -122,6 +124,7 @@ export async function connect({
             recording: Boolean(recording),
             clientRecording: Boolean(clientRecording),
             recordingUploads: Boolean(recordingUploads),
+            clientRecordingQuality,
             streaming: Boolean(streaming),
             captions: Boolean(captions),
             whiteboard: Boolean(whiteboard),

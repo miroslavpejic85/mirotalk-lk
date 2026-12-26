@@ -30,6 +30,7 @@ const serverEnv = {
     WHITEBOARD_ENABLED: 'true',
     CLIENT_RECORDING_ENABLED: 'true',
     CLIENT_RECORDING_UPLOADS: 'true',
+    CLIENT_RECORDING_QUALITY: '720p',
     // Recordings uploaded by the in-browser recording tests.
     CLIENT_RECORDING_DIR: 'test-results/e2e-recordings',
     MAX_MEETING_MINUTES: '',
@@ -77,6 +78,7 @@ export default defineConfig({
                 FEEDBACK_ENABLED: 'true',
                 FEEDBACK_MIN_SECONDS: '0',
                 FEEDBACK_URL: FEEDBACK_SURVEY_URL,
+                CLIENT_RECORDING_QUALITY: '480p',
             },
             reuseExistingServer: !process.env.CI,
         },

@@ -11,6 +11,7 @@ import { startBrowserRecording } from './browser-recording.ts';
 import { createCompositor } from './compositor.ts';
 import type { CompositorLabels } from './compositor.ts';
 import { pickRecorderMimeType } from './media.ts';
+import { RECORDING_QUALITY } from './policy.ts';
 import { canStoreOnDisk, createStore } from './store.ts';
 import type { RecordingInfo } from './store.ts';
 import { createSavedList } from './saved-list.ts';
@@ -92,6 +93,7 @@ async function startInBrowser(mode: ClientRecordingMode): Promise<void> {
         // `replace`: the count is meeting.shown formatted (i18next's own `count` is a number, for plurals).
         more: (count) => t('room:recording.more', { replace: { count: formatNumber(count, locale()) } }),
     };
+    const quality = RECORDING_QUALITY[state.capabilities.clientRecordingQuality];
     let item: MyRecording;
     try {
         item = await startBrowserRecording({
@@ -103,7 +105,8 @@ async function startInBrowser(mode: ClientRecordingMode): Promise<void> {
                 start: (body) => hostAction(token, 'recording/client/start', body),
                 stop: (id) => endOnServer(token, id),
             },
-            createCompositor: (r) => createCompositor(r, { labels }),
+            quality,
+            createCompositor: (r) => createCompositor(r, { labels, ...quality }),
             createStore: storeTellingIfInMemory,
             createUploader,
             MediaRecorderImpl: MediaRecorder,

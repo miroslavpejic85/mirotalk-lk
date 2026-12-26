@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
+import { validateConfig } from '../src/config.ts';
 import { createRecordingUploads } from '../src/services/recording-uploads.ts';
 import { createMemoryKv, createSharedState } from '../src/services/shared-state.ts';
 import {
@@ -87,6 +88,7 @@ test('in-browser recording is offered even when server recording is off; uploads
         assert.equal(host.recording, false);
         assert.equal(host.clientRecording, true);
         assert.equal(host.recordingUploads, false);
+        assert.equal(host.clientRecordingQuality, '720p');
 
         const stream = await post('/api/host/recording/client/start', { mode: 'stream', mimeType: WEBM }, host.token);
         assert.equal(stream.status, 503);
@@ -104,6 +106,18 @@ test('in-browser recording is offered even when server recording is off; uploads
         const res = await post('/api/host/recording/client/start', { mode: 'local', mimeType: WEBM }, host.token);
         assert.equal(res.status, 503);
     });
+});
+
+test('CLIENT_RECORDING_QUALITY reaches the browser, and a wrong one stops the server from starting', async () => {
+    const svc = fakeRoomService();
+    const cfg = clientConfig({ uploads: false });
+    const withQuality = (quality: string) => ({ ...cfg, clientRecording: { ...cfg.clientRecording, quality } });
+    await withApp(withQuality('480p'), { roomService: svc }, async (post) => {
+        const [host] = await joinAll(post, svc, 'cr-quality', ['Host']);
+        assert.equal(host.clientRecordingQuality, '480p');
+    });
+    assert.deepEqual(validateConfig(withQuality('480p')), []);
+    assert.match(validateConfig(withQuality('1080p'))[0], /CLIENT_RECORDING_QUALITY must be one of: 360p, 480p, 720p/);
 });
 
 test('only hosts start in-browser recordings; everyone is told through the room metadata', async () => {

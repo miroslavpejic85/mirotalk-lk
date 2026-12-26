@@ -4,7 +4,7 @@ import path from 'node:path';
 import { expect, test } from '@playwright/test';
 import type { Page } from '@playwright/test';
 import { describeWebm } from '../shared/webm.ts';
-import { OPEN_URL, closeContexts, joinRoom, openLobby, uniqueRoom } from './helpers.ts';
+import { AUTH_URL, OPEN_URL, closeContexts, joinRoom, openLobby, signIn, uniqueRoom } from './helpers.ts';
 
 // Where the e2e server keeps uploaded recordings (CLIENT_RECORDING_DIR in playwright.config.ts).
 const UPLOADS = path.resolve('test-results/e2e-recordings');
@@ -47,7 +47,7 @@ function expectWebm(file: string, { minMs = 2_500 }: { minMs?: number } = {}): v
 }
 
 // The browser knows the file's length and can jump to its middle.
-async function expectPlayableAndSeekable(page: Page, file: string): Promise<void> {
+async function expectPlayableAndSeekable(page: Page, file: string, width = 1280): Promise<void> {
     const data = fs.readFileSync(file).toString('base64');
     const result = await page.evaluate(async (base64) => {
         const bytes = Uint8Array.from(atob(base64), (c) => c.charCodeAt(0));
@@ -66,7 +66,7 @@ async function expectPlayableAndSeekable(page: Page, file: string): Promise<void
     expect(Number.isFinite(result.duration)).toBe(true);
     expect(result.duration).toBeGreaterThan(2.5);
     expect(result.time).toBeCloseTo(result.duration / 2, 0);
-    expect(result.width).toBe(1280);
+    expect(result.width).toBe(width);
 }
 
 test('the host records the meeting in the browser and downloads it; everyone is told', async ({ browser }) => {
@@ -124,6 +124,19 @@ test('a recording uploaded while recording is saved on the server', async ({ bro
     expect(files[0]).toMatch(/\.webm$/);
     expectWebm(path.join(UPLOADS, files[0]));
     await expectPlayableAndSeekable(host, path.join(UPLOADS, files[0]));
+});
+
+test('CLIENT_RECORDING_QUALITY sets the size of the picture', async ({ browser }) => {
+    const room = uniqueRoom('rec-480p');
+    const host = await openLobby(browser, AUTH_URL);
+    await signIn(host);
+    await joinRoom(host, { name: 'Host', room });
+    await startRecording(host, 'stream');
+    await stopRecording(host);
+    await expect(host.locator('#recording-list .recording-item').first()).toContainText(`Uploaded: ${room}-`);
+    const [file] = fs.readdirSync(UPLOADS).filter((f) => f.startsWith(`${room}-`));
+    expectWebm(path.join(UPLOADS, file));
+    await expectPlayableAndSeekable(host, path.join(UPLOADS, file), 854);
 });
 
 test('a recording interrupted by a page reload can still be saved', async ({ browser }) => {

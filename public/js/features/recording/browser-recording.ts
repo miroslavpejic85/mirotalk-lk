@@ -6,7 +6,8 @@
 // upload, for an upload). No DOM access of its own, so it can be unit tested in Node with fakes.
 import { isWebm, planSeekableWebm } from '../../../../shared/webm.ts';
 import { recordingFileName } from './media.ts';
-import { RECORDING_POLICY } from './policy.ts';
+import { RECORDING_POLICY, RECORDING_QUALITY } from './policy.ts';
+import type { RecordingQuality } from './policy.ts';
 import type { RecordingInfo, RecordingStore } from './store.ts';
 import type { UploadTarget, Uploader } from './uploader.ts';
 import type { ClientRecordingMode } from '../../../../shared/constants.ts';
@@ -188,6 +189,7 @@ export async function startBrowserRecording<R, S>({
     createUploader,
     MediaRecorderImpl,
     policy = RECORDING_POLICY,
+    quality = RECORDING_QUALITY['720p'],
     timesliceMs = policy.timesliceMs,
     maxBacklogBytes = policy.maxUploadBacklogBytes,
     now = Date.now,
@@ -203,6 +205,7 @@ export async function startBrowserRecording<R, S>({
     createUploader(options: { upload: UploadTarget; onChange(): void }): Uploader;
     MediaRecorderImpl: new (stream: S, options: MediaRecorderOptions) => Recorder;
     policy?: typeof RECORDING_POLICY;
+    quality?: Pick<RecordingQuality, 'videoBitsPerSecond' | 'audioBitsPerSecond'>;
     timesliceMs?: number;
     maxBacklogBytes?: number;
     now?: () => number;
@@ -292,8 +295,8 @@ export async function startBrowserRecording<R, S>({
         compositor = activeCompositor;
         const activeRecorder = new MediaRecorderImpl(activeCompositor.stream, {
             mimeType,
-            videoBitsPerSecond: policy.videoBitsPerSecond,
-            audioBitsPerSecond: policy.audioBitsPerSecond,
+            videoBitsPerSecond: quality.videoBitsPerSecond,
+            audioBitsPerSecond: quality.audioBitsPerSecond,
         });
         const activeUploader = uploader;
         const base = recordingItem({ info, store, uploader, onChange });

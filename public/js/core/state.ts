@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { ROLES, isModerator } from '../../../shared/constants.ts';
-import type { Role } from '../../../shared/constants.ts';
+import type { ClientRecordingQuality, Role } from '../../../shared/constants.ts';
 import { moderationOf } from '../../../shared/room-meta.ts';
 import type { Moderation } from '../../../shared/room-meta.ts';
 import type { Room } from '../infrastructure/livekit/index.ts';
@@ -14,6 +14,8 @@ export interface Capabilities {
     // CLIENT_RECORDING_ENABLED / CLIENT_RECORDING_UPLOADS: hosts may record in their browser, and upload the file.
     readonly clientRecording: boolean;
     readonly recordingUploads: boolean;
+    // CLIENT_RECORDING_QUALITY.
+    readonly clientRecordingQuality: ClientRecordingQuality;
     // STREAMING_ENABLED: hosts may stream the meeting live.
     readonly streaming: boolean;
     // CAPTIONS_ENABLED / WHITEBOARD_ENABLED.
@@ -27,6 +29,7 @@ export const NO_CAPABILITIES: Capabilities = Object.freeze({
     recording: false,
     clientRecording: false,
     recordingUploads: false,
+    clientRecordingQuality: '720p',
     streaming: false,
     captions: false,
     whiteboard: false,

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // The HTTP API's requests and responses (see https://docs.mirotalk.com/mirotalk-lk/api/), shared by the server (src/routes/) and the browser
 // (public/js/infrastructure/api.ts) so the two can't drift apart. Types only: nothing here exists at run time.
-import type { ClientRecordingMode, ErrorCode } from './constants.ts';
+import type { ClientRecordingMode, ClientRecordingQuality, ErrorCode } from './constants.ts';
 import type { WaitingGuest } from './protocol.ts';
 import type { Moderation, ModerationKey, Spotlight, SpotlightType } from './room-meta.ts';
 
@@ -47,6 +47,7 @@ export interface JoinInfo {
     streaming: boolean;
     clientRecording: boolean;
     recordingUploads: boolean;
+    clientRecordingQuality: ClientRecordingQuality;
     captions: boolean;
     whiteboard: boolean;
     // Whether people are asked to rate the meeting once they leave it (FEEDBACK_ENABLED), and how.

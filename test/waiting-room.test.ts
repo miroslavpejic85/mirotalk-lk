@@ -266,6 +266,7 @@ const joinInfo = (joinToken: string): JoinInfo => ({
     streaming: false,
     clientRecording: false,
     recordingUploads: false,
+    clientRecordingQuality: '720p',
     captions: false,
     whiteboard: false,
     feedback: null,

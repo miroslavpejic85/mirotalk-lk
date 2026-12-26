@@ -62,6 +62,7 @@ function clientRecordingConfig(env: Env, rootDir: string) {
     return {
         enabled: toBool(env.CLIENT_RECORDING_ENABLED, true),
         uploads: toBool(env.CLIENT_RECORDING_UPLOADS, true),
+        quality: env.CLIENT_RECORDING_QUALITY || '720p',
         dir: path.resolve(rootDir, env.CLIENT_RECORDING_DIR || 'recordings'),
         maxBytes: toInt(env.CLIENT_RECORDING_MAX_MB, 4096) * MB,
         // Disk guards: uploads in progress at once, and the space always left free on the disk.

@@ -2,7 +2,7 @@
 // Builds the app's services from the configuration, each given only what it needs (the routes get them from
 // here, see routes/index.ts). Features that are turned off are null.
 import path from 'node:path';
-import { ROLE_ATTRIBUTE } from '../shared/constants.ts';
+import { CLIENT_RECORDING_QUALITIES, ROLE_ATTRIBUTE, isOneOf } from '../shared/constants.ts';
 import { OIDC_CALLBACK_PATH, uploadStaging } from './config.ts';
 import { createLogger } from './logger.ts';
 import { createAdmin } from './services/admin.ts';
@@ -268,7 +268,14 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         livekitUrl,
         issueToken,
         serverMedia: { recording: Boolean(recorder), streaming: Boolean(streamer), captions: Boolean(captions) },
-        clientRecording: { enabled: clientRecording, uploads: Boolean(uploads) },
+        clientRecording: {
+            enabled: clientRecording,
+            uploads: Boolean(uploads),
+            // Checked at startup (validateConfig).
+            quality: isOneOf(CLIENT_RECORDING_QUALITIES, config.clientRecording.quality)
+                ? config.clientRecording.quality
+                : '720p',
+        },
         whiteboardEnabled: Boolean(whiteboard),
         feedback: config.feedback?.enabled
             ? { minSeconds: config.feedback.minSeconds, url: config.feedback.url || null }

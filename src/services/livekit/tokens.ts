@@ -2,6 +2,7 @@
 import { randomBytes } from 'node:crypto';
 import { AccessToken } from 'livekit-server-sdk';
 import { ATTENDEE_ATTRIBUTE, AVATAR_ATTRIBUTE, ROLE_ATTRIBUTE, ROLES } from '../../../shared/constants.ts';
+import type { ClientRecordingQuality } from '../../../shared/constants.ts';
 import { publishSources } from './gateway.ts';
 import type { FeedbackSettings, JoinInfo } from '../../../shared/api.ts';
 
@@ -98,7 +99,7 @@ const NO_SERVER_MEDIA: ServerMedia = Object.freeze({ recording: false, streaming
 
 // Builds the response that lets a browser join a meeting (POST /api/token, or a guest let in from the waiting room).
 // `serverMedia`: what the server can do with the meeting's media (see ServerMedia). `clientRecording`: hosts may
-// record in their browser, and with `recordingUploads` upload the file to the server. `whiteboard`: hosts may open
+// record in their browser (in this `quality`), and with `recordingUploads` upload the file to the server. `whiteboard`: hosts may open
 // the shared whiteboard. `feedback`: everyone is asked to rate the meeting after leaving it. `attendance`: hosts
 // and co-hosts may download the attendance report. `attendee`: joined a
 // webinar as a view-only attendee. `e2ee`: the meeting is end-to-end encrypted.
@@ -106,7 +107,7 @@ export function createJoinIssuer({
     livekitUrl,
     issueToken,
     serverMedia,
-    clientRecording = { enabled: false, uploads: false },
+    clientRecording = { enabled: false, uploads: false, quality: '720p' },
     whiteboardEnabled = false,
     feedback = null,
     attendance = false,
@@ -114,7 +115,7 @@ export function createJoinIssuer({
     livekitUrl: string;
     issueToken: IssueToken;
     serverMedia: ServerMedia;
-    clientRecording?: { enabled: boolean; uploads: boolean };
+    clientRecording?: { enabled: boolean; uploads: boolean; quality: ClientRecordingQuality };
     whiteboardEnabled?: boolean;
     feedback?: FeedbackSettings | null;
     attendance?: boolean;
@@ -145,6 +146,7 @@ export function createJoinIssuer({
             ...(e2ee ? NO_SERVER_MEDIA : serverMedia),
             clientRecording: clientRecording.enabled,
             recordingUploads: clientRecording.enabled && clientRecording.uploads,
+            clientRecordingQuality: clientRecording.quality,
             whiteboard: whiteboardEnabled,
             feedback,
             attendance,

@@ -28,6 +28,7 @@ import type { WaitingRoomControls } from './host/waiting-room.ts';
 import type { WebinarControls } from './host/webinar.ts';
 import type { RoomGateway } from './livekit/gateway.ts';
 import type { ParticipantInfo, Room } from './livekit/sdk.ts';
+import type { RoomAccess } from './room-access.ts';
 import type { Ticket, Tickets } from './tickets.ts';
 import type { TicketRole } from '../../shared/constants.ts';
 
@@ -121,6 +122,7 @@ export function createAdmin({
     recording,
     waitingRoom,
     webinar,
+    roomAccess,
     tickets,
 }: {
     gateway: Pick<RoomGateway, 'getRoom' | 'listRooms' | 'listParticipants'>;
@@ -129,6 +131,7 @@ export function createAdmin({
     recording: Pick<RecordingControls, 'startServerRecording' | 'stopServerRecording'>;
     waitingRoom: Pick<WaitingRoomControls, 'setEnabled'>;
     webinar: Pick<WebinarControls, 'setWebinar'>;
+    roomAccess: Pick<RoomAccess, 'noteLinks'>;
     tickets: Pick<Tickets, 'issue'>;
 }) {
     async function runningRoom(name: string): Promise<Room> {
@@ -160,7 +163,11 @@ export function createAdmin({
         },
 
         // For a meeting that may not have started yet.
-        joinTicket: (name: string, role: TicketRole, maxAgeSec: number): Ticket => tickets.issue(name, role, maxAgeSec),
+        async joinTicket(name: string, role: TicketRole, maxAgeSec: number): Promise<Ticket> {
+            const ticket = tickets.issue(name, role, maxAgeSec);
+            await roomAccess.noteLinks(name, Date.parse(ticket.expiresAt));
+            return ticket;
+        },
 
         // Returns the meeting with its new settings. Moderation comes before webinar mode and the waiting room:
         // turning those off lets people in, with what the moderation settings allow them.

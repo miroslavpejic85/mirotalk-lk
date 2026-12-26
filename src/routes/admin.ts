@@ -39,10 +39,10 @@ export function createAdminRouter({
 
     // Body `{ role: 'host' | 'guest', name?, expiresIn? }`. The ticket is in the link's fragment, so it doesn't end up
     // in server logs or Referer headers.
-    router.post('/meetings/:room/links', (req, res) => {
+    router.post('/meetings/:room/links', async (req, res) => {
         const { room } = req.params;
         const { role, name, expiresIn } = parseLinkRequest(req.body);
-        const { ticket, expiresAt } = admin.joinTicket(room, role, expiresIn);
+        const { ticket, expiresAt } = await admin.joinTicket(room, role, expiresIn);
         const query = new URLSearchParams({ room, ...(name ? { name } : {}) });
         res.json({ role, url: `${publicOrigin(req)}/?${query.toString()}#ticket=${ticket}`, ticket, expiresAt });
     });

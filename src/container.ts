@@ -297,6 +297,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
               recording: host.recording,
               waitingRoom: host.waitingRoom,
               webinar: host.webinar,
+              roomAccess,
               tickets,
           })
         : null;

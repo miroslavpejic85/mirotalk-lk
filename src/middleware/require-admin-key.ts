@@ -5,11 +5,19 @@ import type { RequestHandler } from 'express';
 
 // The admin API is for other servers, not for people in a meeting: they send ADMIN_API_KEY
 // (Authorization: Bearer <key>), which may act on every meeting.
-export function createRequireAdminKey({ apiKey }: { apiKey: string }): RequestHandler {
-    return function requireAdminKey(req, _res, next) {
+// `wrongKeyLimiter` slows down guessing; it only counts wrong keys, so someone guessing can't use up the limit of the
+// server that has the right one.
+export function createRequireAdminKey({
+    apiKey,
+    wrongKeyLimiter,
+}: {
+    apiKey: string;
+    wrongKeyLimiter: RequestHandler;
+}): RequestHandler {
+    return function requireAdminKey(req, res, next) {
         const key = bearerToken(req);
-        if (!key) throw new HttpError(401, 'missingToken');
-        if (!apiKey || !safeEqual(key, apiKey)) throw new HttpError(401, 'invalidToken');
-        next();
+        if (apiKey && key && safeEqual(key, apiKey)) return next();
+        const refused = new HttpError(401, key ? 'invalidToken' : 'missingToken');
+        return wrongKeyLimiter(req, res, (err?: unknown) => next(err ?? refused));
     };
 }

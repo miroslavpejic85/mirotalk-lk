@@ -230,9 +230,11 @@ function feedbackErrors(cfg: Config): string[] {
 // OG_URL must be an http(s) URL; OG_IMAGE an http(s) URL or a path on this server.
 function openGraphErrors(cfg: Config): string[] {
     const og = cfg.openGraph;
-    if (!og?.enabled) return [];
     const errors: string[] = [];
-    if (og.url && !isHttpUrl(og.url)) errors.push('OG_URL must be an http:// or https:// URL');
+    // The admin API's links use it too, with or without link previews.
+    const urlUsed = og?.enabled || cfg.admin?.apiKey;
+    if (urlUsed && og?.url && !isHttpUrl(og.url)) errors.push('OG_URL must be an http:// or https:// URL');
+    if (!og?.enabled) return errors;
     if (!og.image || !(isHttpUrl(og.image) || /^\/(?!\/)/.test(og.image))) {
         errors.push('OG_IMAGE must be an http:// or https:// URL or a path starting with "/"');
     }
@@ -280,7 +282,13 @@ function adminErrors(cfg: Config): string[] {
     const apiKey = cfg.admin?.apiKey;
     if (!apiKey) return [];
     if (/\s/.test(apiKey)) return ['ADMIN_API_KEY must not contain spaces'];
-    return cfg.isProd && apiKey.length < 32 ? ['ADMIN_API_KEY must be at least 32 characters in production'] : [];
+    if (!cfg.isProd) return [];
+    if (apiKey.length < 32) return ['ADMIN_API_KEY must be at least 32 characters in production'];
+    // A placeholder or a repeated character is long enough, but easy to guess.
+    if (/change[-_]?me/i.test(apiKey) || new Set(apiKey).size < 8) {
+        return ['ADMIN_API_KEY must be random in production, e.g. from: openssl rand -hex 32'];
+    }
+    return [];
 }
 
 const VALIDATORS: ((cfg: Config) => string[])[] = [
@@ -337,6 +345,12 @@ export function configWarnings(cfg: Config): string[] {
         warnings.push(
             'TRUST_PROXY is off: behind a reverse proxy every user shares one rate limit and host sign-in cookies ' +
                 'are not marked Secure. Set it to the proxy\'s addresses, e.g. TRUST_PROXY="loopback, uniquelocal"',
+        );
+    }
+    if (cfg.admin?.apiKey && !cfg.openGraph?.url) {
+        warnings.push(
+            "OG_URL is empty: the admin API's join and download links use the address each request came to. Set it to " +
+                "the app's public address, e.g. OG_URL=https://meet.example.com",
         );
     }
     if (cfg.streaming?.enabled && !cfg.streaming.allowedHosts?.length) {

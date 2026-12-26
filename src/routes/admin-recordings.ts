@@ -1,9 +1,10 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { pipeline } from 'node:stream/promises';
 import { Router } from 'express';
-import { noStore } from '../util.ts';
+import { HttpError } from '../errors.ts';
+import { fieldOf, noStore } from '../util.ts';
 import { parseDownloadTime, parseRecordingQuery } from '../validation.ts';
-import type { Request, RequestHandler } from 'express';
+import type { NextFunction, Request, RequestHandler, Response } from 'express';
 import type { RecordingFiles } from '../services/recording-files.ts';
 
 // /api/admin/recordings: saved recordings, for other servers with ADMIN_API_KEY (services/recording-files.ts).
@@ -43,6 +44,19 @@ export function createAdminRecordingsRouter({
     return router;
 }
 
+// What to do when a file on disk couldn't be sent: answer, unless the answer had already begun or nobody waits for it.
+const sendFailed =
+    (res: Response, next: NextFunction) =>
+    (err: unknown): void => {
+        if (!err || res.headersSent || fieldOf(err, 'code') === 'ECONNABORTED') return;
+        res.removeHeader('Content-Type');
+        res.removeHeader('Content-Disposition');
+        const status = fieldOf(err, 'status');
+        if (status === 416) next(new HttpError(416, 'invalidRequest'));
+        else if (status === 404) next(new HttpError(404, 'notFound'));
+        else next(err);
+    };
+
 // GET /api/downloads/:file?token=...: a recording, for whoever has the link from the admin API. Parts of it can be
 // asked for (Range), so a player can seek and a download can be resumed.
 export function createDownloadsRouter({
@@ -54,7 +68,7 @@ export function createDownloadsRouter({
 }) {
     const router = Router();
 
-    router.get('/:file', limiter, noStore, async (req: Request<{ file: string }>, res) => {
+    router.get('/:file', limiter, noStore, async (req: Request<{ file: string }>, res, next) => {
         const { file } = req.params;
         const token = typeof req.query.token === 'string' ? req.query.token : '';
         const content = await recordings.download(file, token, req.get('range'));
@@ -62,7 +76,7 @@ export function createDownloadsRouter({
         // The link is the permission: another site may show the recording in its own player.
         res.set('Cross-Origin-Resource-Policy', 'cross-origin');
         if ('path' in content) {
-            res.sendFile(content.path, { dotfiles: 'allow', cacheControl: false });
+            res.sendFile(content.path, { dotfiles: 'allow', cacheControl: false }, sendFailed(res, next));
             return;
         }
         res.status(content.status).set(content.headers);

@@ -83,6 +83,8 @@ export const NOT_HOST = 'notHost';
 // for this long: two people joining at once with the same name can't both get in.
 export const NAME_HOLD_MS = 30_000;
 
+const linksKey = (roomName: string) => `join-links:${roomName}`;
+
 // Who may join a meeting, and who is its host. Admitting someone runs as one step per room (`store.exclusive`,
 // see room-meta-store.ts), so concurrent joins can't both claim the host role.
 // With `hostRequired` (host sign-in enabled), guests may only join while a host is in the meeting.
@@ -201,6 +203,18 @@ export function createRoomAccess({
         return identity;
     }
 
+    // While a room has join links (services/tickets.ts), someone without one can't start its meeting, or a guest could
+    // become host by leaving the ticket out of their link. Kept until the last of its links expires.
+    async function noteLinks(roomName: string, expiresAt: number): Promise<void> {
+        const until = Number(await kv.get(linksKey(roomName))) || 0;
+        if (expiresAt > until) await kv.set(linksKey(roomName), String(expiresAt), { px: expiresAt - now() });
+    }
+
+    // Whether someone who joins without a join link may start the meeting. With host sign-in, `mayStart` is only true
+    // for signed-in hosts, who always may.
+    const mayStartWithoutLink = async (roomName: string, mayStart: boolean): Promise<boolean> =>
+        mayStart && (hostRequired || !(await kv.get(linksKey(roomName))));
+
     // Whether guests can join right now.
     async function isOpen(roomName: string, room: Room | null | undefined, meta: RoomMeta): Promise<boolean> {
         return isRoomActive(room, meta) && (!hostRequired || (await hostPresent(roomName, meta)));
@@ -229,7 +243,7 @@ export function createRoomAccess({
             e2ee = false,
         }: AdmitRequest,
     ): Promise<Admission> {
-        const canStart = ticketRole ? ticketRole === 'host' : mayStart;
+        const canStart = ticketRole ? ticketRole === 'host' : await mayStartWithoutLink(roomName, mayStart);
         let existing = await gateway.getRoom(roomName);
         let meta = parseRoomMeta(existing?.metadata);
         if (existing && meetingLimit?.enabled && isMeetingOver(meta)) {
@@ -396,6 +410,8 @@ export function createRoomAccess({
             if (!room) return false;
             return hostPresent(roomName, parseRoomMeta(room.metadata));
         },
+        noteLinks: (roomName: string, expiresAt: number): Promise<void> =>
+            store.exclusive(roomName, () => noteLinks(roomName, expiresAt)),
         handOver,
         setCohost,
         addHost,

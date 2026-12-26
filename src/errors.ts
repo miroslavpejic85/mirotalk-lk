@@ -1,6 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { translate, translateFor } from './i18n.ts';
-import { createLogger } from './logger.ts';
+import { createLogger, loggedUrl } from './logger.ts';
 import { errorMessage, fieldOf } from './util.ts';
 import type { ErrorRequestHandler, Request, Response } from 'express';
 
@@ -67,6 +67,11 @@ export const errorHandler: ErrorRequestHandler = (err: unknown, req, res, _next)
         });
         return;
     }
-    log.error('Unhandled error', { method: req.method, path: req.originalUrl, requestId: req.id, error: err });
+    log.error('Unhandled error', {
+        method: req.method,
+        path: loggedUrl(req.originalUrl),
+        requestId: req.id,
+        error: err,
+    });
     res.status(500).json({ error: translateFor(req, 'internal'), ...(req.id ? { requestId: req.id } : {}) });
 };

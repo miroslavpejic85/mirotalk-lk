@@ -2,6 +2,7 @@
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
 import express from 'express';
+import { errorHandler } from '../src/errors.ts';
 import { configureLogger, createLogger, requestLogger } from '../src/logger.ts';
 
 const originalLog = console.log;
@@ -68,11 +69,40 @@ test('the request log leaves out the tokens of download links, and keeps other q
     assert(address && typeof address !== 'string');
     configureLogger({ level: 'info', format: 'json' });
     const lines = capture();
-    for (const url of ['/api/downloads/math.mp4?token=secret', '/api/admin/recordings?room=math']) {
+    for (const url of [
+        '/api/downloads/math.mp4?token=secret',
+        '/API/Downloads/math.mp4?token=secret',
+        '/api/admin/recordings?room=math',
+    ]) {
         await (await fetch(`http://127.0.0.1:${address.port}${url}`)).text();
     }
     assert.deepEqual(
         lines.map(([, line]) => JSON.parse(line).msg),
-        ['GET /api/downloads/math.mp4?…', 'GET /api/admin/recordings?room=math'],
+        ['GET /api/downloads/math.mp4?…', 'GET /API/Downloads/math.mp4?…', 'GET /api/admin/recordings?room=math'],
     );
+});
+
+test('an unexpected error is logged without the token of a download link', () => {
+    configureLogger({ level: 'error', format: 'json' });
+    const lines = capture();
+    const app = express();
+    const failing: express.RequestHandler = () => {
+        throw new Error('disk failed');
+    };
+    app.get('/api/downloads/:file', failing);
+    app.use(errorHandler);
+    return new Promise<void>((resolve, reject) => {
+        const server = app.listen(0, '127.0.0.1', () => {
+            const address = server.address();
+            assert(address && typeof address !== 'string');
+            fetch(`http://127.0.0.1:${address.port}/api/downloads/math.mp4?token=secret`)
+                .then((res) => {
+                    assert.equal(res.status, 500);
+                    assert.equal(lines.length, 1);
+                    assert.equal(JSON.parse(lines[0][1]).path, '/api/downloads/math.mp4?…');
+                })
+                .then(resolve, reject)
+                .finally(() => server.close());
+        });
+    });
 });

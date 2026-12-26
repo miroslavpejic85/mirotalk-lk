@@ -105,6 +105,9 @@ test('lists, downloads and deletes recordings on disk, and touches nothing else 
         const part = await fetch(url, { headers: { Range: 'bytes=2-4' } });
         assert.equal(part.status, 206);
         assert.equal(await part.text(), '234');
+        const beyond = await fetch(url, { headers: { Range: 'bytes=50-' } });
+        assert.equal(beyond.status, 416);
+        assert.match(beyond.headers.get('content-type') ?? '', /json/);
 
         // A link opens its own recording only.
         assert.equal((await fetch(url.replace(SERVER_FILE, CLIENT_FILE))).status, 403);

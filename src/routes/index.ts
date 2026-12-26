@@ -113,9 +113,9 @@ function mountAdminApi(
     );
     app.use(
         '/api/admin',
-        createLimiter('admin', { limit }),
         noStore,
-        createRequireAdminKey({ apiKey: config.admin.apiKey }),
+        createRequireAdminKey({ apiKey: config.admin.apiKey, wrongKeyLimiter: createLimiter('admin-wrong-key') }),
+        createLimiter('admin', { limit }),
         createAdminRouter({ admin, serverRecording: Boolean(recorder), publicOrigin }),
         createAdminRecordingsRouter({ recordings: recordingFiles, publicOrigin }),
     );

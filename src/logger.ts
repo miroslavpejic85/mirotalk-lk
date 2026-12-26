@@ -75,9 +75,12 @@ export function createLogger(scope: string): Logger {
 // link (routes/admin-recordings.ts) the token that opens it.
 const SECRET_QUERY_PATHS = [OIDC_CALLBACK_PATH, '/api/downloads/'];
 
-const loggedUrl = (url: string): string => {
+// A request's address as it may be logged. Routes ignore case, so this does too.
+export const loggedUrl = (url: string): string => {
     const i = url.indexOf('?');
-    return i >= 0 && SECRET_QUERY_PATHS.some((path) => url.startsWith(path)) ? `${url.slice(0, i)}?…` : url;
+    return i >= 0 && SECRET_QUERY_PATHS.some((path) => url.toLowerCase().startsWith(path))
+        ? `${url.slice(0, i)}?…`
+        : url;
 };
 
 // One line per API request: method, path, status and duration (never bodies or headers).

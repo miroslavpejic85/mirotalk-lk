@@ -290,10 +290,20 @@ test('validateConfig checks the error reporting DSN and sample rate when a DSN i
 
 test('ADMIN_API_KEY must be long in production, and one word', () => {
     const errors = (apiKey: string, isProd = true) => validateConfig({ ...config, isProd, admin: { apiKey } });
-    for (const good of ['', 'k'.repeat(32)]) assert.deepEqual(errors(good), [], good);
+    const random = '33a0f1c96be2d4785a1c0e9f7b6d2384';
+    for (const good of ['', random]) assert.deepEqual(errors(good), [], good);
+    for (const weak of ['k'.repeat(40), `change-me-${random}`]) assert.match(errors(weak)[0], /must be random/, weak);
     assert.deepEqual(errors('short', false), []);
     assert.match(errors('short')[0], /ADMIN_API_KEY must be at least 32/);
     assert.match(errors(`${'k'.repeat(32)} x`)[0], /must not contain spaces/);
+});
+
+test('the admin API needs to know the public address for its links', () => {
+    const openGraph = { ...config.openGraph, enabled: false, url: '' };
+    const cfg = { ...config, isProd: true, trustProxy: 'loopback', admin: { apiKey: 'x' }, openGraph };
+    assert.match(configWarnings(cfg)[0], /OG_URL is empty/);
+    assert.deepEqual(configWarnings({ ...cfg, openGraph: { ...openGraph, url: 'https://meet.example.com' } }), []);
+    assert.match(validateConfig({ ...cfg, isProd: false, openGraph: { ...openGraph, url: 'x' } })[0], /OG_URL must be/);
 });
 
 test('configWarnings flags risky production settings only', () => {

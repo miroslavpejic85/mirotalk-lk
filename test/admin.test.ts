@@ -139,6 +139,48 @@ test('a join link decides who is host: guests never are, even when they come fir
     });
 });
 
+test('once a room has join links, leaving out the ticket does not make anyone host', async (t) => {
+    const start = Date.now();
+    t.mock.timers.enable({ apis: ['Date'], now: start });
+    const roomService = fakeRoomService();
+    await withApp(withKey(), { roomService }, async (post, { base }) => {
+        const link = async (role: string, expiresIn: number) =>
+            (await callerFor(base)('POST', '/meetings/class/links', { body: { role, expiresIn } })).json.ticket;
+        const join = async (name: string, room: string, extra = {}) => {
+            const res = await post('/api/token', { name, room, ...extra });
+            const json = await res.json();
+            if (res.ok) roomService.connect(json);
+            return json;
+        };
+        await link('guest', 7200);
+        // A shorter link doesn't end the protection sooner.
+        const ticket = await link('host', 60);
+        assert.equal((await join('Sam', 'class')).code, 'MEETING_NOT_STARTED');
+        assert.equal((await join('Ann', 'another-room')).isHost, true);
+
+        assert.equal((await join('Teacher', 'class', { ticket })).isHost, true);
+        assert.equal((await join('Sam', 'class')).isHost, false);
+
+        // Everyone left: still not free to take.
+        await roomService.deleteRoom('class');
+        t.mock.timers.setTime(start + 7190_000);
+        assert.equal((await join('Sam', 'class')).code, 'MEETING_NOT_STARTED');
+        t.mock.timers.setTime(start + 7201_000);
+        assert.equal((await join('Sam', 'class')).isHost, true);
+    });
+});
+
+test('wrong keys are limited without using up the limit of the right one', async () => {
+    const cfg = { ...withKey(), rateLimit: { windowMs: 60_000, max: 2 } };
+    await withApp(cfg, { roomService: fakeRoomService() }, async (_post, { base }) => {
+        const call = callerFor(base);
+        const wrong = [];
+        for (let i = 0; i < 4; i++) wrong.push((await call('GET', '/meetings', { key: 'wrong' })).status);
+        assert.deepEqual(wrong, [401, 401, 429, 429]);
+        assert.equal((await call('GET', '/meetings')).status, 200);
+    });
+});
+
 test('a host link starts meetings without host sign-in; bad tickets are refused, not ignored', async (t) => {
     const roomService = fakeRoomService();
     let ticket = '';

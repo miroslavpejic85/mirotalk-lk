@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { EgressStatus, EncodingOptionsPreset } from 'livekit-server-sdk';
+import { EgressStatus, EncodingOptions, EncodingOptionsPreset } from 'livekit-server-sdk';
+import { validateConfig } from '../src/config.ts';
 import {
     config,
     fakeEgressClient,
@@ -99,6 +100,23 @@ test('recordings upload to S3 when configured', async () => {
         assert.equal(file.output.case === 's3' ? file.output.value.bucket : undefined, 'meetings');
         assert.equal(file.output.case === 's3' ? file.output.value.forcePathStyle : undefined, true);
     });
+});
+
+test('360p and 480p record small files, smoothly enough for a class', async () => {
+    const cases = { '360p': [640, 360, 300], '480p': [854, 480, 372] };
+    for (const [quality, [width, height, videoBitrate]] of Object.entries(cases)) {
+        const egress = fakeEgressClient();
+        const cfg = recordingConfig({ quality });
+        assert.deepEqual(validateConfig(cfg), []);
+        await withApp(cfg, { roomService: svc, egressClient: egress }, async (post) => {
+            const host = await (await post('/api/token', { name: 'Host', room: `rec-${quality}` })).json();
+            svc.connect(host);
+            assert.equal((await post('/api/host/recording/start', {}, host.token)).status, 200);
+            const { output, opts } = startedWith(egress.egresses[0]);
+            assert.ok(fileOutput(output).filepath.endsWith('.mp4'));
+            assert.deepEqual(opts.encodingOptions, new EncodingOptions({ width, height, framerate: 20, videoBitrate }));
+        });
+    }
 });
 
 test('recording start reports why the recorder failed', async () => {

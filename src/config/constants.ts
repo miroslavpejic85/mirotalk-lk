@@ -8,8 +8,8 @@ export const RECORDING_LAYOUTS: readonly string[] = [
     'grid-light',
     'speaker-light',
 ];
-// 720p uses about half the CPU of 1080p; audio-only is very cheap (no video encoding).
-export const RECORDING_QUALITIES: readonly string[] = ['720p', '1080p', 'audio'];
+// 720p uses about half the CPU of 1080p, 360p and 480p less, with much smaller files; audio-only is very cheap (no video encoding).
+export const RECORDING_QUALITIES: readonly string[] = ['360p', '480p', '720p', '1080p', 'audio'];
 export const STREAMING_QUALITIES: readonly string[] = ['720p', '1080p'];
 
 export const LOG_LEVELS: readonly string[] = ['debug', 'info', 'warn', 'error', 'silent'];

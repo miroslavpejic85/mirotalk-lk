@@ -1,5 +1,12 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-import { EgressStatus, EncodedFileOutput, EncodedFileType, EncodingOptionsPreset, S3Upload } from './livekit/sdk.ts';
+import {
+    EgressStatus,
+    EncodedFileOutput,
+    EncodedFileType,
+    EncodingOptions,
+    EncodingOptionsPreset,
+    S3Upload,
+} from './livekit/sdk.ts';
 import { HttpError } from '../errors.ts';
 import { createKeyedLock } from './rooms.ts';
 import { FINISHED, createEgressJobs, egressError, failureReason, isStreamEgress } from './livekit/egress.ts';
@@ -16,7 +23,7 @@ export type RecordingSettings = Pick<Config['recording'], 'layout' | 'quality' |
 };
 
 interface Quality {
-    options: { encodingOptions?: EncodingOptionsPreset; audioOnly?: boolean };
+    options: { encodingOptions?: EncodingOptions | EncodingOptionsPreset; audioOnly?: boolean };
     fileType: EncodedFileType;
     ext: string;
 }
@@ -24,8 +31,18 @@ interface Quality {
 const savedFiles = (info: EgressInfo): string[] =>
     (info.fileResults || []).map((f) => f.location || f.filename).filter(Boolean);
 
+// For small files: LiveKit has no presets below 720p. The video bitrate is in kbps. The sound isn't set, as egress's
+// AAC encoder ignores the bitrate it's given (it's about 130 kbps at every quality).
+const small = (width: number, height: number, videoBitrate: number): Quality => ({
+    options: { encodingOptions: new EncodingOptions({ width, height, framerate: 20, videoBitrate }) },
+    fileType: EncodedFileType.MP4,
+    ext: 'mp4',
+});
+
 // RECORDING_QUALITY -> egress encoding and file format.
 const QUALITY: Record<string, Quality> = {
+    '360p': small(640, 360, 300),
+    '480p': small(854, 480, 372),
     '720p': {
         options: { encodingOptions: EncodingOptionsPreset.H264_720P_30 },
         fileType: EncodedFileType.MP4,

@@ -85,7 +85,7 @@ services:
     # Recording and live streaming. Started only with `docker compose --profile recording up -d`; also set
     # RECORDING_ENABLED=true and / or STREAMING_ENABLED=true (a live stream costs about as much as a recording).
     # Local recordings land in ./recordings.
-    # Each concurrent recording needs ~2-4 vCPUs (less with RECORDING_QUALITY=720p or audio). The CPU cap keeps a
+    # Each concurrent recording needs ~2-4 vCPUs (less with a lower RECORDING_QUALITY). The CPU cap keeps a
     # recording from starving live calls on the same server; raise EGRESS_CPUS on bigger machines.
     egress:
         image: livekit/egress:v1.15.0

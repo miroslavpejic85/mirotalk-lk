@@ -5,6 +5,7 @@ export {
     EgressStatus,
     EncodedFileOutput,
     EncodedFileType,
+    EncodingOptions,
     EncodingOptionsPreset,
     S3Upload,
     StreamOutput,

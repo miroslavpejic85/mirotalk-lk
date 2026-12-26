@@ -105,6 +105,12 @@ function mountAdminApi(
     if (!admin || !recordingFiles) return;
     const publicOrigin = (req: Request) => requestOrigin(req, config.openGraph);
     const limit = config.rateLimit.max * 10;
+    // What the API can do (OpenAPI), for Swagger, Postman or code generators. Without the key, and from any site: it
+    // holds nothing secret, and such tools load it by its address.
+    app.get('/api/admin/openapi.json', createLimiter('openapi'), (_req, res) => {
+        res.set('Access-Control-Allow-Origin', '*');
+        res.sendFile('src/openapi/admin.json', { root: config.rootDir });
+    });
     app.use(
         '/api/admin',
         createLimiter('admin', { limit }),

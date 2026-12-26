@@ -9,8 +9,9 @@ For a production meeting app this already covers the essentials, and it's more c
 **Later** (bigger, but expected by larger teams):
 
 - [ ] **Join by phone (SIP)**: dial-in numbers through LiveKit SIP
-- [ ] **Scheduled & persistent rooms**: create a meeting ahead of time with a fixed link, host and settings
-- [ ] **Admin dashboard**: live rooms, participants and recordings, with the option to end a meeting
+- [ ] **Scheduled & persistent rooms**: create a meeting ahead of time with a fixed link, host and settings, from the app or the admin API. Needs a place to keep them that outlives the meeting (LiveKit's room metadata goes away with the room)
+- [ ] **Meeting history & usage statistics**: past meetings (when, how long, who joined, their recordings) and totals over time, through the admin API. Shares that store with Scheduled & persistent rooms; until then, webhooks can feed your own database
+- [ ] **Admin dashboard**: live rooms, participants and recordings, with the option to end a meeting. Builds on the admin API
 - [ ] **Webinar Q&A**: attendees ask questions, everyone can upvote them, and the host answers them live or dismisses them, part of webinar mode
 - [ ] **Polls**: the host asks a question with several answers, everyone votes (optionally anonymous) and sees the live results, with export afterwards. Needs the results kept somewhere so they survive the host reconnecting (shares that store with Webinar Q&A)
 - [ ] **Voice assistant ("Talk to MiroTalk")**: a LiveKit agent that understands plain speech ("turn off my camera and read me the last messages"), runs app actions in your browser through LiveKit RPC and answers out loud. Works with an OpenAI-compatible LLM (cloud or self-hosted, e.g. Ollama) and self-hosted text-to-speech. Builds on Voice commands and the AI meeting summary's LLM setup

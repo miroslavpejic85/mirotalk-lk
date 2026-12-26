@@ -202,6 +202,8 @@ src/                    Node/Express server
   locales/<lang>/       server translations (errors.json)
   validation.ts         request parsing & input validation (every route's body checks go through here)
   util.ts               small helpers for routes and services (reading untrusted JSON, bearer token, no-store)
+  openapi/admin.json    the admin API's OpenAPI description, served at /api/admin/openapi.json; update it with the
+                        routes (test/openapi.test.ts compares them)
   middleware/
     security.ts         Helmet CSP & Permissions-Policy
     require-admin-key.ts  the admin API's key (ADMIN_API_KEY)

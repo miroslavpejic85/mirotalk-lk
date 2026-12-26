@@ -1,0 +1,1138 @@
+{
+  "openapi": "3.0.3",
+  "info": {
+    "title": "MiroTalk LK admin API",
+    "version": "1.0.0",
+    "description": "Lets another server (an LMS, a CRM, your own dashboard...) make join links for hosts and guests, see and manage the running meetings, and download and delete recordings. It is on when ADMIN_API_KEY is set. Keep the key on your server: whoever has it controls every meeting.",
+    "license": {
+      "name": "AGPL-3.0-only",
+      "url": "https://www.gnu.org/licenses/agpl-3.0.html"
+    }
+  },
+  "externalDocs": {
+    "description": "Documentation",
+    "url": "https://docs.mirotalk.com/mirotalk-lk/api/#admin-api"
+  },
+  "servers": [
+    {
+      "url": "/api/admin"
+    }
+  ],
+  "security": [
+    {
+      "adminKey": []
+    }
+  ],
+  "tags": [
+    {
+      "name": "Meetings",
+      "description": "Running meetings, and join links for meetings that may not have started yet"
+    },
+    {
+      "name": "Participants",
+      "description": "People in a running meeting"
+    },
+    {
+      "name": "Recordings",
+      "description": "Recording a meeting on the server, and saved recordings"
+    }
+  ],
+  "paths": {
+    "/meetings": {
+      "get": {
+        "tags": ["Meetings"],
+        "operationId": "listMeetings",
+        "summary": "List the running meetings",
+        "description": "`participants` is LiveKit's own count, which can be several seconds behind.",
+        "responses": {
+          "200": {
+            "description": "The running meetings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["meetings"],
+                  "properties": {
+                    "meetings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/Meeting"
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/meetings/{room}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room"
+        }
+      ],
+      "get": {
+        "tags": ["Meetings"],
+        "operationId": "getMeeting",
+        "summary": "Show a meeting and who is in it",
+        "responses": {
+          "200": {
+            "description": "The meeting",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/MeetingDetails"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "patch": {
+        "tags": ["Meetings"],
+        "operationId": "updateMeeting",
+        "summary": "Change a running meeting's settings",
+        "description": "Only the settings you send change. As when a host does it, turning the waiting room off lets everyone waiting in, and turning webinar mode off brings everyone on stage.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/MeetingChanges"
+              },
+              "example": {
+                "password": "algebra",
+                "waitingRoom": true,
+                "moderation": {
+                  "chatOff": true
+                }
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The meeting with its new settings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["meeting"],
+                  "properties": {
+                    "meeting": {
+                      "$ref": "#/components/schemas/Meeting"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Meetings"],
+        "operationId": "endMeeting",
+        "summary": "End the meeting for everyone",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/meetings/{room}/links": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room"
+        }
+      ],
+      "post": {
+        "tags": ["Meetings"],
+        "operationId": "createJoinLink",
+        "summary": "Make a join link for a host or a guest",
+        "description": "A `host` link starts the meeting, or joins it as host. With a `guest` link nobody becomes host: whoever comes early waits until the meeting starts. The link works for anyone who has it until it expires, so make one per person.",
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/JoinLinkRequest"
+              },
+              "example": {
+                "role": "host",
+                "name": "Ms. Rossi",
+                "expiresIn": 7200
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "The link",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/JoinLink"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/meetings/{room}/participants/{identity}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room"
+        },
+        {
+          "$ref": "#/components/parameters/identity"
+        }
+      ],
+      "delete": {
+        "tags": ["Participants"],
+        "operationId": "removeParticipant",
+        "summary": "Remove someone, hosts included",
+        "description": "They can join again, as when a host removes them.",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/meetings/{room}/participants/{identity}/mute": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room"
+        },
+        {
+          "$ref": "#/components/parameters/identity"
+        }
+      ],
+      "post": {
+        "tags": ["Participants"],
+        "operationId": "muteParticipant",
+        "summary": "Mute someone's microphone",
+        "description": "They can unmute themselves.",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "muted"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "muted": {
+                      "type": "integer",
+                      "description": "How many microphones were muted (0: already muted)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/meetings/{room}/participants/{identity}/camera-off": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room"
+        },
+        {
+          "$ref": "#/components/parameters/identity"
+        }
+      ],
+      "post": {
+        "tags": ["Participants"],
+        "operationId": "turnOffCamera",
+        "summary": "Turn off someone's camera",
+        "description": "They can turn it back on.",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "stopped"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "stopped": {
+                      "type": "integer",
+                      "description": "How many cameras were turned off (0: already off)"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/meetings/{room}/recording/start": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room"
+        }
+      ],
+      "post": {
+        "tags": ["Recordings"],
+        "operationId": "startRecording",
+        "summary": "Start recording a meeting on the server",
+        "description": "Everyone in the meeting sees that it is recorded. The answer can take up to 30 seconds. 409 if it is already being recorded or is end-to-end encrypted.",
+        "responses": {
+          "200": {
+            "description": "The recording started",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "egressId", "active"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "egressId": {
+                      "type": "string",
+                      "description": "The recording's `id` in webhooks"
+                    },
+                    "active": {
+                      "type": "boolean",
+                      "description": "false: it is still starting"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/meetings/{room}/recording/stop": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/room"
+        }
+      ],
+      "post": {
+        "tags": ["Recordings"],
+        "operationId": "stopRecording",
+        "summary": "Stop the server recording and save it",
+        "description": "The answer can take up to 30 seconds. 409 if the server is not recording the meeting.",
+        "responses": {
+          "200": {
+            "description": "The recording stopped",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["ok", "stopped", "files", "finalizing"],
+                  "properties": {
+                    "ok": {
+                      "type": "boolean",
+                      "enum": [true]
+                    },
+                    "stopped": {
+                      "type": "integer"
+                    },
+                    "files": {
+                      "type": "array",
+                      "items": {
+                        "type": "string"
+                      }
+                    },
+                    "finalizing": {
+                      "type": "boolean",
+                      "description": "true: the file is not ready yet, wait for the `recording.finished` webhook"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "409": {
+            "$ref": "#/components/responses/Conflict"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/recordings": {
+      "get": {
+        "tags": ["Recordings"],
+        "operationId": "listRecordings",
+        "summary": "List the saved recordings, newest first",
+        "parameters": [
+          {
+            "name": "room",
+            "in": "query",
+            "description": "Only this room",
+            "schema": {
+              "$ref": "#/components/schemas/RoomName"
+            }
+          },
+          {
+            "name": "limit",
+            "in": "query",
+            "schema": {
+              "type": "integer",
+              "minimum": 1,
+              "maximum": 1000,
+              "default": 100
+            }
+          },
+          {
+            "name": "offset",
+            "in": "query",
+            "description": "How many to skip",
+            "schema": {
+              "type": "integer",
+              "minimum": 0,
+              "default": 0
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recordings",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["recordings", "total"],
+                  "properties": {
+                    "recordings": {
+                      "type": "array",
+                      "items": {
+                        "$ref": "#/components/schemas/SavedRecording"
+                      }
+                    },
+                    "total": {
+                      "type": "integer",
+                      "description": "How many there are in all"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    },
+    "/recordings/{file}": {
+      "parameters": [
+        {
+          "$ref": "#/components/parameters/file"
+        }
+      ],
+      "get": {
+        "tags": ["Recordings"],
+        "operationId": "getRecording",
+        "summary": "Show a recording and get a link to download it",
+        "parameters": [
+          {
+            "name": "expiresIn",
+            "in": "query",
+            "description": "How long the link works, in seconds",
+            "schema": {
+              "type": "integer",
+              "minimum": 60,
+              "maximum": 604800,
+              "default": 3600
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "The recording",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "type": "object",
+                  "required": ["recording", "downloadUrl", "expiresAt"],
+                  "properties": {
+                    "recording": {
+                      "$ref": "#/components/schemas/SavedRecording"
+                    },
+                    "downloadUrl": {
+                      "type": "string",
+                      "format": "uri",
+                      "description": "Works without the key until `expiresAt`, for downloading or as the source of a video player"
+                    },
+                    "expiresAt": {
+                      "type": "string",
+                      "format": "date-time"
+                    }
+                  }
+                }
+              }
+            }
+          },
+          "400": {
+            "$ref": "#/components/responses/BadRequest"
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      },
+      "delete": {
+        "tags": ["Recordings"],
+        "operationId": "deleteRecording",
+        "summary": "Delete a recording for good",
+        "responses": {
+          "200": {
+            "description": "Done",
+            "content": {
+              "application/json": {
+                "schema": {
+                  "$ref": "#/components/schemas/Ok"
+                }
+              }
+            }
+          },
+          "401": {
+            "$ref": "#/components/responses/Unauthorized"
+          },
+          "404": {
+            "$ref": "#/components/responses/NotFound"
+          },
+          "429": {
+            "$ref": "#/components/responses/TooManyRequests"
+          },
+          "503": {
+            "$ref": "#/components/responses/Unavailable"
+          }
+        }
+      }
+    }
+  },
+  "components": {
+    "securitySchemes": {
+      "adminKey": {
+        "type": "http",
+        "scheme": "bearer",
+        "description": "ADMIN_API_KEY"
+      }
+    },
+    "parameters": {
+      "room": {
+        "name": "room",
+        "in": "path",
+        "required": true,
+        "schema": {
+          "$ref": "#/components/schemas/RoomName"
+        }
+      },
+      "identity": {
+        "name": "identity",
+        "in": "path",
+        "required": true,
+        "description": "The participant's `identity` (GET /meetings/{room})",
+        "schema": {
+          "type": "string",
+          "maxLength": 128
+        }
+      },
+      "file": {
+        "name": "file",
+        "in": "path",
+        "required": true,
+        "description": "The last part of `files[].filename` in the `recording.finished` webhook",
+        "schema": {
+          "type": "string"
+        },
+        "example": "math-7f3k2-2026-01-01T100500.mp4"
+      }
+    },
+    "responses": {
+      "BadRequest": {
+        "description": "Something in the request is missing or not valid",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unauthorized": {
+        "description": "The key is missing or wrong",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "NotFound": {
+        "description": "The meeting isn't running, or there is no such person or recording",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Conflict": {
+        "description": "Not possible right now, see the operation's description",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "TooManyRequests": {
+        "description": "Too many requests: wait a moment",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      },
+      "Unavailable": {
+        "description": "LiveKit, the recorder or the recordings' storage can't be reached, or recording is off",
+        "content": {
+          "application/json": {
+            "schema": {
+              "$ref": "#/components/schemas/Error"
+            }
+          }
+        }
+      }
+    },
+    "schemas": {
+      "RoomName": {
+        "type": "string",
+        "pattern": "^[A-Za-z0-9_-]{1,64}$",
+        "example": "math-7f3k2"
+      },
+      "Ok": {
+        "type": "object",
+        "required": ["ok"],
+        "properties": {
+          "ok": {
+            "type": "boolean",
+            "enum": [true]
+          }
+        }
+      },
+      "Error": {
+        "type": "object",
+        "required": ["error"],
+        "properties": {
+          "error": {
+            "type": "string",
+            "description": "For people, in the language of Accept-Language"
+          },
+          "code": {
+            "type": "string",
+            "description": "For programs; only some errors have one"
+          }
+        }
+      },
+      "Moderation": {
+        "type": "object",
+        "required": [
+          "joinMuted",
+          "joinCameraOff",
+          "screenShareHostsOnly",
+          "chatOff",
+          "privateChatOff",
+          "annotateHostsOnly",
+          "whiteboardHostsOnly"
+        ],
+        "properties": {
+          "joinMuted": {
+            "type": "boolean",
+            "description": "People join with their microphone off"
+          },
+          "joinCameraOff": {
+            "type": "boolean",
+            "description": "People join with their camera off"
+          },
+          "screenShareHostsOnly": {
+            "type": "boolean",
+            "description": "Only hosts share their screen"
+          },
+          "chatOff": {
+            "type": "boolean",
+            "description": "Only hosts write in the chat"
+          },
+          "privateChatOff": {
+            "type": "boolean",
+            "description": "Private messages only to hosts"
+          },
+          "annotateHostsOnly": {
+            "type": "boolean",
+            "description": "Only hosts draw on a shared screen"
+          },
+          "whiteboardHostsOnly": {
+            "type": "boolean",
+            "description": "Only hosts draw on the whiteboard"
+          }
+        }
+      },
+      "Meeting": {
+        "type": "object",
+        "required": [
+          "name",
+          "sid",
+          "participants",
+          "startedAt",
+          "endsAt",
+          "locked",
+          "closed",
+          "waitingRoom",
+          "webinar",
+          "moderation",
+          "e2ee"
+        ],
+        "properties": {
+          "name": {
+            "$ref": "#/components/schemas/RoomName"
+          },
+          "sid": {
+            "type": "string",
+            "description": "LiveKit's id of this meeting: a new one each time the room is used"
+          },
+          "participants": {
+            "type": "integer"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "endsAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true,
+            "description": "When MAX_MEETING_MINUTES ends it"
+          },
+          "locked": {
+            "type": "boolean",
+            "description": "It has a password"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "A host locked it: nobody new can join"
+          },
+          "waitingRoom": {
+            "type": "boolean"
+          },
+          "webinar": {
+            "type": "boolean"
+          },
+          "moderation": {
+            "$ref": "#/components/schemas/Moderation"
+          },
+          "e2ee": {
+            "type": "boolean",
+            "description": "End-to-end encrypted"
+          }
+        }
+      },
+      "MeetingDetails": {
+        "type": "object",
+        "required": ["meeting", "recording", "streaming", "participants"],
+        "properties": {
+          "meeting": {
+            "$ref": "#/components/schemas/Meeting"
+          },
+          "recording": {
+            "type": "object",
+            "required": ["id", "method", "startedAt"],
+            "properties": {
+              "id": {
+                "type": "string"
+              },
+              "method": {
+                "type": "string",
+                "enum": ["server", "client"],
+                "description": "`client`: in a host's browser"
+              },
+              "startedAt": {
+                "type": "string",
+                "format": "date-time",
+                "nullable": true
+              }
+            },
+            "nullable": true,
+            "description": "The recording in progress, or null"
+          },
+          "streaming": {
+            "type": "boolean",
+            "description": "Streamed live to a platform"
+          },
+          "participants": {
+            "type": "array",
+            "items": {
+              "$ref": "#/components/schemas/Participant"
+            }
+          }
+        }
+      },
+      "MeetingChanges": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string",
+            "maxLength": 64,
+            "description": "4 to 64 characters, or empty for no password"
+          },
+          "closed": {
+            "type": "boolean",
+            "description": "Nobody new can join"
+          },
+          "waitingRoom": {
+            "type": "boolean"
+          },
+          "webinar": {
+            "type": "boolean"
+          },
+          "moderation": {
+            "type": "object",
+            "properties": {
+              "joinMuted": {
+                "type": "boolean",
+                "description": "People join with their microphone off"
+              },
+              "joinCameraOff": {
+                "type": "boolean",
+                "description": "People join with their camera off"
+              },
+              "screenShareHostsOnly": {
+                "type": "boolean",
+                "description": "Only hosts share their screen"
+              },
+              "chatOff": {
+                "type": "boolean",
+                "description": "Only hosts write in the chat"
+              },
+              "privateChatOff": {
+                "type": "boolean",
+                "description": "Private messages only to hosts"
+              },
+              "annotateHostsOnly": {
+                "type": "boolean",
+                "description": "Only hosts draw on a shared screen"
+              },
+              "whiteboardHostsOnly": {
+                "type": "boolean",
+                "description": "Only hosts draw on the whiteboard"
+              }
+            },
+            "minProperties": 1
+          }
+        },
+        "minProperties": 1
+      },
+      "Participant": {
+        "type": "object",
+        "required": ["identity", "name", "role", "attendee", "joinedAt", "microphone", "camera", "screenShare"],
+        "properties": {
+          "identity": {
+            "type": "string"
+          },
+          "name": {
+            "type": "string"
+          },
+          "role": {
+            "type": "string",
+            "enum": ["host", "cohost", null],
+            "nullable": true
+          },
+          "attendee": {
+            "type": "boolean",
+            "description": "A view-only webinar attendee"
+          },
+          "joinedAt": {
+            "type": "string",
+            "format": "date-time",
+            "nullable": true
+          },
+          "microphone": {
+            "type": "boolean"
+          },
+          "camera": {
+            "type": "boolean"
+          },
+          "screenShare": {
+            "type": "boolean"
+          }
+        }
+      },
+      "JoinLinkRequest": {
+        "type": "object",
+        "required": ["role"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["host", "guest"]
+          },
+          "name": {
+            "type": "string",
+            "description": "Fills in the lobby; people can still change it"
+          },
+          "expiresIn": {
+            "type": "integer",
+            "minimum": 60,
+            "maximum": 2592000,
+            "default": 86400,
+            "description": "In seconds"
+          }
+        }
+      },
+      "JoinLink": {
+        "type": "object",
+        "required": ["role", "url", "ticket", "expiresAt"],
+        "properties": {
+          "role": {
+            "type": "string",
+            "enum": ["host", "guest"]
+          },
+          "url": {
+            "type": "string",
+            "format": "uri"
+          },
+          "ticket": {
+            "type": "string",
+            "description": "The part of `url` that gives the role, for POST /api/token in your own client"
+          },
+          "expiresAt": {
+            "type": "string",
+            "format": "date-time"
+          }
+        }
+      },
+      "SavedRecording": {
+        "type": "object",
+        "required": ["file", "size", "room", "method", "startedAt", "storage"],
+        "properties": {
+          "file": {
+            "type": "string"
+          },
+          "size": {
+            "type": "integer",
+            "format": "int64",
+            "description": "In bytes"
+          },
+          "room": {
+            "$ref": "#/components/schemas/RoomName"
+          },
+          "method": {
+            "type": "string",
+            "enum": ["server", "client"],
+            "description": "`client`: made in a host's browser and uploaded"
+          },
+          "startedAt": {
+            "type": "string",
+            "format": "date-time"
+          },
+          "storage": {
+            "type": "string",
+            "enum": ["local", "s3"]
+          }
+        }
+      }
+    }
+  }
+}

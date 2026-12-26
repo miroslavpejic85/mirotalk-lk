@@ -5,6 +5,7 @@ import path from 'node:path';
 import { ROLE_ATTRIBUTE } from '../shared/constants.ts';
 import { OIDC_CALLBACK_PATH, uploadStaging } from './config.ts';
 import { createLogger } from './logger.ts';
+import { createAdmin } from './services/admin.ts';
 import { createAttendance } from './services/attendance.ts';
 import { createCaptions } from './services/captions.ts';
 import { createCheckTokenIssuer } from './services/livekit/connection-check.ts';
@@ -274,6 +275,16 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         issueJoin,
     });
 
+    // The admin API for other servers, only with ADMIN_API_KEY.
+    const admin = config.admin?.apiKey
+        ? createAdmin({
+              gateway,
+              meeting: host.meeting,
+              participants: host.participants,
+              recording: host.recording,
+          })
+        : null;
+
     const probe = createLivekitProbe({
         roomService: livekit.rooms,
         egressClient: livekit.egress,
@@ -319,6 +330,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         roomAccess,
         issueJoin,
         host,
+        admin,
         probe,
         metrics,
         feedback,

@@ -204,6 +204,7 @@ src/                    Node/Express server
   util.ts               small helpers for routes and services (reading untrusted JSON, bearer token, no-store)
   middleware/
     security.ts         Helmet CSP & Permissions-Policy
+    require-admin-key.ts  the admin API's key (ADMIN_API_KEY)
     require-host.ts     host / co-host authorization (caller's LiveKit token + current role)
     require-participant.ts  verifies a participant's own LiveKit token (raise hand)
     request-id.ts       X-Request-Id on every API request and answer (in the request log and 500 answers)
@@ -224,6 +225,7 @@ src/                    Node/Express server
     hand.ts             POST /api/hand (raise / lower your own hand)
     feedback.ts         POST /api/feedback (rate the meeting you just left, with its token)
     attendance.ts       GET /api/attendance (the attendance report of the meeting you're in or left, as its host)
+    admin.ts            /api/admin/* for other servers (with ADMIN_API_KEY): running meetings, people, recording
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
     webhooks.ts         POST /api/webhooks/livekit (events from LiveKit), /transcript (the captions agent's
                         transcript and summary)
@@ -234,10 +236,12 @@ src/                    Node/Express server
                         HttpErrors), clients.ts (API clients, token verifier, webhook receiver), tokens.ts (access
                         tokens), egress.ts (what recording and live streaming share: statuses, errors, stream vs.
                         file jobs), connection-check.ts (the lobby's network check), signed-body.ts (checks requests
-                        signed like LiveKit's webhooks), sdk.ts (SDK types others use)
+                        signed like LiveKit's webhooks), times.ts (LiveKit's times as dates), sdk.ts (SDK types
+                        others use)
     host/               what hosts and co-hosts do, one service per area (routes/host/ checks who may):
                         participants, roles, meeting (settings, end), webinar, recording (server and in-browser),
                         streaming (+ LiveKit's egress_ended), waiting-room (letting guests in); helpers.ts
+    admin.ts            the admin API: running meetings for other servers, acting on them through host/
     rooms.ts            room password hashing, host keys, per-room lock
     room-settings.ts    settings hosts change during a meeting, kept in the room metadata
     room-meta-store.ts  read-modify-write of the room metadata, serialized per room

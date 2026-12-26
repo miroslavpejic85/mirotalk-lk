@@ -66,6 +66,13 @@ export const isServiceParticipant = (p: Pick<ParticipantInfo, 'kind'>): boolean 
 const liveTracks = (participant: ParticipantInfo, source: TrackSource): TrackInfo[] =>
     (participant.tracks || []).filter((t) => t.source === source && !t.muted);
 
+// What a participant is sending right now (muted counts as off).
+export const publishedMedia = (participant: ParticipantInfo) => ({
+    microphone: liveTracks(participant, TrackSource.MICROPHONE).length > 0,
+    camera: liveTracks(participant, TrackSource.CAMERA).length > 0,
+    screenShare: liveTracks(participant, TrackSource.SCREEN_SHARE).length > 0,
+});
+
 // Thin wrapper over LiveKit's RoomServiceClient that maps SDK failures to HttpErrors.
 export function createRoomGateway(
     roomService: RoomService,

@@ -4,9 +4,11 @@ import { rateLimit } from 'express-rate-limit';
 import { ROLES } from '../../shared/constants.ts';
 import { notFoundApi } from '../errors.ts';
 import { translateFor } from '../i18n.ts';
+import { createRequireAdminKey } from '../middleware/require-admin-key.ts';
 import { createRequireHost } from '../middleware/require-host.ts';
 import { createRequireParticipant } from '../middleware/require-participant.ts';
 import { createRequireUnencrypted } from '../middleware/require-unencrypted.ts';
+import { createAdminRouter } from './admin.ts';
 import { createAttendanceRouter } from './attendance.ts';
 import { createAuthRouter } from './auth.ts';
 import { createConnectionCheckRouter } from './connection-check.ts';
@@ -189,6 +191,18 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
                 roomAccess,
                 requireParticipant,
                 limiter: createLimiter('attendance'),
+            }),
+        );
+    }
+    // Another server calls this for everyone it serves, from one address.
+    if (services.admin) {
+        app.use(
+            '/api/admin',
+            createAdminRouter({
+                admin: services.admin,
+                serverRecording: Boolean(services.recorder),
+                requireAdminKey: createRequireAdminKey({ apiKey: config.admin.apiKey }),
+                limiter: createLimiter('admin', { limit: config.rateLimit.max * 10 }),
             }),
         );
     }

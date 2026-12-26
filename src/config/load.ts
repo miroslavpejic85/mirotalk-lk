@@ -168,6 +168,10 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
             secret: env.WEBHOOK_SECRET || '',
             events: env.WEBHOOK_EVENTS ? csv(env.WEBHOOK_EVENTS) : DEFAULT_WEBHOOK_EVENTS,
         },
+        // The admin API (/api/admin) lets other servers see and manage every running meeting with this key. Empty = off.
+        admin: {
+            apiKey: env.ADMIN_API_KEY || '',
+        },
         metrics: metricsConfig(env),
         // Who joined and left each meeting, and when (from LiveKit's participant webhooks), kept for a day for its
         // hosts and co-hosts to download as a CSV file.

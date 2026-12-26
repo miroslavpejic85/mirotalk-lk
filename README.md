@@ -154,7 +154,7 @@ The user guides live at **[docs.mirotalk.com/mirotalk-lk](https://docs.mirotalk.
 | [Live captions](https://docs.mirotalk.com/mirotalk-lk/captions/)                    | Captions agent with self-hosted Whisper, OpenAI or Deepgram, translated captions and the AI meeting summary |
 | [Integration](https://docs.mirotalk.com/mirotalk-lk/integration/)                   | Embed meetings in your site, lobby links, support widget                                                    |
 | [Webhooks](https://docs.mirotalk.com/mirotalk-lk/webhooks/)                         | Room, participant, recording, live stream, feedback and transcript events                                   |
-| [HTTP API](https://docs.mirotalk.com/mirotalk-lk/api/)                              | Token, host, waiting room, attendance and webhook endpoints                                                 |
+| [HTTP API](https://docs.mirotalk.com/mirotalk-lk/api/)                              | Token, host, waiting room, attendance, admin and webhook endpoints                                          |
 | [FAQ](https://docs.mirotalk.com/mirotalk-lk/faq/)                                   | Short answers to common questions and troubleshooting                                                       |
 
 </details>

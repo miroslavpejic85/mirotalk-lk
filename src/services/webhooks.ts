@@ -8,9 +8,10 @@ import { roleIn } from './admission.ts';
 import { isCheckRoom } from './livekit/connection-check.ts';
 import { isStreamEgress, withoutUrls } from './livekit/egress.ts';
 import { isServiceParticipant } from './livekit/gateway.ts';
+import { fromNanos, fromSeconds, joinedAtOf } from './livekit/times.ts';
 import { fieldOf } from '../util.ts';
 import type { Logger } from '../logger.ts';
-import type { EgressInfo, ParticipantInfo, WebhookEvent } from './livekit/sdk.ts';
+import type { EgressInfo, WebhookEvent } from './livekit/sdk.ts';
 import type { SavedRecording, StartedRecording } from './recording-uploads/types.ts';
 
 // What the app's webhooks send (https://docs.mirotalk.com/mirotalk-lk/webhooks/).
@@ -106,22 +107,11 @@ export type AppEvent = { id: string; timestamp: string | null; room: WebhookRoom
     | { event: typeof TRANSCRIPT_EVENT; transcript: WebhookTranscript }
 );
 
-// LiveKit's numbers (protobuf int64 are bigints).
-type LivekitTime = bigint | number | undefined;
-
 const USER_AGENT = 'mirotalk-lk-webhooks/1';
 
-// LiveKit times: Room.creationTime and WebhookEvent.createdAt are in seconds, egress times in nanoseconds.
-const fromSeconds = (s: LivekitTime): Date | null => (Number(s) > 0 ? new Date(Number(s) * 1000) : null);
-const fromNanos = (ns: LivekitTime): Date | null =>
-    ns !== undefined && Number(ns) > 0 ? new Date(Number(BigInt(ns) / 1_000_000n)) : null;
 const iso = (date: Date | null | undefined): string | null => date?.toISOString() ?? null;
 const secondsBetween = (start: Date | null, end: Date | null): number | null =>
     start && end ? Math.max(0, Math.round((end.getTime() - start.getTime()) / 1000)) : null;
-
-// ParticipantInfo.joinedAtMs is newer than joinedAt (seconds); older LiveKit servers send only the latter.
-const joinedAtOf = (p: ParticipantInfo): Date | null =>
-    Number(p.joinedAtMs) > 0 ? new Date(Number(p.joinedAtMs)) : fromSeconds(p.joinedAt);
 
 // EGRESS_LIMIT_REACHED -> "limit_reached"
 const egressStatus = (status: EgressStatus): string =>

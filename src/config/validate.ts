@@ -276,6 +276,13 @@ function webhookErrors(cfg: Config): string[] {
     return errors;
 }
 
+function adminErrors(cfg: Config): string[] {
+    const apiKey = cfg.admin?.apiKey;
+    if (!apiKey) return [];
+    if (/\s/.test(apiKey)) return ['ADMIN_API_KEY must not contain spaces'];
+    return cfg.isProd && apiKey.length < 32 ? ['ADMIN_API_KEY must be at least 32 characters in production'] : [];
+}
+
 const VALIDATORS: ((cfg: Config) => string[])[] = [
     livekitErrors,
     trustProxyErrors,
@@ -296,6 +303,7 @@ const VALIDATORS: ((cfg: Config) => string[])[] = [
     brandingErrors,
     errorReportingErrors,
     webhookErrors,
+    adminErrors,
 ];
 
 export const validateConfig = (cfg: Config): string[] => VALIDATORS.flatMap((validate) => validate(cfg));

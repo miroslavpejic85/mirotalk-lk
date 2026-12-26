@@ -288,6 +288,14 @@ test('validateConfig checks the error reporting DSN and sample rate when a DSN i
     assert.equal(validateConfig({ ...config, errorReporting: { ...errorReporting, sampleRate: 1.5 } }).length, 1);
 });
 
+test('ADMIN_API_KEY must be long in production, and one word', () => {
+    const errors = (apiKey: string, isProd = true) => validateConfig({ ...config, isProd, admin: { apiKey } });
+    for (const good of ['', 'k'.repeat(32)]) assert.deepEqual(errors(good), [], good);
+    assert.deepEqual(errors('short', false), []);
+    assert.match(errors('short')[0], /ADMIN_API_KEY must be at least 32/);
+    assert.match(errors(`${'k'.repeat(32)} x`)[0], /must not contain spaces/);
+});
+
 test('configWarnings flags risky production settings only', () => {
     const streaming = { ...config.streaming, enabled: true, allowedHosts: [] };
     const prod: Config = { ...config, isProd: true, trustProxy: false, streaming };

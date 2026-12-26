@@ -32,7 +32,13 @@ import { createSharedState } from './services/shared-state.ts';
 import { createStreamer } from './services/streaming.ts';
 import { createJoinIssuer, createTokenIssuer } from './services/livekit/tokens.ts';
 import { createWaitingRoom } from './services/waiting-room.ts';
-import { TRANSCRIPT_EVENT, clientRecordingEvent, createWebhooks } from './services/webhooks.ts';
+import {
+    TRANSCRIPT_EVENT,
+    clientRecordingEvent,
+    clientRecordingStartedEvent,
+    createWebhooks,
+    serverRecordingStartedEvent,
+} from './services/webhooks.ts';
 import { createWhiteboardBundle } from './services/whiteboard-bundle.ts';
 import type { Config } from './config.ts';
 import type { LivekitClientOverrides, LivekitClients } from './services/livekit/clients.ts';
@@ -42,7 +48,7 @@ import type { WebhookEvent } from './services/livekit/sdk.ts';
 import type { SharedState } from './services/shared-state.ts';
 import type { StoreInS3 } from './services/recording-uploads.ts';
 import type { HostLookup } from './services/streaming.ts';
-import type { Webhooks } from './services/webhooks.ts';
+import type { AppEvent, Webhooks } from './services/webhooks.ts';
 import type { RoomAccess } from './services/room-access.ts';
 import type { RoomSettings } from './services/room-settings.ts';
 import type { WaitingRoom } from './services/waiting-room.ts';
@@ -88,11 +94,20 @@ function createRecordingServices(
         lookup: HostLookup | undefined;
     },
 ) {
+    // Not waited for (webhooks may retry for a while); failures are only logged.
+    const notify = (event: AppEvent): void => {
+        webhooks.send(event).catch((err: unknown) => log.error('Webhook dispatch failed', { error: err }));
+    };
     // There's an egress client whenever recording or live streaming is on (see createLivekitClients).
     const egress = livekit.egress;
     const recorder =
         config.recording?.enabled && egress
-            ? createRecorder({ egressClient: egress, recording: config.recording, lock: state.lock('recorder') })
+            ? createRecorder({
+                  egressClient: egress,
+                  recording: config.recording,
+                  lock: state.lock('recorder'),
+                  onStarted: (info) => notify(serverRecordingStartedEvent(info)),
+              })
             : null;
     const streamer =
         config.streaming?.enabled && egress
@@ -113,10 +128,8 @@ function createRecordingServices(
                   minFreeBytes: config.clientRecording.minFreeBytes,
                   ...uploadStorage(config, storeInS3),
                   state,
-                  onSaved: (saved) =>
-                      webhooks
-                          .send(clientRecordingEvent(saved))
-                          .catch((err: unknown) => log.error('Webhook dispatch failed', { error: err })),
+                  onStarted: (started) => notify(clientRecordingStartedEvent(started)),
+                  onSaved: (saved) => notify(clientRecordingEvent(saved)),
               })
             : null;
     uploads

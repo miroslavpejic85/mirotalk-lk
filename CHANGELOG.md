@@ -7,6 +7,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 ### Added
 
 - Lock the meeting: hosts and co-hosts have a 🔒 button next to the theme button in the meeting header. Clicking it locks the meeting, and the button turns orange: nobody new can join, even with the room password, until a host clicks it again. Hosts still get back in with their host key, and guests already in the waiting room can still be let in (`POST /api/host/close`, `403 ROOM_CLOSED` from `/api/token`).
+- `recording.started` webhook, sent once a recording has really started, with the same recording `id` as the `recording.finished` that follows: for server recordings, and for browser recordings uploaded to the server (one kept only on the host's device sends neither). It's on by default; if you set `WEBHOOK_EVENTS`, add it to the list ([#22](https://github.com/miroslavpejic85/mirotalk-lk/issues/22)).
 - The home page can show MiroTalk LK's license prices (`LANDING_PRICING=true`, off by default): a Pricing section, linked in the header, with the free AGPL-3.0 license and the one-time Regular and Extended licenses, in all 19 languages.
 
 ### Fixed

@@ -40,15 +40,18 @@ const QUALITY: Record<string, Quality> = {
 };
 
 // Room composite recordings (the whole meeting as one file) through LiveKit Egress. A live stream of the room
-// (streaming.ts) is an egress too, but not a recording.
+// (streaming.ts) is an egress too, but not a recording. `onStarted(info)` is called once a recording is really
+// capturing (e.g. for the recording.started webhook).
 export function createRecorder({
     egressClient,
     recording,
     lock = createKeyedLock(),
+    onStarted = () => {},
 }: {
     egressClient: EgressService;
     recording: RecordingSettings;
     lock?: KeyedLock;
+    onStarted?: (info: EgressInfo) => void;
 }) {
     const withRoomLock = lock;
     const startTimeoutMs = recording.startTimeoutMs ?? 30_000;
@@ -98,7 +101,9 @@ export function createRecorder({
                 if (info && FINISHED.has(info.status)) {
                     throw new HttpError(502, 'recordingStartFailed', { values: failureReason(info, 'recorder') });
                 }
-                return { egressId: started.egressId, active: info?.status === EgressStatus.EGRESS_ACTIVE };
+                const active = info?.status === EgressStatus.EGRESS_ACTIVE;
+                if (active) onStarted(info);
+                return { egressId: started.egressId, active };
             }),
 
         // Resolves once the file is finalized, with its location (local path or S3 URL).

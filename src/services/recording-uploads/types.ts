@@ -32,6 +32,13 @@ export interface FinishedUpload {
     result: SavedResult;
 }
 
+// A recording that started, as told to onStarted (e.g. for the recording.started webhook).
+export interface StartedRecording {
+    id: string;
+    room: string;
+    startedAt: Date;
+}
+
 // A saved recording, as told to onSaved (e.g. for the recording.finished webhook).
 export interface SavedRecording extends SavedResult {
     id: string;

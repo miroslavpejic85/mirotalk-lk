@@ -10,8 +10,8 @@ import { isStreamEgress, withoutUrls } from './livekit/egress.ts';
 import { isServiceParticipant } from './livekit/gateway.ts';
 import { fieldOf } from '../util.ts';
 import type { Logger } from '../logger.ts';
-import type { ParticipantInfo, WebhookEvent } from './livekit/sdk.ts';
-import type { SavedRecording } from './recording-uploads/types.ts';
+import type { EgressInfo, ParticipantInfo, WebhookEvent } from './livekit/sdk.ts';
+import type { SavedRecording, StartedRecording } from './recording-uploads/types.ts';
 
 // What the app's webhooks send (https://docs.mirotalk.com/mirotalk-lk/webhooks/).
 export interface WebhookRoom {
@@ -39,6 +39,9 @@ export interface WebhookRecording {
     duration: number | null;
     files: WebhookFile[];
 }
+
+// A recording that just started: `id` is the one recording.finished reports later.
+export type WebhookStartedRecording = Pick<WebhookRecording, 'id' | 'method' | 'startedAt'>;
 
 export interface WebhookStream {
     id: string;
@@ -96,6 +99,7 @@ export type AppEvent = { id: string; timestamp: string | null; room: WebhookRoom
     | { event: 'room.ended' }
     | { event: 'participant.joined'; participant: WebhookParticipant }
     | { event: 'participant.left'; participant: WebhookParticipant }
+    | { event: 'recording.started'; recording: WebhookStartedRecording }
     | { event: 'recording.finished'; recording: WebhookRecording }
     | { event: 'stream.finished'; stream: WebhookStream }
     | { event: 'meeting.feedback'; feedback: WebhookFeedback }
@@ -220,6 +224,33 @@ export function toAppEvent(event: WebhookEvent): AppEvent | null {
         default:
             return null;
     }
+}
+
+// The server's recorder is capturing the room (see recording.ts).
+export function serverRecordingStartedEvent(info: EgressInfo): AppEvent {
+    const now = new Date();
+    return {
+        id: randomUUID(),
+        event: 'recording.started' as const,
+        timestamp: iso(now),
+        room: { name: info.roomName, sid: info.roomId || null },
+        recording: {
+            id: info.egressId,
+            method: 'server' as const,
+            startedAt: iso(fromNanos(info.startedAt) || now),
+        },
+    };
+}
+
+// A host's browser is recording, and will upload the recording to this server (see recording-uploads.ts).
+export function clientRecordingStartedEvent(started: StartedRecording): AppEvent {
+    return {
+        id: randomUUID(),
+        event: 'recording.started' as const,
+        timestamp: iso(new Date()),
+        room: { name: started.room, sid: null },
+        recording: { id: started.id, method: 'client' as const, startedAt: iso(started.startedAt) },
+    };
 }
 
 // A recording made in the host's browser and uploaded to this server (see recording-uploads.ts). One cut short

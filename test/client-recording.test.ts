@@ -19,7 +19,7 @@ import {
 import type { FakeRoomService, TestServer } from './helpers.ts';
 import type { Config } from '../src/config/load.ts';
 import type { Kv } from '../src/services/shared-state.ts';
-import type { SavedRecording } from '../src/services/recording-uploads.ts';
+import type { SavedRecording, StartedRecording } from '../src/services/recording-uploads.ts';
 import type { RecordingUpload } from '../shared/api.ts';
 
 const tmpDirs: string[] = [];
@@ -289,6 +289,32 @@ test('finished uploads move to S3 when configured, and are kept on disk if that 
         assert.equal(second.storage, 'local');
         assert.deepEqual(fs.readdirSync(cfg.clientRecording.dir), [second.file]);
     });
+});
+
+test('a browser recording is reported as started once, when it is really recording', async () => {
+    const started: StartedRecording[] = [];
+    const startedAt = new Date('2026-01-01T09:30:00Z');
+    const uploads = createRecordingUploads({
+        dir: tmpDir(),
+        maxBytes: 1024,
+        sweepMs: 0,
+        now: () => startedAt.getTime(),
+        onStarted: (info) => started.push(info),
+    });
+    const stream = await uploads.create({ room: 'r', identity: 'h', mode: 'stream', mimeType: WEBM });
+    assert.deepEqual(started, []);
+    // The first piece shows it's recording; sent again (its answer got lost), it isn't another start.
+    await uploads.append(stream.id, stream.token, 0, Buffer.from('a'));
+    await uploads.append(stream.id, stream.token, 0, Buffer.from('a'));
+    await uploads.append(stream.id, stream.token, 1, Buffer.from('b'));
+    assert.deepEqual(started, [{ id: stream.id, room: 'r', startedAt }]);
+
+    // Uploaded once it stopped: reported when it starts, not when the file arrives.
+    const after = await uploads.create({ room: 'r', identity: 'h', mode: 'after', mimeType: WEBM });
+    assert.equal(started.length, 2);
+    await uploads.append(after.id, after.token, 0, Buffer.from('a'));
+    assert.deepEqual(started[1], { id: after.id, room: 'r', startedAt });
+    assert.equal(started.length, 2);
 });
 
 test('abandoned uploads keep what arrived; interrupted ones are recovered after a restart', async () => {

@@ -162,7 +162,7 @@ export function loadConfig(env: Env, { rootDir, version }: { rootDir: string; ve
         // Outgoing webhooks: LiveKit notifies the app (POST /api/webhooks/livekit), which forwards
         // room.started / room.ended / recording.finished / stream.finished (and participant.joined / participant.left
         // if WEBHOOK_EVENTS asks for them) to these URLs, signed with WEBHOOK_SECRET, as well as the app's own
-        // meeting.feedback.
+        // recording.started and meeting.feedback.
         webhooks: {
             urls: csv(env.WEBHOOK_URLS),
             secret: env.WEBHOOK_SECRET || '',

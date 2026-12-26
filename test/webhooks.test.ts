@@ -2,10 +2,22 @@
 import { createServer } from 'node:http';
 import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
+import { EgressStatus } from 'livekit-server-sdk';
 import { configureLogger } from '../src/logger.ts';
 import { createWebhooks, signWebhook } from '../src/services/webhooks.ts';
 import type { AppEvent } from '../src/services/webhooks.ts';
-import { at, config, fakeRoomService, isRecord, roomMeta, sendLivekitEvent, sendSigned, withApp } from './helpers.ts';
+import {
+    at,
+    config,
+    fakeEgressClient,
+    fakeRoomService,
+    isRecord,
+    recordingConfig,
+    roomMeta,
+    sendLivekitEvent,
+    sendSigned,
+    withApp,
+} from './helpers.ts';
 import type { Config } from '../src/config/load.ts';
 import type { IncomingHttpHeaders, Server } from 'node:http';
 
@@ -148,6 +160,31 @@ test('room and recording events are forwarded, signed', async () => {
         });
         assert.equal(sink.received[2]?.json.event, 'room.ended');
     });
+});
+
+test('a server recording is reported as started only once it is capturing', async () => {
+    sink.received.length = 0;
+    const cfg = webhookConfig({ recording: recordingConfig().recording });
+    cfg.webhooks.events = ['recording.started'];
+    const startIn = async (name: string, startStatus: EgressStatus, expected: number) => {
+        const roomService = fakeRoomService();
+        const egressClient = fakeEgressClient({ startStatus });
+        await withApp(cfg, { roomService, egressClient }, async (post) => {
+            const host = await (await post('/api/token', { name: 'Host', room: name })).json();
+            roomService.connect(host);
+            assert.equal((await post('/api/host/recording/start', {}, host.token)).status, expected);
+        });
+    };
+    await startIn('rec-failed', EgressStatus.EGRESS_FAILED, 502);
+    await startIn('rec-ok', EgressStatus.EGRESS_ACTIVE, 200);
+    await waitForDeliveries(1);
+    const { event, room: startedRoom, recording } = sink.received[0].json;
+    assert.equal(event, 'recording.started');
+    assert.equal(at(startedRoom, 'name'), 'rec-ok');
+    assert.equal(at(recording, 'id'), 'EG_0');
+    assert.equal(at(recording, 'method'), 'server');
+    assert.ok(Date.parse(String(at(recording, 'startedAt'))));
+    assert.equal(sink.received.length, 1);
 });
 
 test('failed recordings are reported with their status and error', async () => {

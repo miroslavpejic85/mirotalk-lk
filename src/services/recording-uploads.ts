@@ -17,13 +17,14 @@ import type { RecordingUpload } from '../../shared/api.ts';
 import type {
     SavedRecording,
     SavedResult,
+    StartedRecording,
     StoreInS3,
     UploadMode,
     UploadSession,
     UploadStaging,
 } from './recording-uploads/types.ts';
 
-export type { SavedRecording, StoreInS3, UploadStaging } from './recording-uploads/types.ts';
+export type { SavedRecording, StartedRecording, StoreInS3, UploadStaging } from './recording-uploads/types.ts';
 
 export interface RecordingUploadsOptions {
     dir: string;
@@ -35,6 +36,7 @@ export interface RecordingUploadsOptions {
     logger?: Logger;
     staging?: UploadStaging;
     state?: SharedState;
+    onStarted?: (started: StartedRecording) => void;
     onSaved?: (saved: SavedRecording) => unknown;
     idleMs?: Readonly<Record<UploadMode, number>>;
     sweepMs?: number;
@@ -68,6 +70,9 @@ const fileStamp = (date: Date): string =>
 // delete it. Uploads in progress are kept in `state` (shared-state.ts), so with several app instances any of them
 // can take the next piece. The parts are in recording-uploads/: sessions.ts (uploads in progress), limits.ts (disk
 // and size guards), saver.ts (the finished recording) and disk-staging.ts.
+// `onStarted(info)` is called once per upload, when its recording has started (e.g. for the recording.started
+// webhook): with "stream", once the first piece shows the browser is really recording; with "after" nothing
+// arrives until the recording stops, so when the upload is opened, right before the browser starts.
 // `onSaved(info)` is called for every saved recording (e.g. for the recording.finished webhook).
 export function createRecordingUploads({
     dir,
@@ -79,6 +84,7 @@ export function createRecordingUploads({
     logger: log = createLogger('recording-uploads'),
     staging = createDiskStaging(dir, { logger: log }),
     state = createSharedState(),
+    onStarted = () => {},
     onSaved = () => {},
     idleMs = UPLOAD_IDLE_MS,
     sweepMs = SWEEP_MS,
@@ -91,6 +97,9 @@ export function createRecordingUploads({
     const sessions = createUploadSessions(state.kv, { idleLimit });
     const limits = createUploadLimits({ dir, maxBytes, maxUploads, minFreeBytes, freeBytes, sessions, log });
     const saver = createRecordingSaver({ dir, staging, sessions, storeInS3, onSaved, now, log });
+
+    const notifyStarted = ({ id, room, startedAt }: UploadSession): void =>
+        onStarted({ id, room, startedAt: new Date(startedAt) });
 
     async function create({
         room,
@@ -139,6 +148,7 @@ export function createRecordingUploads({
             throw new HttpError(507, 'recordingStorageFailed');
         }
         log.info('Recording upload started', { room, id, mode });
+        if (mode === 'after') notifyStarted(session);
         return { id, token, chunkBytes: RECORDING_CHUNK_MAX_BYTES, maxBytes };
     }
 
@@ -190,6 +200,7 @@ export function createRecordingUploads({
             session.bytes += data.length;
             session.touchedAt = now();
             await sessions.save(session);
+            if (index === 0 && session.mode === 'stream') notifyStarted(session);
             return { next: session.next, bytes: session.bytes };
         });
     }

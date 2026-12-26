@@ -20,6 +20,7 @@ export const LOG_FORMATS: readonly string[] = ['json', 'pretty'];
 export const DEFAULT_WEBHOOK_EVENTS: readonly string[] = [
     'room.started',
     'room.ended',
+    'recording.started',
     'recording.finished',
     'stream.finished',
     'meeting.feedback',

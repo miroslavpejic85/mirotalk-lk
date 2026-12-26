@@ -1,7 +1,8 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { afterEach, test } from 'node:test';
 import assert from 'node:assert/strict';
-import { configureLogger, createLogger } from '../src/logger.ts';
+import express from 'express';
+import { configureLogger, createLogger, requestLogger } from '../src/logger.ts';
 
 const originalLog = console.log;
 const originalError = console.error;
@@ -54,4 +55,24 @@ test('logger pretty format and silent level', () => {
     configureLogger({ level: 'silent' });
     log.error('nothing');
     assert.equal(lines.length, 1);
+});
+
+test('the request log leaves out the tokens of download links, and keeps other queries', async (t) => {
+    const app = express();
+    app.use(requestLogger());
+    app.use((_req, res) => res.end());
+    const server = app.listen(0, '127.0.0.1');
+    t.after(() => new Promise((resolve) => server.close(resolve)));
+    await new Promise((resolve) => server.once('listening', resolve));
+    const address = server.address();
+    assert(address && typeof address !== 'string');
+    configureLogger({ level: 'info', format: 'json' });
+    const lines = capture();
+    for (const url of ['/api/downloads/math.mp4?token=secret', '/api/admin/recordings?room=math']) {
+        await (await fetch(`http://127.0.0.1:${address.port}${url}`)).text();
+    }
+    assert.deepEqual(
+        lines.map(([, line]) => JSON.parse(line).msg),
+        ['GET /api/downloads/math.mp4?…', 'GET /api/admin/recordings?room=math'],
+    );
 });

@@ -16,7 +16,7 @@ import { createRoleControls } from './services/host/roles.ts';
 import { createEgressEndedHandler, createStreamingControls } from './services/host/streaming.ts';
 import { createWaitingRoomControls } from './services/host/waiting-room.ts';
 import { createWebinarControls } from './services/host/webinar.ts';
-import { createHostAuth } from './services/host-auth.ts';
+import { createHostAuth, createSigner } from './services/host-auth.ts';
 import { createLivekitClients } from './services/livekit/clients.ts';
 import { createRoomGateway } from './services/livekit/gateway.ts';
 import { createFeedback } from './services/feedback.ts';
@@ -24,11 +24,12 @@ import { createMeetingLimit } from './services/meeting-limit.ts';
 import { createLivekitProbe, createMetrics } from './services/metrics.ts';
 import { createOidc } from './services/oidc.ts';
 import { createRecorder } from './services/recording.ts';
+import { createDiskRecordings, createRecordingFiles } from './services/recording-files.ts';
 import { createRecordingUploads } from './services/recording-uploads.ts';
 import { createRoomAccess } from './services/room-access.ts';
 import { createRoomMetaStore } from './services/room-meta-store.ts';
 import { createRoomSettings } from './services/room-settings.ts';
-import { createS3Staging, createS3Storage } from './services/s3-storage.ts';
+import { createS3Recordings, createS3Staging, createS3Storage } from './services/s3-storage.ts';
 import { createSharedState } from './services/shared-state.ts';
 import { createStreamer } from './services/streaming.ts';
 import { createJoinIssuer, createTokenIssuer } from './services/livekit/tokens.ts';
@@ -138,6 +139,16 @@ function createRecordingServices(
         ?.recoverInterrupted()
         .catch((err: unknown) => log.error('Could not check interrupted uploads', { error: err }));
     return { recorder, streamer, clientRecording, uploads };
+}
+
+// Saved recordings for the admin API: egress's and the uploaded ones, in S3 when it's set and on this server's disk.
+function createAdminRecordings(config: Config) {
+    const s3 = config.recording?.s3;
+    return createRecordingFiles({
+        storages: [...(s3 ? [createS3Recordings(s3)] : []), createDiskRecordings(config.clientRecording.dir)],
+        // Changing ADMIN_API_KEY cancels the download links, like the join links (tickets.ts).
+        signer: createSigner(`${config.livekit.apiSecret}:${config.admin.apiKey}`, 'mirotalk-lk download'),
+    });
 }
 
 // Optional host sign-in. Its own secret, if set, so rotating the LiveKit keys doesn't sign hosts out (and the
@@ -290,6 +301,8 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
           })
         : null;
 
+    const recordingFiles = admin ? createAdminRecordings(config) : null;
+
     const probe = createLivekitProbe({
         roomService: livekit.rooms,
         egressClient: livekit.egress,
@@ -337,6 +350,7 @@ export function createServices(config: Config, overrides: ServiceOverrides = {})
         host,
         admin,
         tickets,
+        recordingFiles,
         probe,
         metrics,
         feedback,

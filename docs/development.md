@@ -227,6 +227,7 @@ src/                    Node/Express server
     attendance.ts       GET /api/attendance (the attendance report of the meeting you're in or left, as its host)
     admin.ts            /api/admin/* for other servers (with ADMIN_API_KEY): running meetings, their settings, people
                         and recording, join links
+    admin-recordings.ts /api/admin/recordings (saved recordings) and /api/downloads (their download links)
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
     webhooks.ts         POST /api/webhooks/livekit (events from LiveKit), /transcript (the captions agent's
                         transcript and summary)
@@ -243,6 +244,7 @@ src/                    Node/Express server
                         participants, roles, meeting (settings, end), webinar, recording (server and in-browser),
                         streaming (+ LiveKit's egress_ended), waiting-room (letting guests in); helpers.ts
     admin.ts            the admin API: running meetings for other servers, acting on them through host/
+    recording-files.ts  saved recordings for the admin API, on disk and in S3: list, download links, delete
     tickets.ts          the signed tickets in the admin API's join links: join as host or guest
     rooms.ts            room password hashing, host keys, per-room lock
     room-settings.ts    settings hosts change during a meeting, kept in the room metadata
@@ -261,7 +263,8 @@ src/                    Node/Express server
                         parts are in recording-uploads/: sessions.ts (uploads in progress, in the shared state),
                         limits.ts (disk space, upload count, size), saver.ts (the finished file, S3, onSaved),
                         disk-staging.ts (pieces on disk)
-    s3-storage.ts       moves uploaded recordings to S3, collects upload pieces there (AWS SDK, loaded on first use)
+    s3-storage.ts       moves uploaded recordings to S3, collects upload pieces there, lists and reads recordings
+                        for the admin API (AWS SDK, loaded on first use)
     webm.ts             makes a saved WebM file seekable on disk (shared/webm.ts)
     captions.ts         live captions: dispatches the captions agent to a meeting and asks it to stop (it posts
                         the AI meeting summary and leaves), or removes it

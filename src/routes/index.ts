@@ -8,6 +8,7 @@ import { createRequireAdminKey } from '../middleware/require-admin-key.ts';
 import { createRequireHost } from '../middleware/require-host.ts';
 import { createRequireParticipant } from '../middleware/require-participant.ts';
 import { createRequireUnencrypted } from '../middleware/require-unencrypted.ts';
+import { createAdminRecordingsRouter, createDownloadsRouter } from './admin-recordings.ts';
 import { createAdminRouter } from './admin.ts';
 import { createAttendanceRouter } from './attendance.ts';
 import { createAuthRouter } from './auth.ts';
@@ -26,6 +27,7 @@ import { createTokenRouter } from './token.ts';
 import { createWebhooksRouter } from './webhooks.ts';
 import { createWidgetRouter } from './widget.ts';
 import { toOrigins } from '../config/parse.ts';
+import { noStore } from '../util.ts';
 import { requestOrigin } from '../services/open-graph.ts';
 import type { Express, Request, RequestHandler } from 'express';
 import type { Options as RateLimitOptions } from 'express-rate-limit';
@@ -89,6 +91,33 @@ function mountHostApi(app: Express, { services, limiter }: { services: Services;
         createWaitingRoomRouter({ waitingRoom: host.waitingRoom, limiter, requireModerator }),
     );
     return { requireParticipant };
+}
+
+// Only with ADMIN_API_KEY. Another server calls it for everyone it serves, from one address, hence the higher limits.
+function mountAdminApi(
+    app: Express,
+    {
+        config,
+        services: { admin, recordingFiles, recorder },
+        createLimiter,
+    }: { config: Config; services: Services; createLimiter: ReturnType<typeof limiterFactory> },
+) {
+    if (!admin || !recordingFiles) return;
+    const publicOrigin = (req: Request) => requestOrigin(req, config.openGraph);
+    const limit = config.rateLimit.max * 10;
+    app.use(
+        '/api/admin',
+        createLimiter('admin', { limit }),
+        noStore,
+        createRequireAdminKey({ apiKey: config.admin.apiKey }),
+        createAdminRouter({ admin, serverRecording: Boolean(recorder), publicOrigin }),
+        createAdminRecordingsRouter({ recordings: recordingFiles, publicOrigin }),
+    );
+    // Opened by people, with a link from the admin API. A player asks for a recording piece by piece.
+    app.use(
+        '/api/downloads',
+        createDownloadsRouter({ recordings: recordingFiles, limiter: createLimiter('downloads', { limit }) }),
+    );
 }
 
 export function mountApi(app: Express, { config, services }: { config: Config; services: Services }): void {
@@ -196,19 +225,7 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
             }),
         );
     }
-    // Another server calls this for everyone it serves, from one address.
-    if (services.admin) {
-        app.use(
-            '/api/admin',
-            createAdminRouter({
-                admin: services.admin,
-                serverRecording: Boolean(services.recorder),
-                publicOrigin: (req) => requestOrigin(req, config.openGraph),
-                requireAdminKey: createRequireAdminKey({ apiKey: config.admin.apiKey }),
-                limiter: createLimiter('admin', { limit: config.rateLimit.max * 10 }),
-            }),
-        );
-    }
+    mountAdminApi(app, { config, services, createLimiter });
     // LiveKit posts every room/recording event here, and the captions agent its transcripts; only signed requests
     // are accepted.
     app.use(

@@ -71,12 +71,13 @@ export function createLogger(scope: string): Logger {
     };
 }
 
-// The single sign-on callback's query holds the provider's one-time authorization code.
-const SECRET_QUERY_PATHS = [OIDC_CALLBACK_PATH];
+// The single sign-on callback's query holds the provider's one-time authorization code, and a recording's download
+// link (routes/admin-recordings.ts) the token that opens it.
+const SECRET_QUERY_PATHS = [OIDC_CALLBACK_PATH, '/api/downloads/'];
 
 const loggedUrl = (url: string): string => {
     const i = url.indexOf('?');
-    return i >= 0 && SECRET_QUERY_PATHS.includes(url.slice(0, i)) ? `${url.slice(0, i)}?…` : url;
+    return i >= 0 && SECRET_QUERY_PATHS.some((path) => url.startsWith(path)) ? `${url.slice(0, i)}?…` : url;
 };
 
 // One line per API request: method, path, status and duration (never bodies or headers).

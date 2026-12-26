@@ -122,6 +122,9 @@ export function parseMeetingChanges(input: unknown = {}): MeetingChanges {
     return changes;
 }
 
+const isIntegerIn = (value: unknown, min: number, max: number): value is number =>
+    typeof value === 'number' && Number.isInteger(value) && value >= min && value <= max;
+
 const LINK_MIN_SECONDS = 60;
 const LINK_MAX_SECONDS = 30 * 24 * 3600;
 const LINK_DEFAULT_SECONDS = 24 * 3600;
@@ -129,14 +132,34 @@ const LINK_DEFAULT_SECONDS = 24 * 3600;
 // A join link to make: { role: TICKET_ROLES, name? (fills in the lobby), expiresIn? (seconds) }.
 export function parseLinkRequest(input: unknown = {}): { role: TicketRole; name: string; expiresIn: number } {
     const { role, name, expiresIn = LINK_DEFAULT_SECONDS } = fieldsOf(input);
-    const validTime =
-        typeof expiresIn === 'number' &&
-        Number.isInteger(expiresIn) &&
-        expiresIn >= LINK_MIN_SECONDS &&
-        expiresIn <= LINK_MAX_SECONDS;
-    if (!isOneOf(TICKET_ROLES, role) || !validTime) throw new HttpError(400, 'invalidRequest');
+    if (!isOneOf(TICKET_ROLES, role) || !isIntegerIn(expiresIn, LINK_MIN_SECONDS, LINK_MAX_SECONDS)) {
+        throw new HttpError(400, 'invalidRequest');
+    }
     return { role, name: sanitizeName(name), expiresIn };
 }
+
+// A whole number in a query string, or `fallback` without it.
+function parseCount(value: unknown, { min, max, fallback }: { min: number; max: number; fallback: number }): number {
+    if (value === undefined) return fallback;
+    const count = typeof value === 'string' && /^\d+$/.test(value) ? Number(value) : NaN;
+    if (!isIntegerIn(count, min, max)) throw new HttpError(400, 'invalidRequest');
+    return count;
+}
+
+// Which recordings the admin API lists: `?room=&limit=&offset=`.
+export function parseRecordingQuery(input: unknown): { room?: string; limit: number; offset: number } {
+    const { room, limit, offset } = fieldsOf(input);
+    if (room !== undefined && !isValidRoom(room)) throw new HttpError(400, 'invalidRoomName');
+    return {
+        ...(room !== undefined ? { room } : {}),
+        limit: parseCount(limit, { min: 1, max: 1000, fallback: 100 }),
+        offset: parseCount(offset, { min: 0, max: Number.MAX_SAFE_INTEGER, fallback: 0 }),
+    };
+}
+
+// How long a recording's download link works (`?expiresIn=`, in seconds): an hour unless asked, a week at most.
+export const parseDownloadTime = (input: unknown): number =>
+    parseCount(fieldsOf(input).expiresIn, { min: 60, max: 7 * 24 * 3600, fallback: 3600 });
 
 // `allowEmpty` permits "" (used to remove a room password).
 export function assertPassword(password: unknown, { allowEmpty = false } = {}): asserts password is string {

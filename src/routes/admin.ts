@@ -2,29 +2,24 @@
 import { Router } from 'express';
 import { HttpError } from '../errors.ts';
 import { requireFeature } from '../middleware/require-feature.ts';
-import { noStore } from '../util.ts';
 import { isValidRoom, parseIdentity, parseLinkRequest, parseMeetingChanges } from '../validation.ts';
-import type { Request, RequestHandler } from 'express';
+import type { Request } from 'express';
 import type { Admin } from '../services/admin.ts';
 
-// /api/admin/*: running meetings, for other servers with ADMIN_API_KEY (services/admin.ts). Only mounted when it's set.
+// /api/admin/*: running meetings, for other servers with ADMIN_API_KEY (services/admin.ts). routes/index.ts
+// checks the key.
 export function createAdminRouter({
     admin,
     serverRecording = false,
-    limiter,
-    requireAdminKey,
     publicOrigin,
 }: {
     admin: Admin;
     serverRecording?: boolean;
-    limiter: RequestHandler;
-    requireAdminKey: RequestHandler;
     // The app's address for the people who open a join link.
     publicOrigin: (req: Request) => string;
 }) {
     const router = Router();
 
-    router.use(limiter, noStore, requireAdminKey);
     router.param('room', (_req, _res, next, room) => {
         next(isValidRoom(room) ? undefined : new HttpError(400, 'invalidRoomName'));
     });

@@ -1,8 +1,11 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import fs from 'node:fs';
-import { writeAll } from '../util.ts';
+import { Readable } from 'node:stream';
+import { HttpError } from '../errors.ts';
+import { fieldOf, writeAll } from '../util.ts';
 import type { S3Client } from '@aws-sdk/client-s3';
 import type { Config } from '../config.ts';
+import type { RecordingStorage, StoredFile } from './recording-files.ts';
 import type { StoreInS3, UploadSession, UploadStaging } from './recording-uploads/types.ts';
 
 // The S3_* settings.
@@ -107,5 +110,67 @@ export function createS3Staging(s3: S3Settings, { prefix = S3_STAGING_PREFIX } =
         },
         discard: removePieces,
         cleanup: removePieces,
+    };
+}
+
+const statusOf = (err: unknown): unknown => fieldOf(fieldOf(err, '$metadata'), 'httpStatusCode');
+
+// The recordings in the bucket, for the admin API (recording-files.ts): egress's and the uploaded ones.
+export function createS3Recordings(s3: S3Settings): RecordingStorage {
+    const connect = lazyClient(s3);
+    const Bucket = s3.bucket;
+
+    return {
+        name: 's3',
+        async list(prefix) {
+            const { client, sdk } = await connect();
+            const files: StoredFile[] = [];
+            let ContinuationToken: string | undefined;
+            do {
+                // Delimiter: only the top of the bucket, where recordings are, not the pieces of uploads in progress.
+                const page = await client.send(
+                    new sdk.ListObjectsV2Command({ Bucket, Prefix: prefix, Delimiter: '/', ContinuationToken }),
+                );
+                for (const { Key, Size } of page.Contents ?? []) if (Key) files.push({ file: Key, size: Size ?? 0 });
+                ContinuationToken = page.IsTruncated ? page.NextContinuationToken : undefined;
+            } while (ContinuationToken);
+            return files;
+        },
+        async find(file) {
+            const { client, sdk } = await connect();
+            try {
+                const { ContentLength } = await client.send(new sdk.HeadObjectCommand({ Bucket, Key: file }));
+                return { file, size: ContentLength ?? 0 };
+            } catch (err) {
+                if (statusOf(err) === 404) return null;
+                throw err;
+            }
+        },
+        async open(file, range) {
+            const { client, sdk } = await connect();
+            try {
+                const object = await client.send(new sdk.GetObjectCommand({ Bucket, Key: file, Range: range }));
+                if (!(object.Body instanceof Readable)) throw new Error(`S3 returned no body for ${file}`);
+                return {
+                    stream: object.Body,
+                    status: object.ContentRange ? 206 : 200,
+                    headers: {
+                        'Accept-Ranges': 'bytes',
+                        ...(object.ContentLength === undefined
+                            ? {}
+                            : { 'Content-Length': String(object.ContentLength) }),
+                        ...(object.ContentRange ? { 'Content-Range': object.ContentRange } : {}),
+                        ...(object.ETag ? { ETag: object.ETag } : {}),
+                    },
+                };
+            } catch (err) {
+                if (statusOf(err) === 416) throw new HttpError(416, 'invalidRequest');
+                throw err;
+            }
+        },
+        async remove(file) {
+            const { client, sdk } = await connect();
+            await client.send(new sdk.DeleteObjectCommand({ Bucket, Key: file }));
+        },
     };
 }

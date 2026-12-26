@@ -13,6 +13,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 - On phones and tablets, tapping the QR code button in the "Your meeting's ready" card and the Invite people dialog now shows the QR code, so others can scan it from your screen. Before, nothing happened.
 - The home page's header links no longer wrap onto two lines or push the page wider than a small laptop or tablet screen: the ones that don't fit are left out.
+- With Docker Compose, recordings could fail to save ("The server could not save the recording", or a server recording that failed) because Docker creates `./recordings` as root. A small `recordings-init` service now makes the folder writable by the app and LiveKit Egress when the stack starts, so `chmod 777 recordings` is no longer needed.
 
 ### Security
 

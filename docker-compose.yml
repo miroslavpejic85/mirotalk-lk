@@ -12,13 +12,31 @@ services:
         # host firewalls such as ufw. Set APP_BIND_ADDRESS=0.0.0.0 to reach the app directly from other machines.
         ports:
             - '${APP_BIND_ADDRESS:-127.0.0.1}:${PORT:-3030}:${PORT:-3030}'
-        # In-browser recordings uploaded by hosts (CLIENT_RECORDING_UPLOADS); must be writable by the app user.
+        # In-browser recordings uploaded by hosts (CLIENT_RECORDING_UPLOADS).
         volumes:
             - ./recordings:/app/recordings
             # Your logo for BRAND_LOGO=/brand/logo.svg (see .env.example).
             # - ./brand:/app/public/brand:ro
         depends_on:
-            - livekit
+            livekit:
+                condition: service_started
+            recordings-init:
+                condition: service_completed_successfully
+
+    # Makes ./recordings writable by the app (user 1000) and egress (user 1001, group 0), then exits: Docker creates
+    # a missing folder as root. Where that isn't allowed (e.g. some NFS mounts), it only warns and the app still starts.
+    recordings-init:
+        image: redis:7.4-alpine
+        container_name: mirotalk-lk-recordings-init
+        restart: 'no'
+        network_mode: none
+        entrypoint: ['/bin/sh', '-c']
+        command:
+            - |
+                chown 1000:0 /recordings && chmod 775 /recordings \
+                    || echo 'Could not set the permissions of ./recordings: make it writable by users 1000 and 1001.'
+        volumes:
+            - ./recordings:/recordings
 
     redis:
         image: redis:7.4-alpine
@@ -66,7 +84,7 @@ services:
 
     # Recording and live streaming. Started only with `docker compose --profile recording up -d`; also set
     # RECORDING_ENABLED=true and / or STREAMING_ENABLED=true (a live stream costs about as much as a recording).
-    # Local recordings land in ./recordings, which must be writable by the egress user (e.g. chmod 777 recordings).
+    # Local recordings land in ./recordings.
     # Each concurrent recording needs ~2-4 vCPUs (less with RECORDING_QUALITY=720p or audio). The CPU cap keeps a
     # recording from starving live calls on the same server; raise EGRESS_CPUS on bigger machines.
     egress:
@@ -86,8 +104,12 @@ services:
         volumes:
             - ./recordings:/out
         depends_on:
-            - livekit
-            - redis
+            livekit:
+                condition: service_started
+            redis:
+                condition: service_started
+            recordings-init:
+                condition: service_completed_successfully
 
     # Live captions. Started only with `docker compose --profile captions up -d`; also set CAPTIONS_ENABLED=true.
     # STT_PROVIDER picks the speech-to-text service: `whisper` (default) is the self-hosted Whisper server below

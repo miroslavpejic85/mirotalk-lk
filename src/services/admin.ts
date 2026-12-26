@@ -9,6 +9,7 @@ import {
     liveStreamOf,
     clientRecordingOf,
     meetingTimesOf,
+    moderationOf,
     parseRoomMeta,
     serverRecordingOf,
 } from '../../shared/room-meta.ts';
@@ -18,12 +19,17 @@ import { roleIn } from './admission.ts';
 import { isAttendee } from './host/helpers.ts';
 import { isServiceParticipant, publishedMedia } from './livekit/gateway.ts';
 import { fromSeconds, joinedAtOf } from './livekit/times.ts';
-import type { RoomMeta } from '../../shared/room-meta.ts';
+import type { Moderation, RoomMeta } from '../../shared/room-meta.ts';
+import type { MeetingChanges } from '../validation.ts';
 import type { MeetingControls } from './host/meeting.ts';
 import type { ParticipantControls } from './host/participants.ts';
 import type { RecordingControls } from './host/recording.ts';
+import type { WaitingRoomControls } from './host/waiting-room.ts';
+import type { WebinarControls } from './host/webinar.ts';
 import type { RoomGateway } from './livekit/gateway.ts';
 import type { ParticipantInfo, Room } from './livekit/sdk.ts';
+import type { Ticket, Tickets } from './tickets.ts';
+import type { TicketRole } from '../../shared/constants.ts';
 
 // What the admin API answers (https://docs.mirotalk.com/mirotalk-lk/api/#admin-api). Built field by field: the room
 // metadata also holds the hashes of the host key and the room password.
@@ -39,6 +45,7 @@ export interface AdminMeeting {
     closed: boolean;
     waitingRoom: boolean;
     webinar: boolean;
+    moderation: Moderation;
     e2ee: boolean;
 }
 
@@ -81,6 +88,7 @@ function toMeeting(room: Room, meta: RoomMeta): AdminMeeting {
         closed: isRoomClosed(meta),
         waitingRoom: isWaitingRoomOn(meta),
         webinar: isWebinarOn(meta),
+        moderation: moderationOf(meta),
         e2ee: isE2eeOn(meta),
     };
 }
@@ -104,17 +112,24 @@ function toRecording(meta: RoomMeta, people: readonly ParticipantInfo[]): AdminR
 }
 
 // What other servers (an LMS, a CRM...) may do with ADMIN_API_KEY, without being in the meeting: see the running
-// meetings, and act on them through the same services as their hosts (services/host/).
+// meetings, act on them through the same services as their hosts (services/host/), and make join links that say who is
+// the host.
 export function createAdmin({
     gateway,
     meeting,
     participants,
     recording,
+    waitingRoom,
+    webinar,
+    tickets,
 }: {
     gateway: Pick<RoomGateway, 'getRoom' | 'listRooms' | 'listParticipants'>;
-    meeting: Pick<MeetingControls, 'end'>;
+    meeting: Pick<MeetingControls, 'end' | 'lock' | 'close' | 'moderate'>;
     participants: Pick<ParticipantControls, 'mute' | 'turnOffCamera' | 'remove'>;
     recording: Pick<RecordingControls, 'startServerRecording' | 'stopServerRecording'>;
+    waitingRoom: Pick<WaitingRoomControls, 'setEnabled'>;
+    webinar: Pick<WebinarControls, 'setWebinar'>;
+    tickets: Pick<Tickets, 'issue'>;
 }) {
     async function runningRoom(name: string): Promise<Room> {
         const room = await gateway.getRoom(name);
@@ -142,6 +157,23 @@ export function createAdmin({
                 streaming: Boolean(liveStreamOf(meta)),
                 participants: people.map((p) => toParticipant(p, meta)),
             };
+        },
+
+        // For a meeting that may not have started yet.
+        joinTicket: (name: string, role: TicketRole, maxAgeSec: number): Ticket => tickets.issue(name, role, maxAgeSec),
+
+        // Returns the meeting with its new settings. Moderation comes before webinar mode and the waiting room:
+        // turning those off lets people in, with what the moderation settings allow them.
+        async updateMeeting(name: string, changes: MeetingChanges): Promise<AdminMeeting> {
+            await runningRoom(name);
+            const { password, closed, moderation, webinar: webinarOn, waitingRoom: waitingRoomOn } = changes;
+            if (password !== undefined) await meeting.lock(name, password);
+            if (closed !== undefined) await meeting.close(name, closed);
+            if (moderation) await meeting.moderate(name, moderation);
+            if (webinarOn !== undefined) await webinar.setWebinar(name, webinarOn);
+            if (waitingRoomOn !== undefined) await waitingRoom.setEnabled(name, waitingRoomOn);
+            const room = await runningRoom(name);
+            return toMeeting(room, parseRoomMeta(room.metadata));
         },
 
         async endMeeting(name: string): Promise<void> {

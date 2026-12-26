@@ -7,6 +7,7 @@ import type { RequestHandler } from 'express';
 import type { HostAuth } from '../services/host-auth.ts';
 import type { IssueJoin } from '../services/livekit/tokens.ts';
 import type { RoomAccess } from '../services/room-access.ts';
+import type { Tickets } from '../services/tickets.ts';
 import type { WaitingRoom } from '../services/waiting-room.ts';
 import type { RoomStatus, TokenResponse } from '../../shared/api.ts';
 
@@ -15,6 +16,7 @@ export function createTokenRouter({
     issueJoin,
     waitingRoom,
     hostAuth,
+    tickets,
     limiter,
     statusLimiter,
 }: {
@@ -22,6 +24,7 @@ export function createTokenRouter({
     issueJoin: IssueJoin;
     waitingRoom: WaitingRoom;
     hostAuth: HostAuth;
+    tickets: Pick<Tickets, 'roleFor'>;
     limiter: RequestHandler;
     statusLimiter: RequestHandler;
 }) {
@@ -38,6 +41,7 @@ export function createTokenRouter({
             webinar,
             moderation,
             e2ee,
+            ticket,
         } = parseTokenRequest(req.body);
         const host = hostAuth.signedIn(req);
         const canStart = !hostAuth.enabled || Boolean(host);
@@ -47,6 +51,7 @@ export function createTokenRouter({
             hostKey,
             identity: previousIdentity,
             canStart,
+            ...(ticket ? { ticketRole: tickets.roleFor(ticket, room) } : {}),
             waitingRoom: startWithWaitingRoom,
             webinar,
             moderation,
@@ -73,7 +78,7 @@ export function createTokenRouter({
             e2ee: access.e2ee,
             picture: host?.picture,
         });
-        // Joined with the host key of a running meeting, e.g. after a refresh.
+        // Joined a running meeting with its host key (e.g. after a refresh) or a host's join link.
         if (access.isHost && !access.hostKey) await roomAccess.addHost(room, joined.identity);
         const response: TokenResponse = joined;
         res.json(response);

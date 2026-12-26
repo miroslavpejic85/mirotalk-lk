@@ -3,6 +3,7 @@ import { after, before, test } from 'node:test';
 import assert from 'node:assert/strict';
 import vm from 'node:vm';
 import { launchOptions } from '../public/js/features/lobby/launch.ts';
+import { ticketOf, withoutTicket } from '../public/js/features/lobby/ticket.ts';
 import { datasetOptions, meetingUrl, openMode, serverUrl, widgetOptions, widgetRoom } from '../public/js/widget.ts';
 import { config, fakeRoomService, startServer } from './helpers.ts';
 import type { FakeRoomService, TestServer } from './helpers.ts';
@@ -154,4 +155,11 @@ test('GET /api/widget: may this site embed the meeting, and is someone online', 
     res = await widgetInfo('?room=bad%20room');
     assert.equal(res.status, 400);
     assert.equal(res.headers.get('access-control-allow-origin'), '*');
+});
+
+test("a join link's ticket is taken out of the address without losing the encryption key", () => {
+    assert.equal(ticketOf('#ticket=abc_-1.sig'), 'abc_-1.sig');
+    assert.equal(ticketOf('#key=k'), '');
+    assert.equal(withoutTicket('#ticket=abc.sig'), '');
+    assert.equal(withoutTicket('#key=Ab_-9&ticket=abc.sig'), '#key=Ab_-9');
 });

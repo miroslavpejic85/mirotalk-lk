@@ -5,12 +5,13 @@ import {
     PASSWORD_MAX,
     PASSWORD_MIN,
     ROOM_NAME_MAX,
+    TICKET_ROLES,
     isValidPassword,
     isValidRoomName,
     isOneOf,
     recordingExtension,
 } from '../shared/constants.ts';
-import type { ClientRecordingMode } from '../shared/constants.ts';
+import type { ClientRecordingMode, TicketRole } from '../shared/constants.ts';
 import { MODERATION_KEYS, SPOTLIGHT_TYPES, storedModeration } from '../shared/room-meta.ts';
 import type { ModerationKey, RoomMeta, Spotlight } from '../shared/room-meta.ts';
 import { HttpError } from './errors.ts';
@@ -27,6 +28,8 @@ export interface TokenRequestFields {
     webinar: boolean;
     moderation: RoomMeta['mod'] | undefined;
     e2ee: boolean;
+    // From a join link (services/tickets.ts).
+    ticket: string;
 }
 
 // Where to stream live (see parseStreamTarget).
@@ -66,13 +69,14 @@ export function parseTokenRequest(input: unknown = {}): TokenRequestFields {
     const webinar = body.webinar === true;
     const moderation = storedModeration(fieldsOf(body.moderation));
     const e2ee = body.e2ee === true;
+    const ticket = optionalString(body.ticket);
 
     if (!isValidRoom(room)) throw new HttpError(400, 'roomNameInvalid', { values: { max: ROOM_NAME_MAX } });
     if (!name) throw new HttpError(400, 'nameRequired', { values: { max: NAME_MAX } });
     if (password.length > PASSWORD_MAX) {
         throw new HttpError(400, 'passwordTooLong', { values: { max: PASSWORD_MAX } });
     }
-    return { room, name, password, hostKey, identity, waitingRoom, webinar, moderation, e2ee };
+    return { room, name, password, hostKey, identity, waitingRoom, webinar, moderation, e2ee, ticket };
 }
 
 // The body's boolean `field`.
@@ -91,6 +95,47 @@ export function parseModerationChanges(input: unknown = {}): Partial<Record<Mode
     }
     if (!Object.keys(changes).length) throw new HttpError(400, 'invalidRequest');
     return changes;
+}
+
+// The settings of a running meeting the admin API changes, at least one.
+export interface MeetingChanges {
+    password?: string;
+    closed?: boolean;
+    waitingRoom?: boolean;
+    webinar?: boolean;
+    moderation?: Partial<Record<ModerationKey, boolean>>;
+}
+
+export function parseMeetingChanges(input: unknown = {}): MeetingChanges {
+    const body = fieldsOf(input);
+    const changes: MeetingChanges = {};
+    if ('password' in body) {
+        const { password } = body;
+        assertPassword(password, { allowEmpty: true });
+        changes.password = password;
+    }
+    for (const field of ['closed', 'waitingRoom', 'webinar'] as const) {
+        if (field in body) changes[field] = parseBoolean(body, field);
+    }
+    if ('moderation' in body) changes.moderation = parseModerationChanges(body.moderation);
+    if (!Object.keys(changes).length) throw new HttpError(400, 'invalidRequest');
+    return changes;
+}
+
+const LINK_MIN_SECONDS = 60;
+const LINK_MAX_SECONDS = 30 * 24 * 3600;
+const LINK_DEFAULT_SECONDS = 24 * 3600;
+
+// A join link to make: { role: TICKET_ROLES, name? (fills in the lobby), expiresIn? (seconds) }.
+export function parseLinkRequest(input: unknown = {}): { role: TicketRole; name: string; expiresIn: number } {
+    const { role, name, expiresIn = LINK_DEFAULT_SECONDS } = fieldsOf(input);
+    const validTime =
+        typeof expiresIn === 'number' &&
+        Number.isInteger(expiresIn) &&
+        expiresIn >= LINK_MIN_SECONDS &&
+        expiresIn <= LINK_MAX_SECONDS;
+    if (!isOneOf(TICKET_ROLES, role) || !validTime) throw new HttpError(400, 'invalidRequest');
+    return { role, name: sanitizeName(name), expiresIn };
 }
 
 // `allowEmpty` permits "" (used to remove a room password).

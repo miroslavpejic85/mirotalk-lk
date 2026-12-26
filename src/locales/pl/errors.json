@@ -35,6 +35,7 @@
   "nameTaken": "Ktoś o imieniu \"{{name}}\" jest już na tym spotkaniu. Wybierz inną nazwę.",
   "roomFull": "To spotkanie jest pełne. Spróbuj ponownie później.",
   "roomClosed": "To spotkanie jest zablokowane: nikt nowy nie może teraz dołączyć.",
+  "ticketInvalid": "Ten link do dołączenia jest nieprawidłowy lub wygasł. Poproś o nowy.",
   "passwordRequired": "Ten pokój jest zablokowany. Wpisz hasło, aby dołączyć.",
   "wrongPassword": "Nieprawidłowe hasło pokoju.",
   "hostNotJoined": "Gospodarz jeszcze nie dołączył do tego spotkania. Oczekiwanie na gospodarza…",

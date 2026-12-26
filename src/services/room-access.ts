@@ -24,6 +24,7 @@ import type { RoomGateway } from './livekit/gateway.ts';
 import type { Room } from './livekit/sdk.ts';
 import type { RoomMetaStore } from './room-meta-store.ts';
 import type { MeetingLimit } from './meeting-limit.ts';
+import type { TicketRole } from '../../shared/constants.ts';
 
 // What someone asks to join with (see POST /api/token).
 export interface AdmitRequest {
@@ -33,6 +34,8 @@ export interface AdmitRequest {
     // Their previous session's identity (resumed if it's the host's).
     identity?: string;
     canStart?: boolean;
+    // The role their join link gives them (services/tickets.ts), which counts more than anything else they have.
+    ticketRole?: TicketRole;
     waitingRoom?: boolean;
     webinar?: boolean;
     moderation?: RoomMeta['mod'];
@@ -205,6 +208,8 @@ export function createRoomAccess({
 
     // The first person to start an empty room becomes host and may lock it; others need the password.
     // `canStart` is false for guests when host sign-in is enabled: they can only join while a host is present.
+    // A join link's `ticketRole` decides instead: 'host' starts the meeting or joins it as (another) host, 'guest'
+    // never does, whatever host key or sign-in their browser has.
     // Names are checked only after the password, so outsiders can't probe who is in a locked meeting.
     // `waitingRoom` turns the waiting room on, `webinar` turns webinar mode on, `moderation` sets the moderation
     // settings and `e2ee` makes it end-to-end encrypted when this request starts a new meeting. `shareScreen` says whether the person may share their
@@ -216,13 +221,15 @@ export function createRoomAccess({
             password,
             hostKey,
             identity,
-            canStart = true,
+            canStart: mayStart = true,
+            ticketRole,
             waitingRoom = false,
             webinar = false,
             moderation,
             e2ee = false,
         }: AdmitRequest,
     ): Promise<Admission> {
+        const canStart = ticketRole ? ticketRole === 'host' : mayStart;
         let existing = await gateway.getRoom(roomName);
         let meta = parseRoomMeta(existing?.metadata);
         if (existing && meetingLimit?.enabled && isMeetingOver(meta)) {
@@ -235,7 +242,8 @@ export function createRoomAccess({
         const encrypted = isE2eeOn(meta);
 
         // With host sign-in, a host key (kept by the host's browser across refreshes) only counts while signed in.
-        if (existing && active && (!hostRequired || canStart) && isHostKey(hostKey, meta.host)) {
+        const hasHostKey = () => !ticketRole && (!hostRequired || canStart) && isHostKey(hostKey, meta.host);
+        if (existing && active && (ticketRole === 'host' || hasHostKey())) {
             const resumed = await hostResumeIdentity(existing, name, identity);
             return {
                 isHost: true,

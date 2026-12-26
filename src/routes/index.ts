@@ -26,6 +26,7 @@ import { createTokenRouter } from './token.ts';
 import { createWebhooksRouter } from './webhooks.ts';
 import { createWidgetRouter } from './widget.ts';
 import { toOrigins } from '../config/parse.ts';
+import { requestOrigin } from '../services/open-graph.ts';
 import type { Express, Request, RequestHandler } from 'express';
 import type { Options as RateLimitOptions } from 'express-rate-limit';
 import type { Config } from '../config.ts';
@@ -126,6 +127,7 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
             issueJoin,
             waitingRoom,
             hostAuth,
+            tickets: services.tickets,
             limiter: createLimiter('token'),
             statusLimiter: createLimiter('room-status', { limit: config.rateLimit.max * 4 }),
         }),
@@ -201,6 +203,7 @@ export function mountApi(app: Express, { config, services }: { config: Config; s
             createAdminRouter({
                 admin: services.admin,
                 serverRecording: Boolean(services.recorder),
+                publicOrigin: (req) => requestOrigin(req, config.openGraph),
                 requireAdminKey: createRequireAdminKey({ apiKey: config.admin.apiKey }),
                 limiter: createLimiter('admin', { limit: config.rateLimit.max * 10 }),
             }),

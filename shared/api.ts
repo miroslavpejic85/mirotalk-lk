@@ -19,6 +19,8 @@ export interface TokenRequest {
     hostKey?: string;
     // Rejoining as the same participant (LiveKit replaces the old session).
     identity?: string;
+    // From a join link made with the admin API: whether they join as host or guest.
+    ticket?: string;
     // When this starts the meeting: the waiting room, webinar mode and moderation settings it starts with, and
     // whether it's end-to-end encrypted (the key itself stays in the browser).
     waitingRoom?: boolean;

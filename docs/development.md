@@ -225,7 +225,8 @@ src/                    Node/Express server
     hand.ts             POST /api/hand (raise / lower your own hand)
     feedback.ts         POST /api/feedback (rate the meeting you just left, with its token)
     attendance.ts       GET /api/attendance (the attendance report of the meeting you're in or left, as its host)
-    admin.ts            /api/admin/* for other servers (with ADMIN_API_KEY): running meetings, people, recording
+    admin.ts            /api/admin/* for other servers (with ADMIN_API_KEY): running meetings, their settings, people
+                        and recording, join links
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
     webhooks.ts         POST /api/webhooks/livekit (events from LiveKit), /transcript (the captions agent's
                         transcript and summary)
@@ -242,6 +243,7 @@ src/                    Node/Express server
                         participants, roles, meeting (settings, end), webinar, recording (server and in-browser),
                         streaming (+ LiveKit's egress_ended), waiting-room (letting guests in); helpers.ts
     admin.ts            the admin API: running meetings for other servers, acting on them through host/
+    tickets.ts          the signed tickets in the admin API's join links: join as host or guest
     rooms.ts            room password hashing, host keys, per-room lock
     room-settings.ts    settings hosts change during a meeting, kept in the room metadata
     room-meta-store.ts  read-modify-write of the room metadata, serialized per room

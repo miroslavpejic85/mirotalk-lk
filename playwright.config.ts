@@ -1,6 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { defineConfig, devices } from '@playwright/test';
 import {
+    ADMIN_API_KEY,
     AUTH_URL,
     BRANDING,
     FEEDBACK_SURVEY_URL,
@@ -63,7 +64,7 @@ export default defineConfig({
         {
             command: 'node src/server.ts',
             url: `${OPEN_URL}/healthz`,
-            env: { ...serverEnv, PORT: '3100', HOST_USERS: '', WIDGET_ONLINE_ROOMS: WIDGET_ROOM },
+            env: { ...serverEnv, PORT: '3100', HOST_USERS: '', WIDGET_ONLINE_ROOMS: WIDGET_ROOM, ADMIN_API_KEY },
             reuseExistingServer: !process.env.CI,
         },
         {

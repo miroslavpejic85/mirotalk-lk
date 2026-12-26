@@ -9,6 +9,7 @@ import { bindLanguageSelect, setI18n, t } from '../../common/i18n.ts';
 import { openInvite } from '../invite/index.ts';
 import { initLobbyScreen } from '../media/index.ts';
 import { launchOptions } from './launch.ts';
+import { ticketOf, withoutTicket } from './ticket.ts';
 import { startPreview, startPreviewMic, switchPreviewCamera } from '../media/index.ts';
 import { cleanupRoom, connect } from '../meeting/index.ts';
 import { setState, state } from '../../core/state.ts';
@@ -120,6 +121,19 @@ function validateJoin(name: string, roomName: string): boolean {
     return true;
 }
 
+const linkRoom = (): string => new URLSearchParams(location.search).get('room') ?? '';
+
+// A join link's ticket moves from the address bar to this tab's storage: people share the address they see, and a
+// host's ticket would make others host too. It only stays there if the browser blocks storage (e.g. in an iframe).
+function keepLinkTicket() {
+    const ticket = ticketOf(location.hash);
+    if (!ticket || !storage.setTicket(linkRoom(), ticket)) return;
+    history.replaceState(history.state, '', `${location.pathname}${location.search}${withoutTicket(location.hash)}`);
+}
+
+const ticketFor = (room: string): string =>
+    storage.getTicket(room) || (room === linkRoom() ? ticketOf(location.hash) : '');
+
 // What joining asks the server for. The host's last choices (waiting room, webinar mode, moderation) and end-to-end
 // encryption only apply if this starts the meeting.
 function tokenRequest(name: string, room: string, password: string, e2ee: boolean): TokenRequest {
@@ -133,6 +147,7 @@ function tokenRequest(name: string, room: string, password: string, e2ee: boolea
         webinar: storage.getWebinar(),
         moderation: storage.getModeration(),
         e2ee,
+        ticket: ticketFor(room),
     };
 }
 
@@ -270,7 +285,8 @@ export function initLobby(): void {
     const thisYear = new Date().getFullYear();
     if (thisYear > firstYear) els.copyrightYears.textContent = `${firstYear}–${thisYear}`;
 
-    const urlRoom = new URLSearchParams(location.search).get('room');
+    keepLinkTicket();
+    const urlRoom = linkRoom();
     els.roomInput.value = isValidRoomName(urlRoom) ? urlRoom : randomRoom();
     const launch = launchOptions(location.search, { framed: window.self !== window.top });
     els.nameInput.value = launch.name ?? storage.getName();
@@ -297,6 +313,7 @@ export function initLobby(): void {
     els.scheduleOpen.addEventListener('click', scheduleForLater);
     if (e2eeKey()) showSecurityOptions();
     window.addEventListener('hashchange', () => {
+        keepLinkTicket();
         if (e2eeKey()) showSecurityOptions();
     });
 

@@ -12,6 +12,8 @@ export const BRANDING = {
     BRAND_LOGO: '/images/brand/icon-192.png',
 };
 export const HOST_USER = { username: 'e2e-host', password: 'e2e-host-password' };
+// The open server's ADMIN_API_KEY.
+export const ADMIN_API_KEY = 'e2e-admin-key-0123456789-0123456789';
 // The sign-in server's FEEDBACK_URL.
 export const FEEDBACK_SURVEY_URL = 'https://survey.example.com/s/e2e?room={room}&rating={rating}';
 // The open server's WIDGET_ONLINE_ROOMS: the support widget may ask whether someone is in it. A room of each run's

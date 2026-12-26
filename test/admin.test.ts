@@ -2,7 +2,17 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { TrackSource } from 'livekit-server-sdk';
-import { at, config, fakeEgressClient, fakeRoomService, recordingConfig, roomOf, withApp } from './helpers.ts';
+import {
+    at,
+    authConfig,
+    config,
+    fakeEgressClient,
+    fakeRoomService,
+    recordingConfig,
+    roomMeta,
+    roomOf,
+    withApp,
+} from './helpers.ts';
 import type { FakeRoomService } from './helpers.ts';
 import type { Config } from '../src/config/load.ts';
 
@@ -11,9 +21,13 @@ const withKey = (base: Config = config): Config => ({ ...base, admin: { apiKey: 
 
 const callerFor =
     (base: string) =>
-    async (method: string, path: string, key = KEY): Promise<{ status: number; json: Record<string, unknown> }> => {
-        const headers = key ? { Authorization: `Bearer ${key}` } : undefined;
-        const res = await fetch(`${base}/api/admin${path}`, { method, headers });
+    async (
+        method: string,
+        path: string,
+        { key = KEY, body }: { key?: string; body?: unknown } = {},
+    ): Promise<{ status: number; json: Record<string, unknown> }> => {
+        const headers = { 'Content-Type': 'application/json', ...(key ? { Authorization: `Bearer ${key}` } : {}) };
+        const res = await fetch(`${base}/api/admin${path}`, { method, headers, body: JSON.stringify(body) });
         return { status: res.status, json: await res.json() };
     };
 
@@ -35,8 +49,8 @@ test('the admin API is off without ADMIN_API_KEY, and refuses any other token', 
         const call = callerFor(base);
         const host = await startMeeting(post, roomService, 'class');
         for (const key of ['', 'wrong', `${KEY}x`, host.token]) {
-            assert.equal((await call('GET', '/meetings', key)).status, 401);
-            assert.equal((await call('DELETE', '/meetings/class', key)).status, 401);
+            assert.equal((await call('GET', '/meetings', { key })).status, 401);
+            assert.equal((await call('DELETE', '/meetings/class', { key })).status, 401);
         }
         assert.ok(roomService.rooms.has('class'));
     });
@@ -78,6 +92,111 @@ test('lists running meetings and who is in them, without their secrets', async (
 
         assert.equal((await call('GET', '/meetings/nobody-here')).status, 404);
         assert.equal((await call('GET', '/meetings/netcheck.abc')).status, 400);
+    });
+});
+
+test('a join link decides who is host: guests never are, even when they come first', async () => {
+    const roomService = fakeRoomService();
+    await withApp(withKey(), { roomService }, async (post, { base }) => {
+        const link = async (role: string, body = {}) =>
+            (await callerFor(base)('POST', '/meetings/class/links', { body: { role, ...body } })).json;
+        const join = async (name: string, ticket: unknown, extra = {}) => {
+            const res = await post('/api/token', { name, room: 'class', ticket, ...extra });
+            const json = await res.json();
+            if (res.ok && json.token) roomService.connect(json);
+            return { status: res.status, json };
+        };
+        const guest = await link('guest', { name: 'Sam & Co' });
+        const host = await link('host', { expiresIn: 3600 });
+        const url = new URL(String(guest.url));
+        assert.equal(url.origin, base);
+        assert.deepEqual(Object.fromEntries(url.searchParams), { room: 'class', name: 'Sam & Co' });
+        assert.equal(url.hash, `#ticket=${String(guest.ticket)}`);
+        const lifetime = Date.parse(String(host.expiresAt)) - Date.now();
+        assert.ok(lifetime > 3_590_000 && lifetime <= 3_600_000);
+
+        const early = await join('Student', guest.ticket);
+        assert.equal(early.status, 403);
+        assert.equal(early.json.code, 'MEETING_NOT_STARTED');
+        assert.equal(roomService.rooms.has('class'), false);
+
+        const teacher = await join('Teacher', host.ticket);
+        assert.equal(teacher.json.isHost, true);
+        assert.equal((await join('Student', guest.ticket)).json.isHost, false);
+        // The host key of the browser they use doesn't make a guest host either.
+        assert.equal((await join('Student 2', guest.ticket, { hostKey: teacher.json.hostKey })).json.isHost, false);
+
+        // A second host joins the running meeting, locked or not, and can really act as host.
+        await post('/api/host/lock', { password: 'secret-pw' }, teacher.json.token);
+        await post('/api/host/close', { enabled: true }, teacher.json.token);
+        assert.equal((await join('Student 3', guest.ticket)).json.code, 'ROOM_CLOSED');
+        const second = await join('Assistant', host.ticket);
+        assert.equal(second.json.isHost, true);
+        assert.equal((await post('/api/host/close', { enabled: false }, second.json.token)).status, 200);
+        assert.equal((await post('/api/host/close', { enabled: false }, teacher.json.token)).status, 200);
+        assert.equal((await join('Student 3', guest.ticket)).json.code, 'PASSWORD_REQUIRED');
+        assert.equal((await join('Student 3', guest.ticket, { password: 'secret-pw' })).status, 200);
+    });
+});
+
+test('a host link starts meetings without host sign-in; bad tickets are refused, not ignored', async (t) => {
+    const roomService = fakeRoomService();
+    let ticket = '';
+    await withApp(withKey(authConfig()), { roomService }, async (post, { base }) => {
+        const call = callerFor(base);
+        const issued = await call('POST', '/meetings/class/links', { body: { role: 'host' } });
+        ticket = String(issued.json.ticket);
+        const status = async (room: string, value: string) =>
+            (await post('/api/token', { name: 'Teacher', room, ticket: value })).status;
+        assert.equal((await post('/api/token', { name: 'Teacher', room: 'class' })).status, 403);
+        assert.equal(await status('class', ticket), 200);
+        assert.equal(await status('other-class', ticket), 403);
+        assert.equal(await status('class', `${ticket}x`), 403);
+        assert.equal(await status('class', 'nonsense'), 403);
+        for (const body of [
+            {},
+            { role: 'cohost' },
+            { role: 'host', expiresIn: 5 },
+            { role: 'host', expiresIn: '60' },
+        ]) {
+            assert.equal((await call('POST', '/meetings/class/links', { body })).status, 400);
+        }
+        t.mock.timers.enable({ apis: ['Date'], now: Date.now() + 25 * 3600_000 });
+        assert.equal(await status('class', ticket), 403);
+        t.mock.timers.reset();
+    });
+    // The admin API was turned off: its links stop working, and don't fall back to joining without a role.
+    await withApp(config, { roomService: fakeRoomService() }, async (post) => {
+        assert.equal((await post('/api/token', { name: 'Teacher', room: 'class', ticket })).status, 403);
+    });
+});
+
+test('changes the settings of a running meeting', async () => {
+    const roomService = fakeRoomService();
+    await withApp(withKey(), { roomService }, async (post, { base }) => {
+        const call = callerFor(base);
+        const change = (body: unknown, room = 'class') => call('PATCH', `/meetings/${room}`, { body });
+        await startMeeting(post, roomService, 'class');
+        const on = { password: 'secret-pw', closed: true, waitingRoom: true, webinar: true };
+        const { status, json } = await change({ ...on, moderation: { chatOff: true } });
+        assert.equal(status, 200);
+        for (const field of ['locked', 'closed', 'waitingRoom', 'webinar'])
+            assert.equal(at(json, 'meeting', field), true);
+        assert.equal(at(json, 'meeting', 'moderation', 'chatOff'), true);
+        assert.equal(at(json, 'meeting', 'moderation', 'joinMuted'), false);
+
+        // Only what's asked changes.
+        const cleared = (await change({ password: '', closed: false })).json;
+        assert.equal(at(cleared, 'meeting', 'locked'), false);
+        assert.equal(at(cleared, 'meeting', 'waitingRoom'), true);
+
+        // One bad value: nothing changes.
+        const before = roomMeta(roomService, 'class');
+        for (const bad of [{}, { name: 'x' }, { closed: true, webinar: 'yes' }, { closed: true, password: 'abc' }]) {
+            assert.equal((await change(bad)).status, 400);
+        }
+        assert.deepEqual(roomMeta(roomService, 'class'), before);
+        assert.equal((await change({ closed: true }, 'nobody-here')).status, 404);
     });
 });
 

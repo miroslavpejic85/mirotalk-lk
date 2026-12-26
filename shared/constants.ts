@@ -126,3 +126,8 @@ export function isValidRoomName(value: unknown): value is string {
 export function isValidPassword(value: unknown): value is string {
     return typeof value === 'string' && value.length >= PASSWORD_MIN && value.length <= PASSWORD_MAX;
 }
+
+// Who a join link made with the admin API is for. `host`: starts the meeting, or joins it as host. `guest`: never
+// becomes host, and waits until the meeting has started; its password, lock and waiting room apply as for everyone.
+export const TICKET_ROLES = Object.freeze(['host', 'guest'] as const);
+export type TicketRole = (typeof TICKET_ROLES)[number];

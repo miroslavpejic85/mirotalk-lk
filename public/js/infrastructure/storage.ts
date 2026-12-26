@@ -151,6 +151,24 @@ export function setSessionIdentity(room: string, identity: string): void {
     }
 }
 
+// Per browser tab: the ticket of the join link it was opened with (see features/lobby/ticket.ts), so a refresh still
+// joins as host or guest. Returns whether it could be kept.
+export function getTicket(room: string): string {
+    try {
+        return sessionStorage.getItem(key('ticket', room)) || '';
+    } catch {
+        return '';
+    }
+}
+export function setTicket(room: string, ticket: string): boolean {
+    try {
+        sessionStorage.setItem(key('ticket', room), ticket);
+        return true;
+    } catch {
+        return false;
+    }
+}
+
 // Per browser tab: an end-to-end encryption key kept while single sign-on leaves the page (the link's fragment
 // can't go along: it would be sent to the provider's page). Read back once, on return. Never sent anywhere.
 export function keepE2eeKey(room: string, encryptionKey: string): void {

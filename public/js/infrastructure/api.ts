@@ -84,6 +84,7 @@ export function requestToken({
     webinar,
     moderation,
     e2ee,
+    ticket,
 }: TokenRequest): Promise<TokenResponse> {
     return postJson<TokenResponse>('/api/token', {
         name,
@@ -95,6 +96,7 @@ export function requestToken({
         ...(webinar ? { webinar: true } : {}),
         ...(moderation ? { moderation } : {}),
         ...(e2ee ? { e2ee: true } : {}),
+        ...(ticket ? { ticket } : {}),
     });
 }
 

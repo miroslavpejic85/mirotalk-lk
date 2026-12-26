@@ -35,6 +35,7 @@
   "nameTaken": "Ya hay alguien llamado \"{{name}}\" en esta reunión. Elige otro nombre.",
   "roomFull": "Esta reunión está llena. Inténtalo de nuevo más tarde.",
   "roomClosed": "Esta reunión está bloqueada: nadie nuevo puede unirse ahora.",
+  "ticketInvalid": "Este enlace para unirse no es válido o ha caducado. Pide uno nuevo.",
   "passwordRequired": "Esta sala está bloqueada. Escribe la contraseña para unirte.",
   "wrongPassword": "Contraseña de la sala incorrecta.",
   "hostNotJoined": "El anfitrión aún no se ha unido a esta reunión. Esperando al anfitrión…",

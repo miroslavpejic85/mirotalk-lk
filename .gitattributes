@@ -1,0 +1,2 @@
+# Scalar's browser build, as published (docs/development.md): not our code, and no use in diffs.
+src/openapi/scalar/** linguist-vendored -diff

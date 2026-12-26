@@ -16,23 +16,23 @@ test('the admin API page tries requests with the key, and loads nothing from oth
     });
     await page.goto(`${OPEN_URL}/api/admin/docs`);
 
-    const listMeetings = page.locator('#operations-Meetings-listMeetings');
-    await listMeetings.locator('.opblock-summary-control').click();
-    const status = listMeetings.locator('.live-responses-table .response .response-col_status');
-    await listMeetings.getByRole('button', { name: 'Execute' }).click();
-    await expect(status).toContainText('401');
+    const client = page.getByRole('dialog');
+    const send = client.getByRole('button', { name: /^Send get request/i });
+    await page.getByRole('button', { name: 'Test Request (get /meetings)' }).click();
+    await send.click();
+    await expect(client).toContainText('401 Unauthorized');
+    await client.getByRole('button', { name: 'Close Client' }).click();
 
-    await page.locator('.auth-wrapper .authorize').first().click();
-    await page.locator('.auth-container input').fill(ADMIN_API_KEY);
-    await page.locator('.auth-container').getByRole('button', { name: 'Apply credentials' }).click();
-    await page.locator('.auth-container').getByRole('button', { name: 'Close' }).click();
-    await listMeetings.getByRole('button', { name: 'Execute' }).click();
-    await expect(status).toContainText('200');
-    await expect(listMeetings.locator('.live-responses-table')).toContainText('"meetings"');
+    await page.getByPlaceholder('Token').first().fill(ADMIN_API_KEY);
+    await page.getByRole('button', { name: 'Test Request (get /meetings)' }).click();
+    await send.click();
+    await expect(client).toContainText('200 OK');
+    await expect(client).toContainText('"meetings"');
 
     expect(elsewhere).toEqual([]);
     expect(blocked).toEqual([]);
     // Not kept in the browser: whoever opens the page next has to enter it again.
     await page.reload();
-    await expect(page.locator('.auth-wrapper .authorize.unlocked').first()).toBeVisible();
+    await expect(page.getByPlaceholder('Token').first()).toHaveValue('');
+    expect(await page.evaluate(() => JSON.stringify([localStorage, sessionStorage]))).not.toContain(ADMIN_API_KEY);
 });

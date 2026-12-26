@@ -11,6 +11,7 @@
     "playwright-report/",
     "test-results/",
     "agent/",
+    "src/openapi/scalar/",
     "**/*.d.ts",
     "eslint.config.js"
   ],

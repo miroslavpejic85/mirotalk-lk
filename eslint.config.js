@@ -15,7 +15,17 @@ const typeStripping = {
 };
 
 export default [
-    { ignores: ['node_modules/', 'coverage/', 'playwright-report/', 'test-results/', 'agent/.venv/', '**/*.d.ts'] },
+    {
+        ignores: [
+            'node_modules/',
+            'coverage/',
+            'playwright-report/',
+            'test-results/',
+            'agent/.venv/',
+            'src/openapi/scalar/',
+            '**/*.d.ts',
+        ],
+    },
     js.configs.recommended,
     {
         files: ['**/*.ts'],

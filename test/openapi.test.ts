@@ -99,7 +99,7 @@ test('the admin API answers as its OpenAPI file says, which anyone may load', as
         assert.equal(served.status, 200);
         assert.equal(served.headers.get('access-control-allow-origin'), '*');
         assert.deepEqual(await served.json(), spec);
-        for (const page of ['docs', 'docs/docs.js', 'docs/swagger-ui.css', 'docs/swagger-ui-bundle.js']) {
+        for (const page of ['docs', 'docs/docs.js', 'docs/scalar.js']) {
             assert.equal((await fetch(`${base}/api/admin/${page}`)).status, 200, page);
         }
         assert.equal((await fetch(`${base}/api/admin/docs/package.json`)).status, 401);

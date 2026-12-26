@@ -106,6 +106,18 @@ npm run dev
 
 Then open `https://<app-tunnel>.ngrok-free.app`. If the meeting connects but nobody's video or audio arrives, the media ports aren't reachable: check `LIVEKIT_NODE_IP` and the firewall.
 
+## The admin API's page
+
+`/api/admin/docs` shows `src/openapi/admin.json` with [Scalar](https://github.com/scalar/scalar) (MIT). `src/openapi/scalar/` holds its browser build as published on npm, version **1.89.0**, instead of a dependency: the page needs that one file, while the package would install about 180 others. Nothing updates it on its own, so do it now and then:
+
+```bash
+npm pack @scalar/api-reference@<version> --pack-destination /tmp
+tar -xzf /tmp/scalar-api-reference-<version>.tgz -C /tmp
+cp /tmp/package/dist/browser/standalone.js /tmp/package/LICENSE /tmp/package/THIRD_PARTY_NOTICES src/openapi/scalar/
+```
+
+Then change the version above and run `npx playwright test e2e/admin-docs.spec.ts`: it tries a request with the key and checks that the page still contacts no other site.
+
 ## Support widget
 
 How sites use it (attributes, options, `WIDGET_ONLINE_ROOMS`) is in the user docs: [Integration](https://docs.mirotalk.com/mirotalk-lk/integration/#support-widget). Here is how it's built:
@@ -203,7 +215,8 @@ src/                    Node/Express server
   validation.ts         request parsing & input validation (every route's body checks go through here)
   util.ts               small helpers for routes and services (reading untrusted JSON, bearer token, no-store)
   openapi/admin.json    the admin API's OpenAPI description, served at /api/admin/openapi.json; update it with the
-                        routes (test/openapi.test.ts compares them); docs.html and docs.js are its page (Swagger UI)
+                        routes (test/openapi.test.ts compares them); docs.html and docs.js are its page (Scalar, see
+                        "The admin API's page" below)
   middleware/
     security.ts         Helmet CSP & Permissions-Policy
     require-admin-key.ts  the admin API's key (ADMIN_API_KEY)
@@ -229,7 +242,7 @@ src/                    Node/Express server
     attendance.ts       GET /api/attendance (the attendance report of the meeting you're in or left, as its host)
     admin.ts            /api/admin/* for other servers (with ADMIN_API_KEY): running meetings, their settings, people
                         and recording, join links
-    admin-docs.ts       /api/admin/docs (Swagger UI) and /api/admin/openapi.json
+    admin-docs.ts       /api/admin/docs (Scalar) and /api/admin/openapi.json
     admin-recordings.ts /api/admin/recordings (saved recordings) and /api/downloads (their download links)
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
     webhooks.ts         POST /api/webhooks/livekit (events from LiveKit), /transcript (the captions agent's

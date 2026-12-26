@@ -8,6 +8,7 @@ import { createRequireAdminKey } from '../middleware/require-admin-key.ts';
 import { createRequireHost } from '../middleware/require-host.ts';
 import { createRequireParticipant } from '../middleware/require-participant.ts';
 import { createRequireUnencrypted } from '../middleware/require-unencrypted.ts';
+import { createAdminDocsRouter } from './admin-docs.ts';
 import { createAdminRecordingsRouter, createDownloadsRouter } from './admin-recordings.ts';
 import { createAdminRouter } from './admin.ts';
 import { createAttendanceRouter } from './attendance.ts';
@@ -105,12 +106,11 @@ function mountAdminApi(
     if (!admin || !recordingFiles) return;
     const publicOrigin = (req: Request) => requestOrigin(req, config.openGraph);
     const limit = config.rateLimit.max * 10;
-    // What the API can do (OpenAPI), for Swagger, Postman or code generators. Without the key, and from any site: it
-    // holds nothing secret, and such tools load it by its address.
-    app.get('/api/admin/openapi.json', createLimiter('openapi'), (_req, res) => {
-        res.set('Access-Control-Allow-Origin', '*');
-        res.sendFile('src/openapi/admin.json', { root: config.rootDir });
-    });
+    // Before the key is asked for.
+    app.use(
+        '/api/admin',
+        createAdminDocsRouter({ rootDir: config.rootDir, limiter: createLimiter('admin-docs', { limit }) }),
+    );
     app.use(
         '/api/admin',
         createLimiter('admin', { limit }),

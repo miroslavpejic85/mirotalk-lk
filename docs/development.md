@@ -203,7 +203,7 @@ src/                    Node/Express server
   validation.ts         request parsing & input validation (every route's body checks go through here)
   util.ts               small helpers for routes and services (reading untrusted JSON, bearer token, no-store)
   openapi/admin.json    the admin API's OpenAPI description, served at /api/admin/openapi.json; update it with the
-                        routes (test/openapi.test.ts compares them)
+                        routes (test/openapi.test.ts compares them); docs.html and docs.js are its page (Swagger UI)
   middleware/
     security.ts         Helmet CSP & Permissions-Policy
     require-admin-key.ts  the admin API's key (ADMIN_API_KEY)
@@ -229,6 +229,7 @@ src/                    Node/Express server
     attendance.ts       GET /api/attendance (the attendance report of the meeting you're in or left, as its host)
     admin.ts            /api/admin/* for other servers (with ADMIN_API_KEY): running meetings, their settings, people
                         and recording, join links
+    admin-docs.ts       /api/admin/docs (Swagger UI) and /api/admin/openapi.json
     admin-recordings.ts /api/admin/recordings (saved recordings) and /api/downloads (their download links)
     recordings.ts       /api/recordings/:id/... (uploads of in-browser recordings, with the upload's own token)
     webhooks.ts         POST /api/webhooks/livekit (events from LiveKit), /transcript (the captions agent's

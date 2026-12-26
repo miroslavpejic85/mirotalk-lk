@@ -71,7 +71,7 @@ Browsers revalidate the app's modules (`/js/`, `/shared/`) on every load (`Cache
 | `npm run recording:dev`                 | Run LiveKit + Redis + Egress locally (recording, live streaming)                                                                                                                                                       |
 | `npm run captions:dev`                  | Run LiveKit + the captions agent + self-hosted Whisper locally (captions)                                                                                                                                              |
 
-CI (`.github/workflows/ci.yml`) runs lint, the type check and unit tests on Node 22/24, lints the captions agent with Ruff, the Playwright end-to-end tests against a LiveKit dev server, and builds the Docker image.
+CI (`.github/workflows/ci.yml`) runs lint, the type check and unit tests on Node 22/24/26, lints the captions agent with Ruff, the Playwright end-to-end tests against a LiveKit dev server, and builds the Docker image.
 
 ## Testing on other devices (ngrok)
 

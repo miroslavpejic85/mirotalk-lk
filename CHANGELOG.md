@@ -4,6 +4,8 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+## [2.3.0] - 2026-12-29
+
 ### Added
 
 - Lock the meeting: hosts and co-hosts have a 🔒 button next to the theme button in the meeting header. Clicking it locks the meeting, and the button turns orange: nobody new can join, even with the room password, until a host clicks it again. Hosts still get back in with their host key, and guests already in the waiting room can still be let in (`POST /api/host/close`, `403 ROOM_CLOSED` from `/api/token`).
@@ -172,7 +174,8 @@ First public release. The full list is in [Features](https://docs.mirotalk.com/m
 - Strict TypeScript everywhere with no build step: Node runs the server's `.ts` files directly, and the browser's modules are served type-stripped. See [Development](docs/development.md).
 - A layered client (`common` → `infrastructure` → `core` → `features` → `app`) whose rules are checked by tests, with unit, API and Playwright end-to-end tests in CI.
 
-[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.2.0...HEAD
+[Unreleased]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.3.0...HEAD
+[2.3.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.2.0...v2.3.0
 [2.2.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.1.0...v2.2.0
 [2.1.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v2.0.0...v2.1.0
 [2.0.0]: https://github.com/miroslavpejic85/mirotalk-lk/compare/v1.4.0...v2.0.0

@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 import { canShareScreen } from '../../../../shared/room-meta.ts';
 import { canSwitchCamera, pauseCameraEffect, resumeCameraEffect, switchCamera, watchCameras } from '../media/index.ts';
-import { els, setPressed, targetElement } from '../../common/dom.ts';
+import { child, els, setPressed, targetElement } from '../../common/dom.ts';
 import { isHandRaised, setHandRaised, toggleHand } from '../hand/index.ts';
 import { locale, onLanguageChanged, setI18n, t } from '../../common/i18n.ts';
 import {
@@ -23,17 +23,28 @@ import { syncParticipant } from '../tiles/index.ts';
 import { toast } from '../../common/ui/toast.ts';
 import { fireAndForget, formatTime, guarded, mediaErrorMessage } from '../../common/utils.ts';
 import { closeOnClickOutside, closeOnEscape } from '../../common/ui/menu.ts';
-import { SCREEN_SHARE_OPTIONS, fileShareSupported, screenShareFailed, shareVideoFile } from '../media/index.ts';
+import {
+    SCREEN_SHARE_OPTIONS,
+    fileShareSupported,
+    isSharingFile,
+    screenShareFailed,
+    shareVideoFile,
+} from '../media/index.ts';
 
-// While the host lets only hosts share their screen, the button stays focusable and says why it doesn't work.
+// A button that starts sharing (`start`: its text), or stops it while `sharing`. While the host lets only hosts share
+// their screen, it stays focusable and says why it doesn't work.
+function updateShareButton(btn: HTMLElement, start: 'screen' | 'shareFile', sharing: boolean) {
+    const allowed = sharing || canShareScreen(state.moderation, state.role);
+    if (allowed) btn.removeAttribute('aria-disabled');
+    else btn.setAttribute('aria-disabled', 'true');
+    const label = `room:controls.${start}${sharing ? 'Stop' : ''}`;
+    setI18n(child(btn, '.label'), label);
+    setI18n(btn, `[data-tooltip]${allowed ? label : 'room:controls.screenHostsOnly'}`);
+}
+
 export function updateScreenButton() {
-    const allowed = canShareScreen(state.moderation, state.role);
-    for (const btn of [els.btnScreen, els.btnShareFile]) {
-        if (allowed) btn.removeAttribute('aria-disabled');
-        else btn.setAttribute('aria-disabled', 'true');
-    }
-    setI18n(els.btnScreen, `[data-tooltip]room:controls.${allowed ? 'screen' : 'screenHostsOnly'}`);
-    setI18n(els.btnShareFile, `[data-tooltip]room:controls.${allowed ? 'shareFile' : 'screenHostsOnly'}`);
+    updateShareButton(els.btnScreen, 'screen', isScreenSharing(state.room));
+    updateShareButton(els.btnShareFile, 'shareFile', isSharingFile(state.room));
 }
 
 export function updateControls() {
@@ -141,10 +152,14 @@ function toggleScreen() {
     );
 }
 
-function pickVideoFile() {
-    if (!state.room || screenShareBlocked()) return;
+// Stops the video file you're sharing, or picks one to share. Browsers that can't share a screen (phones) have no
+// screen share button, so this is the only way to stop it there.
+function toggleVideoFile() {
+    if (isSharingFile(state.room)) return toggleScreen();
+    if (!state.room || screenShareBlocked()) return undefined;
     els.shareFileInput.value = '';
     els.shareFileInput.click();
+    return undefined;
 }
 
 // A video file replaces whatever you're sharing.
@@ -232,7 +247,7 @@ export function initControls() {
     watchCameras(updateControls);
     els.btnScreen.addEventListener('click', fireAndForget(toggleScreen));
     if (!fileShareSupported()) els.btnShareFile.hidden = true;
-    els.btnShareFile.addEventListener('click', pickVideoFile);
+    els.btnShareFile.addEventListener('click', fireAndForget(toggleVideoFile));
     els.shareFileInput.addEventListener('change', fireAndForget(shareFile));
     initMoreMenu();
     initOverflow();

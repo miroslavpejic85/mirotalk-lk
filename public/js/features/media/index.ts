@@ -58,4 +58,4 @@ export {
     turnOnPreviewCamera,
 } from './preview.ts';
 export { SCREEN_SHARE_OPTIONS, screenShareFailed } from './screen-share.ts';
-export { fileShareSupported, shareVideoFile, stopFileShare } from './file-share.ts';
+export { fileShareSupported, isSharingFile, shareVideoFile, stopFileShare } from './file-share.ts';

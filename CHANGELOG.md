@@ -4,6 +4,11 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 
 ## [Unreleased]
 
+### Fixed
+
+- A video file you share can be stopped from where you started it: while it plays, **More options → Share a video file** becomes **Stop the video file**. Before, only the screen share button stopped it, without saying so, and phones, which don't have that button, had no way to stop it.
+- While you're sharing, the screen share button says **Stop sharing** instead of "Share screen".
+
 ## [2.3.0] - 2026-12-29
 
 ### Added

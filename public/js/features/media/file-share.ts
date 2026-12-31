@@ -1,7 +1,7 @@
 // SPDX-License-Identifier: AGPL-3.0-only
 // Sharing a video file: it plays here and goes out as your screen share, with its sound. So everyone sees it like a
-// shared screen (tiles, spotlight, drawing, recordings), the host's screen sharing rules apply, and the screen share
-// button stops it. It stops by itself when the video ends.
+// shared screen (tiles, spotlight, drawing, recordings), the host's screen sharing rules apply, and turning the screen
+// share off stops it. It stops by itself when the video ends.
 import { t } from '../../common/i18n.ts';
 import {
     localScreenShareTrack,
@@ -24,6 +24,15 @@ let stopCurrent: (() => void) | null = null;
 
 export function stopFileShare(): void {
     stopCurrent?.();
+}
+
+// The pictures of the files shared, to tell them from a real screen.
+const filePictures = new WeakSet<MediaStreamTrack>();
+
+// Whether your screen share is a video file.
+export function isSharingFile(room: Room | null | undefined): boolean {
+    const track = localScreenShareTrack(room);
+    return Boolean(track && filePictures.has(track));
 }
 
 // The picture of the playing video. Elsewhere (Safari, Firefox) it's drawn on a canvas at each new frame, which
@@ -109,6 +118,7 @@ export async function shareVideoFile(room: Room, file: File): Promise<void> {
         const picture = capturePicture(video);
         onStop(picture.stop);
         shared = picture.track;
+        filePictures.add(shared);
         await publishAsScreenShare(room, picture.track, out.stream.getAudioTracks()[0]);
         if (stopped) {
             if (ours()) await setScreenShare(room, false).catch(() => {});

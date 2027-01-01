@@ -563,32 +563,48 @@ test('a guest raises a hand, the host sees it first in People and lowers it', as
     await expect(host.locator('#people-hands')).toBeHidden();
 });
 
-test('the host locks the meeting from its header so nobody new can join, then unlocks it', async ({ browser }) => {
+test('the host locks the meeting in Room access so nobody new can join, then unlocks it', async ({ browser }) => {
     const room = uniqueRoom('meeting-lock');
     const host = await openLobby(browser, OPEN_URL);
     await joinRoom(host, { name: 'Host', room });
     const guest = await openLobby(browser, OPEN_URL, { room });
     await joinRoom(guest, { name: 'Guest' });
-    // Only hosts and co-hosts have the button.
-    await expect(guest.locator('#room-close')).toBeHidden();
+    await expect(guest.locator('#btn-lock')).toBeHidden();
 
-    const lock = host.locator('#room-close');
-    await expect(lock).toHaveAttribute('aria-label', 'Lock the meeting');
-    await lock.click();
+    const lock = host.getByRole('switch', { name: 'Lock the meeting' });
+    await host.click('#btn-lock');
+    await expect(lock).not.toBeChecked();
+    await lock.check();
     await expect(host.locator('#toasts')).toContainText('Meeting locked');
-    await expect(lock).toHaveClass(/\blocked\b/);
-    await expect(lock).toHaveAttribute('aria-label', 'Unlock the meeting');
+    await expect(host.locator('#btn-lock')).toHaveAttribute('aria-pressed', 'true');
+    // Everyone sees that it's locked, and that it isn't about a password.
+    for (const page of [host, guest]) {
+        await expect(page.locator('#room-closed')).toBeVisible();
+        await expect(page.locator('#room-password')).toBeHidden();
+    }
 
     const late = await openLobby(browser, OPEN_URL, { room });
     await fillJoin(late, { name: 'Late' });
     await expect(late.locator('#join-error')).toContainText('This meeting is locked');
     await expect(late.locator('#room')).toBeHidden();
 
-    await lock.click();
+    await lock.uncheck();
     await expect(host.locator('#toasts')).toContainText('Meeting unlocked');
-    await expect(lock).not.toHaveClass(/\blocked\b/);
+    await expect(host.locator('#btn-lock')).toHaveAttribute('aria-pressed', 'false');
+    for (const page of [host, guest]) await expect(page.locator('#room-closed')).toBeHidden();
     await joinRoom(late, { name: 'Late' });
     await expect(host.locator('#grid .tile')).toHaveCount(3);
+});
+
+test('the meeting lock switch goes back when the server refuses', async ({ browser }) => {
+    const host = await openLobby(browser, OPEN_URL);
+    await joinRoom(host, { name: 'Host', room: uniqueRoom('meeting-lock-fails') });
+    await host.route('**/api/host/close', (route) => route.fulfill({ status: 500, json: { error: 'No luck' } }));
+    await host.click('#btn-lock');
+    await host.click('#meeting-lock-toggle');
+    await expect(host.locator('#toasts')).toContainText('No luck');
+    await expect(host.locator('#meeting-lock-toggle')).not.toBeChecked();
+    await expect(host.locator('#room-closed')).toBeHidden();
 });
 
 test('a host leaving can end the meeting for everyone', async ({ browser }) => {

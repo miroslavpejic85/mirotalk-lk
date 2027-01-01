@@ -79,6 +79,8 @@
   },
   "lock": {
     "title": "Akses ruang",
+    "meeting": "Kunci rapat",
+    "meetingText": "Tidak ada orang baru yang dapat bergabung, bahkan dengan kata sandi",
     "waitingRoom": "Ruang tunggu",
     "waitingRoomText": "Orang hanya dapat bergabung setelah Anda mengizinkan mereka masuk",
     "webinar": "Mode webinar",
@@ -88,11 +90,11 @@
     "remove": "Hapus kata sandi",
     "set": "Atur kata sandi",
     "change": "Ubah kata sandi",
-    "statusLocked": "Ruang ini terkunci. Peserta baru memerlukan kata sandi untuk bergabung.",
+    "statusLocked": "Kata sandi sudah diatur. Peserta baru memerlukan kata sandi untuk bergabung.",
     "statusOpen": "Belum ada kata sandi. Atur kata sandi agar hanya orang yang mengetahuinya yang dapat bergabung.",
     "tooShort": "Kata sandi minimal {{min, number}} karakter.",
-    "locked": "Ruang terkunci. Bagikan kata sandi kepada tamu Anda.",
-    "unlocked": "Kata sandi dihapus. Ruang terbuka."
+    "locked": "Kata sandi diatur. Bagikan kata sandi kepada tamu Anda.",
+    "unlocked": "Kata sandi dihapus."
   },
   "moderation": {
     "menu": "Moderasi",

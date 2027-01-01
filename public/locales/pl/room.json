@@ -1,8 +1,10 @@
 {
   "header": {
     "participants": "Uczestnicy",
-    "locked": "Zablokowany",
-    "lockedTitle": "Pokój jest chroniony hasłem",
+    "locked": "Zablokowane",
+    "lockedTitle": "To spotkanie jest zablokowane: nikt nowy nie może teraz dołączyć.",
+    "password": "Hasło",
+    "passwordTitle": "Pokój jest chroniony hasłem",
     "waitingRoom": "Poczekalnia",
     "waitingRoomTitle": "Goście czekają, aż gospodarz ich wpuści",
     "webinar": "Webinar",
@@ -17,8 +19,6 @@
     "liveTitle": "To spotkanie jest transmitowane na żywo"
   },
   "meetingLock": {
-    "lock": "Zablokuj spotkanie",
-    "unlock": "Odblokuj spotkanie",
     "locked": "Spotkanie zablokowane: nikt nowy nie może dołączyć.",
     "unlocked": "Spotkanie odblokowane: można znowu dołączać."
   },

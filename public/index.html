@@ -338,9 +338,9 @@
                         ><span id="participant-count">1</span></span
                     >
                     <span
-                        id="room-lock"
-                        class="tag"
-                        title="Room is password protected"
+                        id="room-closed"
+                        class="tag locked"
+                        title="This meeting is locked: nobody new can join right now."
                         data-i18n="[title]room:header.lockedTitle"
                         hidden
                         ><svg viewBox="0 0 24 24" aria-hidden="true">
@@ -348,6 +348,18 @@
                                 d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"
                             /></svg
                         ><span class="tag-text" data-i18n="room:header.locked">Locked</span></span
+                    >
+                    <span
+                        id="room-password"
+                        class="tag"
+                        title="Room is password protected"
+                        data-i18n="[title]room:header.passwordTitle"
+                        hidden
+                        ><svg viewBox="0 0 24 24" aria-hidden="true">
+                            <path
+                                d="M12.65 10A6 6 0 1 0 12.65 14H17v4h4v-4h2v-4H12.65ZM7 14a2 2 0 1 1 0-4 2 2 0 0 1 0 4Z"
+                            /></svg
+                        ><span class="tag-text" data-i18n="room:header.password">Password</span></span
                     >
                     <span
                         id="room-waiting"
@@ -411,27 +423,6 @@
                     >
                 </div>
                 <div id="connection-status" class="status" role="status" hidden></div>
-                <!-- Hosts and co-hosts only: orange while the meeting is locked (nobody new can join). -->
-                <button
-                    id="room-close"
-                    class="theme-toggle lock-toggle"
-                    type="button"
-                    title="Lock the meeting"
-                    aria-label="Lock the meeting"
-                    data-i18n="[title]room:meetingLock.lock;[aria-label]room:meetingLock.lock"
-                    hidden
-                >
-                    <svg viewBox="0 0 24 24" class="icon-unlocked" aria-hidden="true">
-                        <path
-                            d="M12 17a2 2 0 1 0 0-4 2 2 0 0 0 0 4Zm6-9h-1V6A5 5 0 0 0 7 6h1.9a3.1 3.1 0 0 1 6.2 0v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm0 12H6V10h12v10Z"
-                        />
-                    </svg>
-                    <svg viewBox="0 0 24 24" class="icon-locked" aria-hidden="true">
-                        <path
-                            d="M18 8h-1V6A5 5 0 0 0 7 6v2H6a2 2 0 0 0-2 2v10a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V10a2 2 0 0 0-2-2Zm-6 9a2 2 0 1 1 0-4 2 2 0 0 1 0 4Zm3.1-9H8.9V6a3.1 3.1 0 0 1 6.2 0v2Z"
-                        />
-                    </svg>
-                </button>
                 <button
                     id="room-theme"
                     class="theme-toggle"
@@ -1956,6 +1947,15 @@
                         </svg>
                     </button>
                 </header>
+                <label class="switch-row">
+                    <span class="switch-text">
+                        <strong data-i18n="people:lock.meeting">Lock the meeting</strong>
+                        <small class="muted" data-i18n="people:lock.meetingText"
+                            >Nobody new can join, even with the password</small
+                        >
+                    </span>
+                    <input id="meeting-lock-toggle" type="checkbox" role="switch" />
+                </label>
                 <label class="switch-row">
                     <span class="switch-text">
                         <strong data-i18n="people:lock.waitingRoom">Waiting room</strong>

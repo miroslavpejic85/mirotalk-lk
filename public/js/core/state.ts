@@ -42,6 +42,7 @@ export interface AppState {
     token: string;
     role: Role | '';
     locked: boolean;
+    closed: boolean;
     waitingRoom: boolean;
     webinar: boolean;
     attendee: boolean;
@@ -63,7 +64,7 @@ interface DerivedState {
 // Read it directly; change it with setState, so the modules that follow a key (onStateChange) update themselves.
 // Each key has one module that sets it, so a change can be traced to its source:
 //   room, token, capabilities - room.ts (on joining, and cleared on leaving)
-//   role - host.ts;  locked - host/lock.ts;  moderation - moderation.ts;  waitingRoom - waiting-room.ts
+//   role - host.ts;  locked - host/lock.ts;  closed - host/meeting-lock.ts;  moderation - moderation.ts;  waitingRoom - waiting-room.ts
 //   webinar, attendee - webinar.ts
 //   micOn, camOn - lobby.ts (lobby toggles), preview.ts / preview-mic.ts (camera / microphone failed) and controls.ts (in the room)
 export const state: AppState & DerivedState = {
@@ -78,7 +79,10 @@ export const state: AppState & DerivedState = {
     get isModerator() {
         return isModerator(this.role);
     },
+    // The room has a password.
     locked: false,
+    // A host locked the meeting: nobody new can join, password or not.
+    closed: false,
     waitingRoom: false,
     // Webinar mode is on (room metadata): people who join are view-only attendees.
     webinar: false,

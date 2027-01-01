@@ -354,8 +354,9 @@ public/                 browser client (TypeScript ES modules, served type-strip
       people/           participants panel (status, raised hands); other features add to a person's row and ⋮ menu
                         (extensions.ts: extendPeople, addPersonMenuItem): host controls, private message, your hand
       host/             your role (host.ts), host actions on people (participant-actions.ts), their buttons on
-                        tiles and in the People panel (controls.ts), Room access dialog (lock.ts); policy.ts (who
-                        may do what, unit tested), actions.ts (a host action from a button)
+                        tiles and in the People panel (controls.ts), Room access dialog (lock.ts) and its
+                        meeting lock switch (meeting-lock.ts); policy.ts (who may do what, unit tested), actions.ts
+                        (a host action from a button)
       moderation/       the host's moderation settings and what they allow everyone else to do
       waiting-room/     host side of the waiting room: switch, "wants to join" card, People list
       webinar/          webinar mode: attendees, bringing them on stage

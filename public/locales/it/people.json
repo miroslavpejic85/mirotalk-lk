@@ -87,6 +87,8 @@
   },
   "lock": {
     "title": "Accesso alla stanza",
+    "meeting": "Blocca la riunione",
+    "meetingText": "Nessun altro può partecipare, nemmeno con la password",
     "waitingRoom": "Sala d'attesa",
     "waitingRoomText": "Le persone possono entrare solo dopo che le hai ammesse",
     "webinar": "Modalità webinar",
@@ -96,11 +98,11 @@
     "remove": "Rimuovi password",
     "set": "Imposta password",
     "change": "Cambia password",
-    "statusLocked": "Questa stanza è bloccata. I nuovi partecipanti hanno bisogno della password per entrare.",
+    "statusLocked": "È impostata una password. I nuovi partecipanti hanno bisogno della password per entrare.",
     "statusOpen": "Nessuna password impostata. Impostane una così solo chi la conosce può entrare.",
     "tooShort": "La password deve contenere almeno {{min, number}} caratteri.",
-    "locked": "Stanza bloccata. Condividi la password con i tuoi ospiti.",
-    "unlocked": "Password rimossa. La stanza è aperta."
+    "locked": "Password impostata. Condividi la password con i tuoi ospiti.",
+    "unlocked": "Password rimossa."
   },
   "moderation": {
     "menu": "Moderazione",

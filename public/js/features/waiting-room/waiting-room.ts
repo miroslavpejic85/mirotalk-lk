@@ -30,11 +30,12 @@ let announced = new Set<string>();
 // id -> <li>, reused across renders so focus survives updates
 const rows = new Map<string, HTMLElement>();
 
-// The Room access button shows as active while the room is locked, has a waiting room or is a webinar.
+// The Room access button shows as active while the meeting is locked, has a password or a waiting room, or is a
+// webinar.
 function updateAccessButton() {
-    setPressed(els.btnLock, state.locked || state.waitingRoom || state.webinar, 'active');
+    setPressed(els.btnLock, state.closed || state.locked || state.waitingRoom || state.webinar, 'active');
 }
-onStateChange(['locked', 'waitingRoom', 'webinar'], updateAccessButton);
+onStateChange(['closed', 'locked', 'waitingRoom', 'webinar'], updateAccessButton);
 
 export function setWaitingRoomOn(on: boolean): void {
     els.roomWaiting.hidden = !on;

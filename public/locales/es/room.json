@@ -2,7 +2,9 @@
   "header": {
     "participants": "Participantes",
     "locked": "Bloqueada",
-    "lockedTitle": "La sala está protegida con contraseña",
+    "lockedTitle": "Esta reunión está bloqueada: nadie nuevo puede unirse ahora.",
+    "password": "Contraseña",
+    "passwordTitle": "La sala está protegida con contraseña",
     "waitingRoom": "Sala de espera",
     "waitingRoomTitle": "Los invitados esperan hasta que el anfitrión los admita",
     "webinar": "Seminario web",
@@ -17,8 +19,6 @@
     "liveTitle": "Esta reunión se está transmitiendo en directo"
   },
   "meetingLock": {
-    "lock": "Bloquear la reunión",
-    "unlock": "Desbloquear la reunión",
     "locked": "Reunión bloqueada: nadie nuevo puede unirse.",
     "unlocked": "Reunión desbloqueada: ya se puede volver a unir."
   },

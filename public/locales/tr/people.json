@@ -83,6 +83,8 @@
   },
   "lock": {
     "title": "Oda erişimi",
+    "meeting": "Toplantıyı kilitle",
+    "meetingText": "Şifreyle bile yeni kimse katılamaz",
     "waitingRoom": "Bekleme odası",
     "waitingRoomText": "Kişiler yalnızca siz onları içeri aldıktan sonra katılabilir",
     "webinar": "Webinar modu",
@@ -92,11 +94,11 @@
     "remove": "Şifreyi kaldır",
     "set": "Şifre belirle",
     "change": "Şifreyi değiştir",
-    "statusLocked": "Bu oda kilitli. Yeni katılımcıların katılmak için şifreye ihtiyacı var.",
+    "statusLocked": "Bir şifre belirlendi. Yeni katılımcıların katılmak için şifreye ihtiyacı var.",
     "statusOpen": "Şifre belirlenmedi. Yalnızca bilenlerin katılabilmesi için bir şifre belirleyin.",
     "tooShort": "Şifre en az {{min, number}} karakter olmalıdır.",
-    "locked": "Oda kilitlendi. Şifreyi misafirlerinizle paylaşın.",
-    "unlocked": "Şifre kaldırıldı. Oda açık."
+    "locked": "Şifre belirlendi. Şifreyi misafirlerinizle paylaşın.",
+    "unlocked": "Şifre kaldırıldı."
   },
   "moderation": {
     "menu": "Moderasyon",

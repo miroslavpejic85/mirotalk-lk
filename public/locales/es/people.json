@@ -87,6 +87,8 @@
   },
   "lock": {
     "title": "Acceso a la sala",
+    "meeting": "Bloquear la reunión",
+    "meetingText": "Nadie nuevo puede unirse, ni siquiera con la contraseña",
     "waitingRoom": "Sala de espera",
     "waitingRoomText": "Las personas solo pueden unirse después de que las admitas",
     "webinar": "Modo seminario web",
@@ -96,11 +98,11 @@
     "remove": "Quitar contraseña",
     "set": "Establecer contraseña",
     "change": "Cambiar contraseña",
-    "statusLocked": "Esta sala está bloqueada. Los nuevos participantes necesitan la contraseña para unirse.",
+    "statusLocked": "Hay una contraseña establecida. Los nuevos participantes necesitan la contraseña para unirse.",
     "statusOpen": "No hay contraseña. Establece una para que solo puedan unirse quienes la conozcan.",
     "tooShort": "La contraseña debe tener al menos {{min, number}} caracteres.",
-    "locked": "Sala bloqueada. Comparte la contraseña con tus invitados.",
-    "unlocked": "Contraseña quitada. La sala está abierta."
+    "locked": "Contraseña establecida. Comparte la contraseña con tus invitados.",
+    "unlocked": "Contraseña quitada."
   },
   "moderation": {
     "menu": "Moderación",

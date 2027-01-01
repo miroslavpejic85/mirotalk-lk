@@ -82,6 +82,11 @@
     flex-shrink: 0;
 }
 
+/* The meeting lock: orange, so hosts don't forget that nobody new can join. */
+.tag.locked {
+    color: var(--locked);
+}
+
 .tag.rec {
     display: inline-flex;
     align-items: center;

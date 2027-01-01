@@ -2,7 +2,9 @@
   "header": {
     "participants": "Deelnemers",
     "locked": "Vergrendeld",
-    "lockedTitle": "Ruimte is beveiligd met een wachtwoord",
+    "lockedTitle": "Deze vergadering is vergrendeld: er kan nu niemand meer deelnemen.",
+    "password": "Wachtwoord",
+    "passwordTitle": "Ruimte is beveiligd met een wachtwoord",
     "waitingRoom": "Wachtruimte",
     "waitingRoomTitle": "Gasten wachten tot de host ze binnenlaat",
     "webinar": "Webinar",
@@ -17,8 +19,6 @@
     "liveTitle": "Deze vergadering wordt live gestreamd"
   },
   "meetingLock": {
-    "lock": "Vergadering vergrendelen",
-    "unlock": "Vergadering ontgrendelen",
     "locked": "Vergadering vergrendeld: er kan niemand meer deelnemen.",
     "unlocked": "Vergadering ontgrendeld: deelnemen kan weer."
   },

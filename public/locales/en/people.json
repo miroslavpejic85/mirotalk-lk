@@ -83,6 +83,8 @@
   },
   "lock": {
     "title": "Room access",
+    "meeting": "Lock the meeting",
+    "meetingText": "Nobody new can join, even with the password",
     "waitingRoom": "Waiting room",
     "waitingRoomText": "People can join only after you let them in",
     "webinar": "Webinar mode",
@@ -92,11 +94,11 @@
     "remove": "Remove password",
     "set": "Set password",
     "change": "Change password",
-    "statusLocked": "This room is locked. New participants need the password to join.",
+    "statusLocked": "A password is set. New participants need the password to join.",
     "statusOpen": "No password is set. Set one so only people who know it can join.",
     "tooShort": "Password must be at least {{min, number}} characters.",
-    "locked": "Room locked. Share the password with your guests.",
-    "unlocked": "Password removed. The room is open."
+    "locked": "Password set. Share the password with your guests.",
+    "unlocked": "Password removed."
   },
   "moderation": {
     "menu": "Moderation",

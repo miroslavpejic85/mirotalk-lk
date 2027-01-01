@@ -1,5 +1,6 @@
 // SPDX-License-Identifier: AGPL-3.0-only
-// The lock dialog: hosts and co-hosts set, change or remove the meeting password. The 🔒 in the header shows it's set.
+// The Room access dialog, where hosts and co-hosts set, change or remove the meeting password. The Password tag in the
+// header shows it's set. The dialog's switches are in meeting-lock.ts, waiting-room.ts and webinar.ts.
 import { PASSWORD_MAX, PASSWORD_MIN } from '../../../../shared/constants.ts';
 import { hostAction } from '../../infrastructure/api.ts';
 import { els, showError } from '../../common/dom.ts';
@@ -10,7 +11,7 @@ import { toast } from '../../common/ui/toast.ts';
 import { errorMessage, guarded } from '../../common/utils.ts';
 
 export function setLocked(locked: boolean): void {
-    els.roomLock.hidden = !locked;
+    els.roomPassword.hidden = !locked;
     setState({ locked });
     if (els.lockDialog.open) renderLockDialog();
 }

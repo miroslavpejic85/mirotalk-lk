@@ -87,6 +87,8 @@
   },
   "lock": {
     "title": "Accès à la salle",
+    "meeting": "Verrouiller la réunion",
+    "meetingText": "Personne d'autre ne peut la rejoindre, même avec le mot de passe",
     "waitingRoom": "Salle d'attente",
     "waitingRoomText": "Les participants ne peuvent rejoindre la réunion qu'une fois admis",
     "webinar": "Mode webinaire",
@@ -96,11 +98,11 @@
     "remove": "Supprimer le mot de passe",
     "set": "Définir un mot de passe",
     "change": "Modifier le mot de passe",
-    "statusLocked": "Cette salle est verrouillée. Les nouveaux participants ont besoin du mot de passe pour la rejoindre.",
+    "statusLocked": "Un mot de passe est défini. Les nouveaux participants ont besoin du mot de passe pour rejoindre la salle.",
     "statusOpen": "Aucun mot de passe n'est défini. Définissez-en un pour que seules les personnes qui le connaissent puissent rejoindre la salle.",
     "tooShort": "Le mot de passe doit comporter au moins {{min, number}} caractères.",
-    "locked": "Salle verrouillée. Communiquez le mot de passe à vos invités.",
-    "unlocked": "Mot de passe supprimé. La salle est ouverte."
+    "locked": "Mot de passe défini. Communiquez le mot de passe à vos invités.",
+    "unlocked": "Mot de passe supprimé."
   },
   "moderation": {
     "menu": "Modération",

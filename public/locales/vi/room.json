@@ -2,7 +2,9 @@
   "header": {
     "participants": "Người tham gia",
     "locked": "Đã khóa",
-    "lockedTitle": "Phòng được bảo vệ bằng mật khẩu",
+    "lockedTitle": "Cuộc họp này đã bị khóa: hiện không ai mới có thể tham gia.",
+    "password": "Mật khẩu",
+    "passwordTitle": "Phòng được bảo vệ bằng mật khẩu",
     "waitingRoom": "Phòng chờ",
     "waitingRoomTitle": "Khách chờ cho đến khi người chủ trì cho vào",
     "webinar": "Hội thảo trực tuyến",
@@ -17,8 +19,6 @@
     "liveTitle": "Cuộc họp này đang được phát trực tiếp"
   },
   "meetingLock": {
-    "lock": "Khóa cuộc họp",
-    "unlock": "Mở khóa cuộc họp",
     "locked": "Đã khóa cuộc họp: không ai mới có thể tham gia.",
     "unlocked": "Đã mở khóa cuộc họp: mọi người có thể tham gia lại."
   },

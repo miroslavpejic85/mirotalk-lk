@@ -83,6 +83,8 @@
   },
   "lock": {
     "title": "Raumzugang",
+    "meeting": "Besprechung sperren",
+    "meetingText": "Niemand Neues kann beitreten, auch nicht mit dem Passwort",
     "waitingRoom": "Warteraum",
     "waitingRoomText": "Personen können erst beitreten, nachdem Sie sie eingelassen haben",
     "webinar": "Webinar-Modus",
@@ -92,11 +94,11 @@
     "remove": "Passwort entfernen",
     "set": "Passwort festlegen",
     "change": "Passwort ändern",
-    "statusLocked": "Dieser Raum ist gesperrt. Neue Teilnehmer benötigen das Passwort zum Beitreten.",
+    "statusLocked": "Ein Passwort ist festgelegt. Neue Teilnehmer benötigen das Passwort zum Beitreten.",
     "statusOpen": "Kein Passwort festgelegt. Legen Sie eines fest, damit nur Personen beitreten können, die es kennen.",
     "tooShort": "Das Passwort muss mindestens {{min, number}} Zeichen lang sein.",
-    "locked": "Raum gesperrt. Teilen Sie das Passwort mit Ihren Gästen.",
-    "unlocked": "Passwort entfernt. Der Raum ist offen."
+    "locked": "Passwort festgelegt. Teilen Sie das Passwort mit Ihren Gästen.",
+    "unlocked": "Passwort entfernt."
   },
   "moderation": {
     "menu": "Moderation",

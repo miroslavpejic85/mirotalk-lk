@@ -47,7 +47,6 @@ export function setRole(role: string): void {
     els.btnCameraOffAll.hidden = !moderator;
     els.btnPeopleMore.hidden = !moderator;
     els.btnLock.hidden = !moderator;
-    els.roomClose.hidden = !moderator;
     // Any other role attribute is no role in the app.
     setState({ role: isModerator(role) ? role : '' });
     if (!moderator) {

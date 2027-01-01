@@ -79,6 +79,8 @@
   },
   "lock": {
     "title": "Quyền vào phòng",
+    "meeting": "Khóa cuộc họp",
+    "meetingText": "Không ai mới có thể tham gia, kể cả khi có mật khẩu",
     "waitingRoom": "Phòng chờ",
     "waitingRoomText": "Mọi người chỉ có thể vào sau khi bạn cho phép",
     "webinar": "Chế độ hội thảo trực tuyến",
@@ -88,11 +90,11 @@
     "remove": "Xóa mật khẩu",
     "set": "Đặt mật khẩu",
     "change": "Đổi mật khẩu",
-    "statusLocked": "Phòng này đã khóa. Người mới cần mật khẩu để tham gia.",
+    "statusLocked": "Đã đặt mật khẩu. Người mới cần mật khẩu để tham gia.",
     "statusOpen": "Chưa đặt mật khẩu. Hãy đặt mật khẩu để chỉ những người biết mới có thể tham gia.",
     "tooShort": "Mật khẩu phải có ít nhất {{min, number}} ký tự.",
-    "locked": "Đã khóa phòng. Hãy chia sẻ mật khẩu với khách của bạn.",
-    "unlocked": "Đã xóa mật khẩu. Phòng đang mở."
+    "locked": "Đã đặt mật khẩu. Hãy chia sẻ mật khẩu với khách của bạn.",
+    "unlocked": "Đã xóa mật khẩu."
   },
   "moderation": {
     "menu": "Kiểm duyệt",

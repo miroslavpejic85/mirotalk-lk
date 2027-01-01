@@ -2,7 +2,9 @@
   "header": {
     "participants": "成员",
     "locked": "已锁定",
-    "lockedTitle": "会议室已设置密码",
+    "lockedTitle": "此会议已锁定：目前无法有新成员加入。",
+    "password": "密码",
+    "passwordTitle": "会议室已设置密码",
     "waitingRoom": "等候室",
     "waitingRoomTitle": "访客需等待主持人准许后入会",
     "webinar": "网络研讨会",
@@ -17,8 +19,6 @@
     "liveTitle": "会议正在直播"
   },
   "meetingLock": {
-    "lock": "锁定会议",
-    "unlock": "解锁会议",
     "locked": "会议已锁定：新成员无法加入。",
     "unlocked": "会议已解锁：可以再次加入。"
   },

@@ -87,6 +87,8 @@
   },
   "lock": {
     "title": "Acesso à sala",
+    "meeting": "Bloquear a reunião",
+    "meetingText": "Ninguém novo pode entrar, nem mesmo com a senha",
     "waitingRoom": "Sala de espera",
     "waitingRoomText": "As pessoas só podem entrar depois que você permitir",
     "webinar": "Modo webinar",
@@ -96,11 +98,11 @@
     "remove": "Remover senha",
     "set": "Definir senha",
     "change": "Alterar senha",
-    "statusLocked": "Esta sala está bloqueada. Novos participantes precisam da senha para entrar.",
+    "statusLocked": "Há uma senha definida. Novos participantes precisam da senha para entrar.",
     "statusOpen": "Nenhuma senha definida. Defina uma para que somente quem a conhece possa entrar.",
     "tooShort": "A senha deve ter pelo menos {{min, number}} caracteres.",
-    "locked": "Sala bloqueada. Compartilhe a senha com seus convidados.",
-    "unlocked": "Senha removida. A sala está aberta."
+    "locked": "Senha definida. Compartilhe a senha com seus convidados.",
+    "unlocked": "Senha removida."
   },
   "moderation": {
     "menu": "Moderação",

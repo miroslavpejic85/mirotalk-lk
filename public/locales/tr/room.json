@@ -2,7 +2,9 @@
   "header": {
     "participants": "Katılımcılar",
     "locked": "Kilitli",
-    "lockedTitle": "Oda şifreyle korunuyor",
+    "lockedTitle": "Bu toplantı kilitli: şu anda yeni kimse katılamaz.",
+    "password": "Şifre",
+    "passwordTitle": "Oda şifreyle korunuyor",
     "waitingRoom": "Bekleme odası",
     "waitingRoomTitle": "Misafirler, toplantı sahibi içeri alana kadar bekler",
     "webinar": "Webinar",
@@ -17,8 +19,6 @@
     "liveTitle": "Bu toplantı canlı yayınlanıyor"
   },
   "meetingLock": {
-    "lock": "Toplantıyı kilitle",
-    "unlock": "Toplantının kilidini aç",
     "locked": "Toplantı kilitlendi: yeni kimse katılamaz.",
     "unlocked": "Toplantının kilidi açıldı: katılım yeniden mümkün."
   },

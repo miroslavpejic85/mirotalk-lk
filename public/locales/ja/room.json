@@ -2,7 +2,9 @@
   "header": {
     "participants": "参加者",
     "locked": "ロック中",
-    "lockedTitle": "ルームはパスワードで保護されています",
+    "lockedTitle": "この会議はロックされています。現在、新しく参加することはできません。",
+    "password": "パスワード",
+    "passwordTitle": "ルームはパスワードで保護されています",
     "waitingRoom": "待機室",
     "waitingRoomTitle": "ゲストはホストが許可するまで待機します",
     "webinar": "ウェビナー",
@@ -17,8 +19,6 @@
     "liveTitle": "この会議はライブ配信されています"
   },
   "meetingLock": {
-    "lock": "会議をロック",
-    "unlock": "会議のロックを解除",
     "locked": "会議をロックしました。新しく参加することはできません。",
     "unlocked": "会議のロックを解除しました。再び参加できます。"
   },

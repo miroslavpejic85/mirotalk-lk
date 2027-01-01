@@ -268,21 +268,6 @@ select:disabled {
     height: 20px;
 }
 
-/* The meeting lock (hosts and co-hosts, in the meeting header): orange while nobody new can join. */
-.lock-toggle.locked,
-.lock-toggle.locked:hover {
-    color: var(--locked);
-}
-
-.lock-toggle.locked {
-    background: var(--surface-2);
-}
-
-.lock-toggle.locked .icon-unlocked,
-.lock-toggle:not(.locked) .icon-locked {
-    display: none;
-}
-
 :root[data-theme='light'] .theme-toggle .icon-to-light,
 :root:not([data-theme='light']) .theme-toggle .icon-to-dark {
     display: none;

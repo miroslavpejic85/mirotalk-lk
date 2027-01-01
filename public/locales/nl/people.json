@@ -83,6 +83,8 @@
   },
   "lock": {
     "title": "Toegang tot ruimte",
+    "meeting": "Vergadering vergrendelen",
+    "meetingText": "Er kan niemand meer deelnemen, ook niet met het wachtwoord",
     "waitingRoom": "Wachtruimte",
     "waitingRoomText": "Mensen kunnen pas deelnemen als jij ze binnenlaat",
     "webinar": "Webinarmodus",
@@ -92,11 +94,11 @@
     "remove": "Wachtwoord verwijderen",
     "set": "Wachtwoord instellen",
     "change": "Wachtwoord wijzigen",
-    "statusLocked": "Deze ruimte is vergrendeld. Nieuwe deelnemers hebben het wachtwoord nodig om deel te nemen.",
+    "statusLocked": "Er is een wachtwoord ingesteld. Nieuwe deelnemers hebben het wachtwoord nodig om deel te nemen.",
     "statusOpen": "Er is geen wachtwoord ingesteld. Stel er een in zodat alleen mensen die het kennen kunnen deelnemen.",
     "tooShort": "Het wachtwoord moet minstens {{min, number}} tekens hebben.",
-    "locked": "Ruimte vergrendeld. Deel het wachtwoord met je gasten.",
-    "unlocked": "Wachtwoord verwijderd. De ruimte is open."
+    "locked": "Wachtwoord ingesteld. Deel het wachtwoord met je gasten.",
+    "unlocked": "Wachtwoord verwijderd."
   },
   "moderation": {
     "menu": "Moderatie",

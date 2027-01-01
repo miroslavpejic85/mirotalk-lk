@@ -2,7 +2,9 @@
   "header": {
     "participants": "Teilnehmer",
     "locked": "Gesperrt",
-    "lockedTitle": "Raum ist passwortgeschützt",
+    "lockedTitle": "Diese Besprechung ist gesperrt: Gerade kann niemand Neues beitreten.",
+    "password": "Passwort",
+    "passwordTitle": "Raum ist passwortgeschützt",
     "waitingRoom": "Warteraum",
     "waitingRoomTitle": "Gäste warten, bis der Host sie einlässt",
     "webinar": "Webinar",
@@ -17,8 +19,6 @@
     "liveTitle": "Diese Besprechung wird live gestreamt"
   },
   "meetingLock": {
-    "lock": "Besprechung sperren",
-    "unlock": "Besprechung entsperren",
     "locked": "Besprechung gesperrt: Niemand Neues kann beitreten.",
     "unlocked": "Besprechung entsperrt: Andere können wieder beitreten."
   },

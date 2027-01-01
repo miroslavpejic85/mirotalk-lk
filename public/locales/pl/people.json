@@ -91,6 +91,8 @@
   },
   "lock": {
     "title": "Dostęp do pokoju",
+    "meeting": "Zablokuj spotkanie",
+    "meetingText": "Nikt nowy nie może dołączyć, nawet z hasłem",
     "waitingRoom": "Poczekalnia",
     "waitingRoomText": "Osoby mogą dołączyć dopiero po wpuszczeniu",
     "webinar": "Tryb webinaru",
@@ -100,11 +102,11 @@
     "remove": "Usuń hasło",
     "set": "Ustaw hasło",
     "change": "Zmień hasło",
-    "statusLocked": "Ten pokój jest zablokowany. Nowi uczestnicy potrzebują hasła, aby dołączyć.",
+    "statusLocked": "Hasło jest ustawione. Nowi uczestnicy potrzebują hasła, aby dołączyć.",
     "statusOpen": "Nie ustawiono hasła. Ustaw je, aby dołączać mogły tylko osoby, które je znają.",
     "tooShort": "Hasło musi mieć co najmniej {{min, number}} znaków.",
-    "locked": "Pokój zablokowany. Przekaż hasło swoim gościom.",
-    "unlocked": "Hasło usunięte. Pokój jest otwarty."
+    "locked": "Hasło ustawione. Przekaż hasło swoim gościom.",
+    "unlocked": "Hasło usunięte."
   },
   "moderation": {
     "menu": "Moderacja",

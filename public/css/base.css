@@ -158,6 +158,18 @@ input {
     transition: border-color 0.15s;
 }
 
+/* With its native look, iOS Safari adds the padding and border to the width, so the field overflows its column. */
+input[type='date'],
+input[type='time'] {
+    appearance: none;
+    min-width: 0;
+}
+
+input::-webkit-date-and-time-value {
+    margin: 0;
+    text-align: start;
+}
+
 input:focus {
     border-color: var(--primary);
     outline: none;

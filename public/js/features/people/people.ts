@@ -166,7 +166,8 @@ function render(): void {
     const room = state.room;
     const participants: Participant[] = room ? [room.localParticipant, ...remotePeople(room)] : [];
     els.peopleCount.textContent = participants.length ? formatNumber(participants.length, locale()) : '';
-    const hands = participants.filter(handRaisedAt).length;
+    // Only other people's hands: a badge for your own would look like someone else raised theirs.
+    const hands = remotePeople(room).filter(handRaisedAt).length;
     setBadge(els.peopleHands, hands);
     labelPeopleButton(hands);
     if (!open) return;

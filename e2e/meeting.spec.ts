@@ -536,6 +536,10 @@ test('a guest raises a hand, the host sees it first in People and lowers it', as
     await expect(host.locator('#toasts')).toContainText('Guest raised their hand');
     await expect(host.locator('#people-hands')).toHaveText('1');
     await expect(host.locator('#grid .tile:not(.local) .hand-tag')).toBeVisible();
+    // Your own raised hand isn't counted on your People button.
+    await expect(guest.locator('#grid .tile.local .hand-tag')).toBeVisible();
+    await expect(guest.locator('#people-hands')).toBeHidden();
+    await expect(guest.locator('#btn-people')).not.toHaveAttribute('aria-label');
 
     // Raised hands go to the top of the list, and the host can lower them from there.
     await host.click('#btn-people');

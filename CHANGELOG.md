@@ -9,6 +9,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - A video file you share can be stopped from where you started it: while it plays, **More options → Share a video file** becomes **Stop the video file**. Before, only the screen share button stopped it, without saying so, and phones, which don't have that button, had no way to stop it.
 - While you're sharing, the screen share button says **Stop sharing** instead of "Share screen".
 - The **Invite people** button next to the meeting name shows a person with a plus instead of a link, which looked like it would copy the meeting link.
+- Raising your own hand no longer adds a number to your **Participants** button, which looked like someone else had raised theirs: it now counts only other people's raised hands.
 
 ## [2.3.0] - 2026-12-29
 

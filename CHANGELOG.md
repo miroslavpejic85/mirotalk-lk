@@ -10,6 +10,7 @@ All notable changes to MiroTalk LK are listed here. The format follows [Keep a C
 - While you're sharing, the screen share button says **Stop sharing** instead of "Share screen".
 - The **Invite people** button next to the meeting name shows a person with a plus instead of a link, which looked like it would copy the meeting link.
 - Raising your own hand no longer adds a number to your **Participants** button, which looked like someone else had raised theirs: it now counts only other people's raised hands.
+- The **Raise hand** button shows a raised open hand ✋ instead of a person with an arm up, which looked like the letter "L". The same hand marks raised hands on video tiles and in the **Participants** panel.
 
 ## [2.3.0] - 2026-12-29
 
